@@ -27,8 +27,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,7 +45,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 
 /** One destination: a label and the icon that morphs for it (see [MorphIcons]). */
 data class NavItem(val label: String, val icon: MorphIcon) {
@@ -80,7 +80,8 @@ fun FamilyNavBar(items: List<NavItem>, selected: Int, onSelect: (Int) -> Unit, f
 private fun NavTab(item: NavItem, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
     val cs = MaterialTheme.colorScheme
     val haptics = rememberHaptics()
-    val scope = rememberCoroutineScope()
+    val selectedNow by rememberUpdatedState(selected)
+    val clickNow by rememberUpdatedState(onClick)
     val still = LocalPowerSave.current
     val indicator = remember { Animatable(if (selected) 1f else 0f) }
     val underlay = remember { Animatable(0f) }
@@ -88,12 +89,20 @@ private fun NavTab(item: NavItem, selected: Boolean, onClick: () -> Unit, modifi
     val rippleAlpha = remember { Animatable(0f) }
     var pressX by remember { mutableFloatStateOf(0f) }
     var tabWidth by remember { mutableFloatStateOf(1f) }
+    // One source of truth: whether a finger is down on this tab. The underlay and the ripple follow it
+    // (and the selection) through effects, so nothing imperative can leave a grey pill burning.
+    var pressed by remember { mutableStateOf(false) }
     LaunchedEffect(selected) {
-        if (still) { indicator.snapTo(if (selected) 1f else 0f); underlay.snapTo(0f); return@LaunchedEffect }
-        if (selected) {
-            launch { underlay.animateTo(0f, tween(220)) }
-            indicator.animateTo(1f, tween(360, easing = decelerate))
-        } else indicator.animateTo(0f, tween(240, easing = accelerate))
+        if (still) { indicator.snapTo(if (selected) 1f else 0f); return@LaunchedEffect }
+        if (selected) indicator.animateTo(1f, tween(360, easing = decelerate)) else indicator.animateTo(0f, tween(240, easing = accelerate))
+    }
+    LaunchedEffect(pressed, selected, still) {
+        val show = pressed && !selected && !still
+        underlay.animateTo(if (show) 1f else 0f, tween(if (show) 90 else 220))
+    }
+    LaunchedEffect(pressed, still) {
+        if (still) { rippleAlpha.snapTo(0f); return@LaunchedEffect }
+        if (pressed) { rippleAlpha.snapTo(1f); ripple.snapTo(0f); ripple.animateTo(1f, tween(320, easing = decelerate)) } else rippleAlpha.animateTo(0f, tween(200))
     }
     val progress = indicator.value
     val ink = lerp(cs.onSurfaceVariant, cs.onSecondaryContainer, progress)
@@ -101,13 +110,9 @@ private fun NavTab(item: NavItem, selected: Boolean, onClick: () -> Unit, modifi
         .pointerInput(Unit) {
             detectTapGestures(onPress = { at ->
                 pressX = at.x
-                if (!still) scope.launch {
-                    launch { underlay.animateTo(1f, tween(90)) }
-                    rippleAlpha.snapTo(1f); ripple.snapTo(0f); ripple.animateTo(1f, tween(320, easing = decelerate))
-                }
-                tryAwaitRelease()
-                if (!still) scope.launch { launch { rippleAlpha.animateTo(0f, tween(200)) }; if (!selected) underlay.animateTo(0f, tween(200)) }
-            }, onTap = { if (!selected) haptics.tick(); onClick() })
+                pressed = true
+                try { tryAwaitRelease() } finally { pressed = false }
+            }, onTap = { if (!selectedNow) haptics.tick(); clickNow() })
         }.pointerInput(Unit) { tabWidth = size.width.toFloat() },
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Box(Modifier.size(width = 64.dp, height = 32.dp), contentAlignment = Alignment.Center) {

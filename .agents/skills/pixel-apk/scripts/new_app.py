@@ -44,6 +44,19 @@ for path in module.rglob("*"):
         for old, new in {"@PACKAGE@": a.package, "@TITLE@": escape(a.title), "@OFFSET@": str(a.offset)}.items():
             value = value.replace(old, new)
         path.write_text(value, encoding="utf-8")
+# The owner's generated icon for this app, if one is stored in assets/icons/<slug>/color.png
+# (see references/icons.md): adaptive foreground, themed monochrome layer, white background.
+icon = template.parent / "icons" / a.name / "color.png"
+if icon.exists():
+    import subprocess
+    import sys
+    done = subprocess.run([sys.executable, str(Path(__file__).with_name("make_icon.py")), str(icon),
+                           str(module / "src" / "main" / "res")])
+    if done.returncode == 0:
+        (root / "docs" / "icon").mkdir(parents=True, exist_ok=True)
+        shutil.copy(icon, root / "docs" / "icon" / (a.name + ".png"))
+    else:
+        print("WARNING: icon not generated (needs Pillow and numpy); the template icon stays", file=sys.stderr)
 apps.append({"name": a.name, "package": a.package, "offset": a.offset})
 tmp = registry.with_suffix(".tmp")
 tmp.write_text(json.dumps(apps, indent=2) + "\n", encoding="utf-8")

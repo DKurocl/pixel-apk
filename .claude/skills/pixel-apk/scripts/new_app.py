@@ -27,6 +27,13 @@ if not registry.exists():
     if root.exists() and any(root.iterdir()):
         p.error("Initialize in an empty directory or use an existing pixel-apk monorepo")
     shutil.copytree(template / "project", root, dirs_exist_ok=True)
+# Every app starts on the owner's shared look: the :family module (theme, rows, switches, morphing
+# icons, haptics, splash handoff) and its rules, copied once into the monorepo.
+kit = template.parent / "family-kit"
+if not (root / "family").exists():
+    shutil.copytree(kit, root / "family")
+    (root / "docs").mkdir(exist_ok=True)
+    shutil.copy(kit / "docs" / "FAMILY-STYLE.md", root / "docs" / "FAMILY-STYLE.md")
 apps = json.loads(registry.read_text(encoding="utf-8"))
 if module.exists() or any(x["name"] == a.name or x["package"] == a.package for x in apps):
     p.error("App slug or package already exists")
@@ -37,6 +44,19 @@ for path in module.rglob("*"):
         for old, new in {"@PACKAGE@": a.package, "@TITLE@": escape(a.title), "@OFFSET@": str(a.offset)}.items():
             value = value.replace(old, new)
         path.write_text(value, encoding="utf-8")
+# The owner's generated icon for this app, if one is stored in assets/icons/<slug>/color.png
+# (see references/icons.md): adaptive foreground, themed monochrome layer, white background.
+icon = template.parent / "icons" / a.name / "color.png"
+if icon.exists():
+    import subprocess
+    import sys
+    done = subprocess.run([sys.executable, str(Path(__file__).with_name("make_icon.py")), str(icon),
+                           str(module / "src" / "main" / "res")])
+    if done.returncode == 0:
+        (root / "docs" / "icon").mkdir(parents=True, exist_ok=True)
+        shutil.copy(icon, root / "docs" / "icon" / (a.name + ".png"))
+    else:
+        print("WARNING: icon not generated (needs Pillow and numpy); the template icon stays", file=sys.stderr)
 apps.append({"name": a.name, "package": a.package, "offset": a.offset})
 tmp = registry.with_suffix(".tmp")
 tmp.write_text(json.dumps(apps, indent=2) + "\n", encoding="utf-8")

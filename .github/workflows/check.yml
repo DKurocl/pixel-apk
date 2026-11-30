@@ -19,5 +19,41 @@ jobs:
         run: |
           for f in .agents/skills/pixel-apk/scripts/*.sh examples/quickfocus/scripts/*.sh; do bash -n "$f"; done
           python3 -m py_compile .agents/skills/pixel-apk/scripts/*.py
-      - name: No long dashes (the skill's own rule)
-        run: "! grep -rIn $'–\\|—' .agents .claude examples README.md CLAUDE.md AGENTS.md"
+      - name: No long dashes in authored text
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess
+          extensions = {".md", ".py", ".sh", ".ps1", ".kt", ".kts", ".xml", ".yml", ".yaml", ".toml", ".json"}
+          paths = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
+          for name in paths:
+              path = Path(name)
+              if name == ".github/workflows/check.yml" or path.suffix not in extensions:
+                  continue
+              if any(chr(code) in path.read_text(encoding="utf-8") for code in (8211, 8212)):
+                  raise SystemExit(f"Long dash in {path}")
+          PY
+
+  publish:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release pixel-apk v1.0.0'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Publish the checked skill bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag=v1.0.0
+          asset="pixel-apk-$tag.zip"
+          git archive --format=zip --prefix=pixel-apk/ "$GITHUB_SHA:.agents/skills/pixel-apk" > "$asset"
+          unzip -t "$asset"
+          sha256sum "$asset" > SHA256SUMS
+          gh release create "$tag" "$asset" SHA256SUMS --target "$GITHUB_SHA" --title "pixel-apk $tag" --notes 'Portable Pixel Android app scaffold and shared Family design kit for Codex and Claude.'
+          mkdir downloaded
+          gh release download "$tag" --pattern "$asset" --dir downloaded
+          (cd downloaded && sha256sum -c ../SHA256SUMS)

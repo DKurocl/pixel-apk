@@ -22,7 +22,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 CANVAS = 648            # 108 dp at 6x
-SAFE_RADIUS = 33 / 108  # 66 dp safe circle, as a fraction of the canvas
+SAFE_RADIUS = 25 / 108  # shape fits a 50 dp circle: about 70% of the visible 72 dp, as Google icons
 
 
 def shape_alpha(rgb: np.ndarray, steep: float) -> np.ndarray:

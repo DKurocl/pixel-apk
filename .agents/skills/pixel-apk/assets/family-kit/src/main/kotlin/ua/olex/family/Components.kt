@@ -15,6 +15,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -166,6 +167,10 @@ fun FamilyRow(
     enabled: Boolean = true, danger: Boolean = false, leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null, toggle: Boolean? = null, selected: Boolean? = null,
     interaction: MutableInteractionSource = remember { MutableInteractionSource() },
+    /** A long press (for rows that can be selected, such as files). With it the row also reports its [highlighted] state as selected. */
+    onLongClick: (() -> Unit)? = null,
+    /** The row is part of a selection: it takes the container tone instead of the card tone. */
+    highlighted: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -177,8 +182,10 @@ fun FamilyRow(
         when {
             toggle != null -> { role = Role.Switch; toggleableState = ToggleableState(toggle) }
             selected != null -> { role = Role.RadioButton; this.selected = selected }
+            onLongClick != null -> this.selected = highlighted
         }
     }
+    val paper by animateColorAsState(if (highlighted) cs.secondaryContainer else Surfaces.card, MaterialTheme.motionScheme.fastEffectsSpec(), label = "Row tone")
     val content: @Composable () -> Unit = {
         Row(Modifier.heightIn(min = UiTokens.rowMinHeight).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -192,9 +199,12 @@ fun FamilyRow(
             trailing?.invoke()
         }
     }
-    if (onClick != null) Surface(onClick = onClick, enabled = enabled, shape = shape, color = Surfaces.card, interactionSource = interaction,
+    if (onClick != null && onLongClick != null) Surface(shape = shape, color = paper, modifier = modifier.fillMaxWidth().then(semantics)) {
+        Box(Modifier.combinedClickable(enabled = enabled, interactionSource = interaction, indication = androidx.compose.material3.ripple(), onClick = onClick, onLongClick = onLongClick)) { content() }
+    }
+    else if (onClick != null) Surface(onClick = onClick, enabled = enabled, shape = shape, color = paper, interactionSource = interaction,
         modifier = modifier.fillMaxWidth().then(semantics), content = content)
-    else Surface(shape = shape, color = Surfaces.card, modifier = modifier.fillMaxWidth().then(semantics), content = content)
+    else Surface(shape = shape, color = paper, modifier = modifier.fillMaxWidth().then(semantics), content = content)
 }
 
 /** The bare light-grey icon of an entry that opens a sub-page one level below the top: no container, no colour. */

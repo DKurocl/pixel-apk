@@ -7,7 +7,7 @@ lilac (#A2A2F6) highlights, on a plain white background. No outline, no text, no
 Why this works on the phone:
 
 - The launcher icon is adaptive: a 108 dp canvas, only a 66 dp circle is guaranteed visible. The shape
-  sits inside that circle, so any mask (circle, squircle, teardrop) keeps it whole.
+  is deliberately much smaller than that circle (it fits a 50 dp circle, about 55-60% of the mask width, like Google's own icons), so any mask keeps it whole and the icon does not look crammed.
 - Pixel "themed icons" ignore the colour and recolour the `monochrome` layer's alpha to the wallpaper
   palette, so the shape must read as a plain silhouette with real cut-outs (not painted white details).
 - Small sizes (48 px) must still read: one shape, thick strokes, no detail thinner than a stroke.
@@ -40,7 +40,7 @@ detail, ask for "simpler, fewer details, one flat shape".
 
 `python3 scripts/make_icon.py <color.png> <module>/src/main/res --preview preview.png`
 
-It cuts the shape from the white, centres it, fits it into the safe circle, writes
+It cuts the shape from the white, centres it, fits it into a 50 dp circle (`SAFE_RADIUS` in the script), writes
 `drawable-nodpi/ic_launcher_foreground.png` and `ic_launcher_monochrome.png`, points
 `mipmap-anydpi/ic_launcher.xml` at them (background white), and removes the template vector.
 `new_app.py` runs it by itself when `assets/icons/<slug>/color.png` exists. Needs Pillow and numpy.

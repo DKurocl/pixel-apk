@@ -34,6 +34,16 @@ Learned on Alerts (v1 of 1 Dec 2026 against v65 of 4 Dec 2026). The owner's test
 13. **Language:** one language in one list. Do not mix Cyrillic names and transliteration in the same screen.
 14. **A kit exception is written down** (map bottom sheet, overflow dropdown) in `docs/FAMILY-STYLE.md`, not left implicit.
 
+## Colour: what is dynamic and what is fixed (Battery, Alerts)
+
+- Dynamic (the wallpaper's palette): heroes without a state, tabs, bars, rows, tiles, buttons.
+- Fixed, because it means something: **green** good, calm or charging; **amber** saving or partial; **red** danger, hot, nearly empty.
+  Light and dark tones are separate (dark is a deep container with a bright ink). A wallpaper can hand the palette any hue, red included,
+  so "all is well" must never come from the dynamic palette.
+- Android's own mapping for a battery: green charging, amber Battery Saver, red at 15 % or less or too hot, otherwise neutral.
+- A state is also said in words and an icon. Widgets carry the same pairs as fixed resources (light and night files).
+- The kit has them as `Status.good() / warn() / bad()` (`Tones.kt`), each with paper, ink, accent, onAccent.
+
 ## How to check (and what not to claim)
 
 - Render every screen and a film of the Predictive Back and the tab switch (Robolectric), look at the contact sheet, compare with the previous release's sheet side by side. This is how the list above was found.

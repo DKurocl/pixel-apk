@@ -15,7 +15,11 @@ or **not measured**. Do not tighten a number past its row.
   (Alerts did, until this note: fade-through 90 ms out, 210 ms in from 96 %.)
 - Not measured: how a page deeper than a tab (Settings and back, Predictive Back) moves in these apps. They are not in the recording.
 
-## 2. The indicator pill (measured)
+## 2. The indicator pill (measured; timing superseded by section 8)
+
+Section 8 re-measured the bar every frame from the ink change and is the rule. The numbers below were taken from the tap in the first
+recording and are kept for the record.
+
 
 - Size **56 x 32 dp** (164 x 96 px), the M3 Expressive indicator. Alerts and the old `:family` bar draw 64 x 32.
 - Colours in the recording (a dark, blue tinted scheme): page `#0B0C11`, bar `#15191F`, pill `#394554`, selected icon `#B3BED3`.
@@ -46,7 +50,7 @@ Hourglass (Timers), tap at 0, in this order:
 - World clock (globe), Alarms: the inner lines of the globe fill quickly while the pill is still growing. No larger move.
 - Not measured: the bell, map, bolt, history and stopwatch gestures. Their timing here is unconfirmed.
 
-## 4. What this means for an owner app
+## 4. What this means for an owner app (superseded by section 8)
 
 1. Tab pages change at once. Motion budget goes to the bar.
 2. Pill: 56 x 32 dp, grows sideways from the icon's width at full height, about 200 ms, critically damped, no overshoot; the old one goes in about 70 ms.
@@ -116,3 +120,47 @@ how the globe's turn was first missed.
 The family kit follows Clock (`MorphIcons`): fill at once, then about 450 ms on that pace. Alerts: the bell rings twice, the map turns
 once about its upright axis like the globe, the bolt drops onto its point and back, the clock hand runs one turn, the history hands run
 one turn back. Icons without a move of their own (home, search and others) only fill, for now.
+
+## 8. The bottom bar, every frame (Clock, 5 Dec 2026, 120 Hz): the rule
+
+Four tab changes in Clock (Alarms to World clock, to Timers, to Stopwatch, to Bedtime) were cut out of the recording at full
+resolution and measured per frame: pill width on three rows (4 px from its top, its middle, 5 px from its bottom), pill colour
+inside it, label and icon colour, label size. All four agree within one frame. Time 0 is the frame in which the ink changes.
+Frames: google-motion/bar-tab-frames-clock.jpg (Timers to Stopwatch, numbers are ms).
+
+Geometry (3 px per dp, measured on a still frame, from the bar's top edge):
+
+| Part | Clock | Rule |
+|---|---|---|
+| Bar | 64 dp, then the gesture inset (88 dp to the screen bottom) | same |
+| Pill | 56 x 32 dp, corners fully round, its top 6 dp from the bar's top | same |
+| Icon | 24 dp, **Material Symbols Outlined** wght 400 (square line ends and corners), centred in the pill | Outlined, never Rounded |
+| Label | Google Sans Flex, **11 sp**, weight about 450, optical size 11, tracking about 0.17 sp; cap height 26 px; baseline 52.3 dp from the bar's top | same (fitted on all five labels, widths within 4 px) |
+| Label weight | the same in both states (box size identical before and after) | no weight change |
+| Colours | chosen icon and label in one ink (the pill's on colour), the others in one grey | `onSecondaryContainer` / `onSurfaceVariant` |
+
+Motion:
+
+| t (ms) | What happens |
+|---|---|
+| 0 | Both tabs change ink in one frame: the new icon is filled and coloured, its label coloured; the old icon is outlined and grey. No haptic. |
+| +17 to +26 | The old pill starts to fade. It keeps its width (56, then 55, 54, 52 dp) and is gone at +58: about 40 ms, narrowing a tenth. |
+| +26 | The new pill shows: about the icon's width, full height, an upright capsule (corner radius = half its width while narrower than 32 dp), faint. |
+| +26 to +66 | It fades in to full colour while it grows sideways. |
+| width | +66 32 dp, +75 36, +84 41, +93 44, +101 46, +109 47, +118 49, +127 50, +143 53, +159 54, +185 55.7, +193 56. No overshoot. |
+| +100 | The icon's own move starts (stopwatch hand, hourglass turn); see section 7. |
+| press | The platform ripple, with its sparkle, spreads in the full 56 x 32 pill shape (visible outside the still-growing pill), lifting the pill colour about 14 levels by +200 ms and fading slowly. No grey underlay before the choice. |
+
+The kit (`FamilyNavBar`) does exactly this: ink at once; the old pill waits, fades 40 ms, narrows a tenth; the new pill shows at +26,
+fades in 40 ms and opens on `spring(dampingRatio = 1.2f, stiffness = 2200f)` from 12 dp; Compose's `ripple()` (the platform
+RippleDrawable) clipped to the pill. In the kit's Robolectric film the opening curve has the same shape as Clock's, 10 to 20 ms apart
+at each width (the harness quantises to 16 ms frames).
+
+How to check a bar against this (do it for every bar change):
+
+1. Render the bar at density 3 (`qualifiers = "w448dp-...-xxhdpi"`) with Clock's five labels and compare a still frame with the
+   recording crop row by row: pill top and bottom, label cap top and baseline, every label's width. Within 1 to 4 px is the bar.
+2. For motion, never capture consecutive frames in Robolectric (each capture shifts the clock). Stack N bars, switch bar k at
+   k x 16 ms and capture once; read each bar's pill width.
+3. Images: google-motion/bar-icons-outlined-vs-rounded.jpg (Clock's icons are Outlined), google-motion/bar-label-fit.jpg (Clock's
+   labels above, the kit's fitted label below).

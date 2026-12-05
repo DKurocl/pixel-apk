@@ -29,7 +29,7 @@ Learned on Alerts (v1 of 1 Dec 2026 against v65 of 4 Dec 2026). The owner's test
 8. **Touch targets are 48 dp**, including week arrows and wrapped chips, with vertical spacing between wrapped rows.
 9. **TalkBack can press every tab.** Tab items need a semantic `onClick`, not only a gesture detector.
 10. **Polling lives in `repeatOnLifecycle(STARTED)`.** A `LaunchedEffect(Unit)` loop keeps running with the app in the background. Throttle resume refreshes of scraped sources (minutes, not seconds); a receiver wraps its work in try/catch.
-11. **Widgets:** resizable down to one row (`minResizeWidth/Height`), root id `@android:id/background`, a sized RemoteViews map, a generated preview (`setWidgetPreview`, API 35+) published once per versionCode, glyph drawables taken from Material Symbols Rounded outlines (not the 2018 Material Icons), a dark-mode colour set that does not glow pastel.
+11. **Widgets:** resizable down to one row (`minResizeWidth/Height`), root id `@android:id/background`, a sized RemoteViews map, a generated preview (`setWidgetPreview`, API 35+) published once per versionCode, glyph drawables taken from Material Symbols Outlined (not the 2018 Material Icons), a dark-mode colour set that does not glow pastel.
 12. **Tiles and shortcuts:** one icon per state, active only for what is really on; Rounded glyphs.
 13. **Language:** one language in one list. Do not mix Cyrillic names and transliteration in the same screen.
 14. **A kit exception is written down** (map bottom sheet, overflow dropdown) in `docs/FAMILY-STYLE.md`, not left implicit.

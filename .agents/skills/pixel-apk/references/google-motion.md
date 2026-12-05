@@ -1,4 +1,4 @@
-# Google motion, measured: bottom bar and page change (Clock and Play Store)
+# Google motion, measured: bottom bar, pages, Back, expand, menus (Clock, Play Store, Settings, Contacts, Messages, Calculator, Recorder)
 
 Source: a screen recording of Google Clock and Google Play Store on the owner's Pixel 10 Pro XL, 4 Dec 2026, 1344 x 2992, 120 Hz,
 variable frame rate (use each frame's PTS, never frame index / 120). Density 3.0, derived from the nav indicator being 32 dp = 96 px.
@@ -62,3 +62,35 @@ Hourglass (Timers), tap at 0, in this order:
 3. Pill width: per frame, the horizontal extent of pixels that differ from the bar colour on the row through the icon centre.
 4. Density: a known size (the 32 dp indicator) over its pixel height.
 5. Say in the note which numbers are measured and which are read by eye.
+
+## 6. Second recording, 5 Dec 2026: seven apps (measured from PTS, 120 Hz)
+
+Which app to copy: Settings, Clock and Messages are on the newest style. Contacts mixes old and new (its tabs still fade through,
+and its pages jump as content loads). Recorder is old (a flat settings list without blocks, plain fades). Calculator and Camera are
+special cases. Where they disagree, copy Settings, then Clock.
+
+| Element | What Google does | Image |
+|---|---|---|
+| Tab change | Clock: the page is cut in one frame; the content may fill in about 30 ms later. Contacts (old): fade out about 120 ms, fade in about 200 ms. Copy Clock. | tab-fade-contacts-old.jpg |
+| Haptic on a tab | Not visible in video; the owner feels none in Google's apps. Give none. | |
+| Open a deeper page (Settings) | The tapped row shows its press for about 80 ms. Then the new page comes in from about 48 dp toward the end and fades in; its travel is nearly done in 60 to 100 ms. The page left only fades out in place, about 70 ms. Still about 160 ms after the tap. | page-open-settings.jpg |
+| Predictive Back (Settings) | While held: the page shrinks to about 90 %, rounds its corners and follows the finger, the edge arrow shows. On release the page before is there in about 130 ms (cross-fade). | predictive-back-settings.jpg |
+| Expand in place (Clock alarm) | Ripple from the touch point for about 80 ms, then the card grows into the full editor where it is in 150 to 200 ms, the bottom bar and FAB leave. About 300 ms in all. | expand-in-place-clock.jpg |
+| Menu (overflow) | Grows from the anchor's corner down and toward the start, items fade in as it opens, about 150 ms. | menu-from-anchor.jpg |
+| Dialog | Scrim and dialog fade in with a small scale, about 120 ms. | |
+| Snackbar | Fades in about 70 ms; the FAB lifts above it on a spring in about 100 ms. | |
+| Press (Calculator key, rows) | Ripple from the touch point with the platform sparkle in about 60 ms; lighter while held; fades about 300 ms after release. The key keeps its shape. | |
+| Extended FAB (Messages) | Scroll down: "Start chat" drops its label to a round button; scroll up: the label returns. | |
+
+Layout read from stills (newest apps):
+
+1. Every row is its own block: outer corners about 24 dp, inner about 4 dp, gap about 3 dp (Settings, Contacts, Clock, Messages).
+2. Section title: small primary text above the group.
+3. Top bar: title about 22 sp regular (Clock tabs, Settings pages); back in a round tonal button. A root may put a search pill with the
+   avatar there instead (Settings, Contacts, Messages). No 28 sp or larger titles.
+4. Coloured round icons only on the Settings root; deeper pages use plain icons or none.
+5. Switch with a check in its thumb; a split row (text and chevron, a short divider, then the switch) where the row also opens a page.
+6. Buttons are tonal pills ("Edit", "Save"); a destructive one is an error-tonal pill.
+
+The rule that follows: transitions that only swap content are short (80 to 200 ms); only a change of shape (the pill, a card growing)
+takes about 300 ms.

@@ -94,3 +94,19 @@ Layout read from stills (newest apps):
 
 The rule that follows: transitions that only swap content are short (80 to 200 ms); only a change of shape (the pill, a card growing)
 takes about 300 ms.
+
+## 7. Bar icons, second recording (Clock and Contacts, measured)
+
+Image: google-motion/nav-icons-clock-contacts.jpg (rows: stopwatch, hourglass, bed, Contacts person; numbers are ms from the tap).
+
+1. The icon changes from outline to filled at once: complete within one or two frames (about 8 to 16 ms). It does not fill during or
+   after a move. Letting go: outlined at once, any move snaps back to rest.
+2. Only an icon whose object does something moves, once, after it has filled, calmly: no wind up, no squash, no bounce.
+   - Stopwatch: the hand sweeps clockwise for about 450 ms and stops.
+   - Hourglass: turns over (about 180 degrees in 170 to 200 ms, a small wobble to about 300 ms), the sand fills.
+   - Bed: a small z rises over it at about 200 ms.
+3. Globe (Clock), person, Highlights and bookmark (Contacts): no move at all, only the fill.
+4. The pill starts about 60 to 80 ms after the tap and grows as in section 2.
+
+The family kit follows this (`MorphIcons`): fill at once, and a move only for schedule, history, notifications, settings, explore,
+sync and download; every other icon is still.

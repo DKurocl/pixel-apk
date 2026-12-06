@@ -1,5 +1,5 @@
 2026-12-06
-Next: 4.1: collect Part 3 artifact; 4.3: validate generated sample and publish the gaps.
+Next: 4.1: read the Part 3 CI artifact and timings; then publish the complaint and phone tables.
 
 # Kit motion
 
@@ -29,7 +29,7 @@ Next: 4.1: collect Part 3 artifact; 4.3: validate generated sample and publish t
 | 3.6 | done | Seventeen films scanned. New cases and raw busy-button observation below. |
 | 4.1 | open | |
 | 4.2 | done | Read style, kit README and SKILL from the top. Corrected page evidence, ink, R0/R9, timing and check references. |
-| 4.3 | open | |
+| 4.3 | done | 21 rows resolve; strict sample exits 0; the 12 evidence gaps are given below and in the report. |
 | 4.4 | open | |
 | 4.5 | open | |
 | 4.4b | open | |
@@ -335,3 +335,22 @@ All 17 films ran in the generated sample. Skeleton to content has a single fille
 ## Documentation review and CI evidence
 
 The guide now distinguishes the Clock recording, eye estimates of Settings and the 16 ms test harness. The brief summary routes page changes to PageHost. The kit README, skill Checks and scanner reference cover R0, opacity ink, R9, loading, reference comparisons and the exact film inventory. Calibration passed in runs 47675613990 and 47675614021; regional controls in 47676215954 and 47676215953; value export in 47676619535 and 47676619560; reference comparisons in 47676839585 and 47676839496; public-source checker controls in 47677082412 and 47677082446.
+
+## Final map and sample
+
+The current sample was synchronized from this skill. check_family reported Already up to date. check_motion.py --strict on counter and the Design Lab exited 0. check_motion_map.py validated 21 rows.
+
+| id | situation | label | check |
+| --- | --- | --- | --- |
+| MM-01 | Tab page | needs-measurement | `TransitionFilmTest.tabPage` |
+| MM-06 | Predictive Back | needs-measurement | phone |
+| MM-12 | Extended FAB | needs-measurement | `TransitionFilmTest.fabCollapse`, `TransitionFilmTest.fabExpand` |
+| MM-13 | Switch thumb | needs-measurement | phone |
+| MM-14 | Slider and seek bar | needs-measurement | phone |
+| MM-15 | Loading, empty and late data | needs-measurement | `LoadHostTest`, `LabGalleryTest.loadingLarge` |
+| MM-16 | Start and splash | needs-measurement | phone |
+| MM-17 | Scroll edge and bars | needs-measurement | phone |
+| MM-18 | Pull to refresh | needs-measurement | phone |
+| MM-19 | Frame cadence and jank | needs-measurement | phone |
+| MM-20 | Haptics per action | needs-measurement | phone |
+| MM-21 | Reduced motion and Battery Saver | needs-measurement | phone |

@@ -151,7 +151,7 @@ Motion:
 | +100 | The icon's own move starts (stopwatch hand, hourglass turn); see section 7. |
 | press | The platform ripple, with its sparkle, spreads in the full 56 x 32 pill shape (visible outside the still-growing pill), lifting the pill colour about 14 levels by +200 ms and fading slowly. No grey underlay before the choice. |
 
-In the 16 ms Robolectric film both the first old-pill fade and the new visible pill occur 48 ms after the ink selects the new tab. Clock shows the old fade at +17 to +26 ms and the new pill at +26 ms. Each scheduled effect and animation start in Nav.kt can wait a whole test frame. Aligned to each new pill's first visible frame, 4 of the 12 measured Clock widths have a kit sample within both 16 ms and 1 dp. The test records the width and opacity directly; the fit remains unchanged. See the 1.4b tables in the kit motion log.
+In the 16 ms Robolectric film both the first old-pill fade and the new visible pill occur 48 ms after the ink selects the new tab. Clock shows the old fade at +17 to +26 ms and the new pill at +26 ms. Each scheduled effect and animation start in Nav.kt can wait a whole test frame. Aligned to each new pill's first visible frame, 4 of the 12 measured Clock widths have a kit sample within both 16 ms and 1 dp. At equal interpolated ages the first-visible comparison gives 4/12 within 1 dp. At the start of width motion (kit +32 ms from ink, Clock fitted +30 ms), 11/12 widths are within 1 dp. At Clock +193 ms the interpolated kit width is 54.975 dp versus 56 dp. The kit's first visible sample is already one 16 ms spring frame old. See the 1.4b tables in the kit motion log.
 
 How to check a bar against this (do it for every bar change):
 

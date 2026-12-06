@@ -23,6 +23,8 @@ Baseline `c6f3023`. [код] Findings compare the canonical implementation with 
 
 ## What to record on the Pixel
 
+Status for each item below is `needs measurement`.
+
 Use the same display size, wallpaper and app screen for both runs. Record app version, theme, font setting, animation setting and Battery Saver state. Preserve original frame timestamps for motion comparisons.
 
 1. **Font and layout.** Capture full-resolution Clock screenshots with all five destinations, Settings with a long subpage title, and the same screens at maximum font size. Include both themes, the display density and the system font-size setting. These establish any wrapping, height changes and non-navigation optical sizing.

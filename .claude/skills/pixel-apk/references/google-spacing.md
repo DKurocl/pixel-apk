@@ -137,4 +137,6 @@ Measured PTS 2.773656 s.
 | --- | --- | --- | --- |
 | floating action | 1056, 2440, 1296, 2680 | 80.0 x 80.0 | none |
 
+The Clock icon-only FAB corner at (1056, 2440) px measures 23.95, 24.00 and 24.10 dp at 40, 50 and 60 percent contrast. The half-contrast radial RMS is 0.208 px.
+
 The adjoining Settings rows have a measured vertical gap of (590 - 584) / 3 = 2 dp and horizontal gutters of 48 / 3 = 16 dp. Curves from the video are sufficient to distinguish 20 and 28 dp. Weight, tracking and layout baselines cannot be uniquely inferred from the surface contours.

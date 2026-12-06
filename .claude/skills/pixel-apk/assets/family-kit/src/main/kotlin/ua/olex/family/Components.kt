@@ -343,10 +343,10 @@ fun PageScaffold(
                 LaunchedEffect(pulled) {
                     if (!pulled) return@LaunchedEffect
                     // motion: MM-18 choice none
-                    kotlinx.coroutines.delay(700)
+                    kotlinx.coroutines.delay(FamilyMotion.busyAnnounce.toLong())
                     var waited = 0
                     // motion: MM-18 choice none
-                    while (busyNow && waited < 8000) { kotlinx.coroutines.delay(100); waited += 100 }
+                    while (busyNow && waited < FamilyMotion.busyTimeout) { kotlinx.coroutines.delay(FamilyMotion.busyPoll.toLong()); waited += FamilyMotion.busyPoll }
                     pulled = false
                 }
                 val state = androidx.compose.material3.pulltorefresh.rememberPullToRefreshState()

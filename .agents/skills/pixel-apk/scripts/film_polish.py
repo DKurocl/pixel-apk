@@ -1,0 +1,80 @@
+"""Render-level polish checks. The strict CLI exits 1 for actual parity findings."""
+from hashlib import sha256
+import json
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+def exact_stalls(digests, times, holds):
+    active=[i for i in range(1,len(digests)) if digests[i]!=digests[i-1]]
+    if not active:return []
+    return [times[i] for i in range(active[0]+1,active[-1]) if digests[i]==digests[i-1]
+            and not any(a<=times[i-1] and times[i]<=b for a,b in holds)]
+
+def coupling(starts,step):
+    if any(v is None for v in starts):return False
+    return max(starts)-min(starts)<=step
+
+def overlap(a,b,dx_a,dx_b,alpha_a,alpha_b):
+    if min(alpha_a,alpha_b)<=.2:return 0
+    # Work in viewport coordinates and clip the translated masks at its edges.
+    w=a.shape[1]
+    lo=max(0,dx_a,dx_b);hi=min(w,w+dx_a,w+dx_b)
+    if hi<=lo:return 0
+    return int(np.count_nonzero(a[:,lo-dx_a:hi-dx_a] & b[:,lo-dx_b:hi-dx_b]))
+
+def glyphs(png,boxes):
+    with Image.open(png) as im:luma=np.asarray(im.convert("L")).astype(float)
+    mask=np.zeros(luma.shape,bool)
+    for l,t,r,b in boxes:
+        if not (0<=l<r<=luma.shape[1] and 0<=t<b<=luma.shape[0]):raise ValueError(f"Invalid glyph bounds {png}: {l,t,r,b}")
+        region=luma[t:b,l:r]
+        floor=float(np.percentile(region,15));top=float(region.max())
+        if top-floor>28:mask[t:b,l:r]|=region>=(top+floor)/2
+    if not mask.any():raise ValueError(f"Missing text ink: {png}")
+    return mask
+
+def inspect(root,clock):
+    reports=[]
+    for folder in sorted([*root.glob("*/spec.json"),*clock.glob("*/spec.json")]):
+        folder=folder.parent
+        spec=json.loads((folder/"spec.json").read_text())
+        record=json.loads((folder/"frames.json").read_text())
+        frames=record["frames"];times=[f["t_ms"] for f in frames]
+        if len(times)<3 or any(b<=a for a,b in zip(times,times[1:])):raise ValueError(f"Invalid film clock: {folder.name}")
+        images=[folder/f"{i:04}.png" for i in range(len(times))];hashes=[]
+        for p in images:
+            with Image.open(p) as im:hashes.append(sha256(im.convert("RGB").tobytes()).digest())
+        report={"film":folder.name,"duplicate_ms":exact_stalls(hashes,times,spec["holds"])}
+        if folder.parent==clock:
+            icon="symbol:"+folder.name
+            def onset(pred):
+                return next((t for t,f in zip(times,frames) if pred(f["values"])),None)
+            ink=onset(lambda v:v["tab:Next"]["selected"])
+            changed=onset(lambda v:v[icon]["fill"]>.01)
+            pill=onset(lambda v:v["tab:Next"]["opacity"]>.001)
+            report.update(ink_ms=ink,icon_fill_ms=changed,pill_ms=pill,coupled_one_frame=coupling([ink,changed,pill],times[1]-times[0]))
+        if folder.name in ("page-forward","page-back"):
+            first="root" if folder.name=="page-forward" else "Child"
+            last="Child" if first=="root" else "root"
+            masks={first:glyphs(folder/"before.png",record["before"]["textBounds"]),
+                   last:glyphs(folder/"after.png",record["after"]["textBounds"])}
+            intersections=[]
+            for t,f in zip(times,frames):
+                v=f["values"];under=v.get("page:root");top=v.get("page:Child")
+                if not under or not top:continue
+                density=spec["density"];alpha=top["opacity"]
+                hit=overlap(masks["root"],masks["Child"],round(under["offsetXdp"]*density),round(top["offsetXdp"]*density),under["opacity"]*(1-alpha),alpha)
+                if hit:intersections.append({"t_ms":t,"glyph_pixels":hit})
+            report["text_overlap"]=intersections
+        reports.append(report)
+    if {v["film"] for v in reports if "coupled_one_frame" in v}!={"alarm","language","hourglass_empty","timer","bedtime"}:raise ValueError("Clock selection films missing")
+    if {v["film"] for v in reports if "text_overlap" in v}!={"page-forward","page-back"}:raise ValueError("Missing two-page text coverage")
+    return reports
+
+def cli(args):
+    reports=inspect(args.films,args.icons)
+    for r in reports:print(json.dumps(r))
+    args.json.write_text(json.dumps(reports,indent=2)+"\n",encoding="utf8")
+    return int(any(r["duplicate_ms"] or r.get("text_overlap") or r.get("coupled_one_frame") is False for r in reports))

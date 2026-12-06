@@ -48,7 +48,8 @@ internal fun timedIndicator(active: Boolean, showAfter: Long): Boolean {
         } else if (visible) {
             val now = withFrameMillis { it }
             val elapsed = if (since < 0L) 0L else now - since
-            delay((FamilyMotion.minShow - elapsed).coerceAtLeast(0L))
+            val remaining = (FamilyMotion.minShow - elapsed).coerceAtLeast(0L)
+            delay(remaining)
             visible = false
             since = -1L
         }

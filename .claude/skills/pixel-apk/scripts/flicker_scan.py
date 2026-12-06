@@ -191,6 +191,10 @@ def read_video(args):
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     commands=parser.add_subparsers(dest="command",required=True)
+    polish=commands.add_parser("polish")
+    polish.add_argument("films",type=Path)
+    polish.add_argument("icons",type=Path)
+    polish.add_argument("--json",type=Path,required=True)
     film=commands.add_parser("film")
     film.add_argument("folders",type=Path,nargs="+")
     video=commands.add_parser("video")
@@ -203,6 +207,9 @@ def main(argv=None):
     for mode in (film,video): mode.add_argument("--json",type=Path)
     args=parser.parse_args(argv)
     try:
+        if args.command=="polish":
+            from film_polish import cli
+            return cli(args)
         if args.command=="video": reports=[read_video(args)]
         else:
             folders=[]

@@ -65,10 +65,14 @@ class StaticReferenceTest {
         }
     }
 
-    @Test fun bar() = render("bar") {
-        FamilyNavBar(listOf(NavItem("Alarm", "home"), NavItem("World", "explore"), NavItem("Timers", "sync"),
-            NavItem("Watch", "history"), NavItem("Night", "settings")), 2, {})
+    private fun bar(name: String, index: Int) = render(name) {
+        FamilyNavBar(listOf(NavItem("Alarm", "alarm"), NavItem("World", "language"), NavItem("Timers", "hourglass_empty"),
+            NavItem("Watch", "timer"), NavItem("Night", "bedtime")), index, {})
     }
+
+    @Test fun worldBar() = bar("world", 1)
+    @Test fun timerBar() = bar("timer", 2)
+    @Test fun stopwatchBar() = bar("stopwatch", 3)
 
     @Test fun search() = render("search") {
         DirectorySearch("Search settings", "", false, {}, {}, {}, Modifier.padding(16.dp))
@@ -85,6 +89,6 @@ class StaticReferenceTest {
     }
 
     @Test fun action() = render("action") {
-        FamilyFab("Add", Glyph.ADD, FabState().apply { expanded = false }, {})
+        FamilyIconFab("Add", Glyph.ADD, {})
     }
 }

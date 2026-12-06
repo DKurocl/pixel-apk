@@ -104,4 +104,79 @@ internal object FamilyMotion {
     const val revealDelay = 90L
     // motion: MM-16 needs-measurement none
     const val reveal = 360L
+    // motion: MM-03 choice none
+    const val morphEnter = 380
+    // motion: MM-03 choice none
+    const val morphLeave = 300
+    // motion: MM-03 choice none
+    const val gestureNotifications = 500
+    // motion: MM-03 choice none
+    const val gestureRadar = 650
+    // motion: MM-03 choice none
+    const val gestureEmojiObjects = 520
+    // motion: MM-03 choice none
+    const val gestureSchool = 600
+    // motion: MM-03 choice none
+    const val gestureBarChart = 620
+    // motion: MM-03 choice none
+    const val gestureSettings = 420
+    // motion: MM-03 choice none
+    const val gestureExplore = 450
+    // motion: MM-03 choice none
+    const val gestureSync = 450
+    // motion: MM-03 choice none
+    const val gestureDownload = 420
+    // motion: MM-03 platform motion-sources.md#1
+    val standard = CubicBezierEasing(.2f, 0f, 0f, 1f)
+    // motion: MM-03 choice none
+    const val instant = 0
+    // motion: MM-03 choice none
+    const val symbolNote = 600
+    // motion: MM-03 choice none
+    const val symbolSleep = 760
+    // motion: MM-03 choice none
+    const val symbolFocus = 760
+    // motion: MM-03 choice none
+    const val symbolRain = 820
+    // motion: MM-03 choice none
+    const val symbolFavourite = 720
+    // motion: MM-03 choice none
+    const val symbolCommute = 680
+    // motion: MM-03 choice none
+    const val symbolWorkout = 720
+    // motion: MM-03 choice none
+    const val symbolParty = 760
+    // motion: MM-03 choice none
+    const val symbolRelax = 820
+    // motion: MM-03 choice none
+    const val symbolHappy = 700
+    // motion: MM-03 choice none
+    const val symbolEnergy = 560
+    // motion: MM-03 choice none
+    const val symbolSmart = 760
+    // motion: MM-03 choice none
+    const val symbolSearch = 620
+    // motion: MM-03 choice none
+    const val symbolQueue = 640
+    // motion: MM-03 choice none
+    const val symbolHome = 560
+    // motion: MM-15 choice none
+    const val busyAnnounce = 700
+    // motion: MM-15 choice none
+    const val busyPoll = 100
+    // motion: MM-15 choice none
+    const val busyTimeout = 8000
+    // motion: MM-16 choice none
+    const val splashWaitMax = 900L
+    // motion: MM-03 fit motion-sources.md#43
+    const val globeDuration = 432
+    // motion: MM-03 fit motion-sources.md#43
+    const val timerDuration = 404
+    // motion: MM-03 fit motion-sources.md#43
+    const val stopwatchDuration = 568
+    // motion: MM-03 fit motion-sources.md#43
+    fun clockProgress(t: Float): Float {
+        val u = t.coerceIn(0f, 1f) * 6f
+        return ((1f - (1f + u) * kotlin.math.exp(-u)) / (1f - 7f * kotlin.math.exp(-6f))).coerceIn(0f, 1f)
+    }
 }

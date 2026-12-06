@@ -13,8 +13,8 @@ PARTS = {
     "settings-root": ("search", "search"), "settings-group": ("rows", "first row"),
     "settings-switches": ("switches", "upper row"), "settings-display": ("rows", "first row"),
     "settings-dialog": ("dialog", "dialog"), "clock-alarms": ("card", "alarm card"),
-    "clock-expanded-editor": ("sheet", "editor"), "clock-world": ("bar", "selected pill"),
-    "clock-timers": ("card", "timer card"), "clock-stopwatch": ("bar", "selected pill"),
+    "clock-expanded-editor": ("sheet", "editor"), "clock-world": ("world", "selected pill"),
+    "clock-timers": ("card", "timer card"), "clock-stopwatch": ("stopwatch", "selected pill"),
     "clock-bedtime": ("card", "schedule card"), "clock-time-picker": ("dialog", "dialog"),
     "clock-fab": ("action", "floating action"),
 }
@@ -33,6 +33,11 @@ def outline(image, xy):
         return (int(left[-1])+1 if len(left) else 0, int(right[0])+pos+1 if len(right) else len(line))
     l,r=span(mask[y],x)
     t,b=span(mask[:,x],y)
+    # Locate the surface extremes on additional interior scan lines, away
+    # from the central icon. A scan through the round end shortens the height.
+    if 70 < r-l < 450:
+        spans = [span(mask[:,xx], y) for xx in range(l+8,r-8) if mask[y,xx]]
+        t=min(a for a,b in spans); b=max(b for a,b in spans)
     points=[]
     for yy, row in enumerate(mask[t:min(b,t+120),l:r]):
         xs=np.flatnonzero(row)
@@ -50,7 +55,7 @@ def run(src, reference, out):
     out.mkdir(parents=True,exist_ok=True)
     refs=json.loads(reference.read_text(encoding="utf8"))
     seeds={"rows":(1050,150),"switches":(880,175),"card":(1000,148),"search":(950,113),
-           "bar":(620,65),"action":(108,100),"dialog":(1140,150),"sheet":(1130,145)}
+           "world":(349,65),"stopwatch":(887,65),"action":(108,153),"dialog":(1140,150),"sheet":(1130,145)}
     parts={};report=[]
     for name,seed in seeds.items():
         im=Image.open(src/(name+".png")).convert("RGB")

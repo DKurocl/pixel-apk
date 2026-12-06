@@ -73,6 +73,22 @@ class TransitionFilmTest {
         compose.runOnUiThread { check(action?.invoke() == true) }
     }
 
+    private fun clockTab(icon: String) {
+        var selected by mutableIntStateOf(0)
+        scene {
+            Box(Modifier.width(180.dp).testTag("clock-area")) {
+                FamilyNavBar(listOf(NavItem("First", "home"), NavItem("Next", icon)), selected, { selected = it })
+            }
+        }
+        compose.film(FilmSpec(icon, "move", 640, pageColor, region = "clock-area", collection = "clock-films"), probe) { click("Next") }
+    }
+
+    @Test fun globeTurn() = clockTab("language")
+    @Test fun hourglassFlip() = clockTab("hourglass_empty")
+    @Test fun stopwatchSweep() = clockTab("timer")
+    @Test fun alarmFill() = clockTab("alarm")
+    @Test fun bedtimeFill() = clockTab("bedtime")
+
     @Test fun tabPage() = tabs("page")
     @Test fun tabBar() = tabs("bar")
 

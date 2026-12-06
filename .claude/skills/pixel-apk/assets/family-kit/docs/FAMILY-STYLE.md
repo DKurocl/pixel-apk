@@ -171,3 +171,5 @@ For PageHost, exercise Back before the forward transition finishes, cancel the g
 ## Searchable directories
 
 Use the directory starter for a collection searched by name or type. The root entry follows the measured Contacts capsule at rest: 16 dp side gutters, 48 dp minimum height, 24 dp leading symbol. Use a stable item ID for navigation. Keep browse and results scroll positions separately. Open the keyboard on explicit search, preserve the query on return from details, and route a missing or deleted item back to the collection. For a changed name, Save and Undo update the same ID. See references/screen-reference.md in the portable skill for the scope of the physical reference.
+
+Use FamilyIconFab for a single fixed icon action on a Clock-style tool. The measured footprint is 80 dp square and the corner is 24 dp. FamilyFab remains the action with a label that collapses during scroll.

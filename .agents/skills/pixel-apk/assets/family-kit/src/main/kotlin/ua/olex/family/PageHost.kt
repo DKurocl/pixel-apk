@@ -74,6 +74,9 @@ fun <K : Any> PageHost(
     var fromRight by remember { mutableStateOf(false) }
     var committedFrom by remember { mutableStateOf<K?>(null) }
     var navigationGeneration by remember { mutableIntStateOf(0) }
+    val probe = LocalMotionProbe.current
+    val layer = if (probe == null) null else remember { mutableMapOf<String, Number>() }
+    probe?.observe("foreground") { layer!!.toMap() }
     val density = LocalDensity.current
     val still = decorationOff
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -119,6 +122,10 @@ fun <K : Any> PageHost(
         CompositionLocalProvider(LocalPageEnter provides PageEnter.NONE) {
             // Under the page being pulled away: the one Back leads to.
             if (peeking) Box(Modifier.fillMaxSize()) {
+                probe?.observe("under:" + (backFrom(current) ?: "root")) {
+                    mapOf("opacity" to 1f, "offsetXdp" to 0f, "offsetYdp" to 0f, "scale" to 1f,
+                        "shadeOpacity" to 0.16f * (1f - drag.value.coerceIn(0f, 1f)))
+                }
                 pageFor(backFrom(current))
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.16f * (1f - drag.value.coerceIn(0f, 1f)))))
             }
@@ -132,8 +139,17 @@ fun <K : Any> PageHost(
                 translationX = pull * room * (if (fromRight) -1f else 1f)
                 translationY = (lift.value / maxLift).coerceIn(-1f, 1f) * (size.height / 20f) * pull
                 alpha = if (p > 1f) (1f - (p - 1f) / 0.35f).coerceIn(0f, 1f) else 1f
-                shape = RoundedCornerShape(with(density) { (28.dp.toPx() * pull).toDp() })
+                val corner = with(density) { (28.dp.toPx() * pull).toDp() }
+                shape = RoundedCornerShape(corner)
                 clip = pull > 0f
+                if (layer != null) {
+                    layer["progress"] = p
+                    layer["scale"] = scaleX
+                    layer["offsetXdp"] = translationX / density.density
+                    layer["offsetYdp"] = translationY / density.density
+                    layer["opacity"] = alpha
+                    layer["cornerDp"] = corner.value
+                }
             }.background(Surfaces.page)) {
                 navigation.AnimatedContent(
                     modifier = Modifier.fillMaxSize(),
@@ -150,7 +166,10 @@ fun <K : Any> PageHost(
                                     fadeOut(tween(FamilyMotion.pageFadeIn, easing = LinearEasing)))
                         }
                     },
-                ) { shown -> pageFor(shown) }
+                ) { shown ->
+                    probe?.observe("page:" + (shown ?: "root")) { transition.layerValues(density.density) }
+                    pageFor(shown)
+                }
             }
         }
     }

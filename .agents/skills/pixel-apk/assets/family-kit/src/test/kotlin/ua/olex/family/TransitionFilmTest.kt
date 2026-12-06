@@ -33,6 +33,7 @@ import ua.olex.family.film.film
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class TransitionFilmTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    private val probe = ua.olex.family.film.FilmProbe()
     private var pageColor = 0
 
     private fun scene(content: @Composable () -> Unit) {
@@ -40,7 +41,7 @@ class TransitionFilmTest {
         compose.setContent {
             FamilyTheme(dark = true) {
                 pageColor = Surfaces.page.toArgb()
-                CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+                CompositionLocalProvider(LocalMotionProbe provides probe, androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
                     Box(Modifier.fillMaxSize().background(Surfaces.page)) { content() }
                 }
             }
@@ -63,7 +64,7 @@ class TransitionFilmTest {
         }
         val page = region == "page"
         compose.film(FilmSpec("tab-" + region, if (page) "cut" else "move", if (page) 64 else 480,
-            pageColor, region, listOf(region))) { click("Apps") }
+            pageColor, region, listOf(region)), probe) { click("Apps") }
     }
 
     private fun click(label: String) {
@@ -96,7 +97,7 @@ class TransitionFilmTest {
                 if (name.endsWith("cancel")) dispatcher.dispatchOnBackCancelled() else dispatcher.onBackPressed()
             }
         }
-        compose.film(FilmSpec(name, "move", 512, pageColor, overshoot = name.endsWith("cancel"), holds = if (predictive) listOf(32 to 112) else emptyList()), release) {
+        compose.film(FilmSpec(name, "move", 512, pageColor, overshoot = name.endsWith("cancel"), holds = if (predictive) listOf(32 to 112) else emptyList()), probe, release) {
             compose.runOnUiThread {
                 if (predictive) dispatcher.dispatchOnBackStarted(BackEventCompat(0f, 80f, 0f, BackEventCompat.EDGE_LEFT))
                 else route = if (name == "page-forward") "Child" else null
@@ -120,7 +121,7 @@ class TransitionFilmTest {
                 }
             }
         }
-        compose.film(FilmSpec(if (expand) "fab-expand" else "fab-collapse", "move", 480, pageColor, region = "fab-area")) {
+        compose.film(FilmSpec(if (expand) "fab-expand" else "fab-collapse", "move", 480, pageColor, region = "fab-area"), probe) {
             compose.runOnUiThread {
                 dispatch.dispatchPreScroll(Offset(0f, if (expand) 24f else -24f), NestedScrollSource.UserInput)
             }
@@ -140,7 +141,7 @@ class TransitionFilmTest {
                 Spacer(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).size(60.dp, 44.dp).testTag("thumb"))
             }
         }
-        compose.film(FilmSpec("switch-toggle", "move", 400, pageColor, "thumb")) { click("Alarm") }
+        compose.film(FilmSpec("switch-toggle", "move", 400, pageColor, "thumb"), probe) { click("Alarm") }
         check(on)
     }
 
@@ -149,7 +150,7 @@ class TransitionFilmTest {
         val icon = MorphIcons.of(MorphIcons.moving.sorted().first())
         check(icon.onMs > 0)
         scene { Box(Modifier.size(48.dp).testTag("symbol")) { MorphSymbol(icon, active, size = 48.dp) } }
-        compose.film(FilmSpec("symbol-gesture", "move", icon.onMs + 80, pageColor, "symbol", overshoot = true)) {
+        compose.film(FilmSpec("symbol-gesture", "move", icon.onMs + 80, pageColor, "symbol", overshoot = true), probe) {
             compose.runOnUiThread { active = true }
         }
     }
@@ -167,7 +168,7 @@ class TransitionFilmTest {
             compose.runOnUiThread { messages.show("Saved") }
             compose.mainClock.advanceTimeBy(400)
         }
-        compose.film(FilmSpec(if (dismiss) "snackbar-out" else "snackbar-in", "move", 420, pageColor, "message-area")) {
+        compose.film(FilmSpec(if (dismiss) "snackbar-out" else "snackbar-in", "move", 420, pageColor, "message-area"), probe) {
             if (dismiss) {
                 val action = compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss))
                     .fetchSemanticsNode().config[SemanticsActions.Dismiss].action
@@ -182,14 +183,14 @@ class TransitionFilmTest {
     @Test fun choiceChange() {
         var option by mutableIntStateOf(0)
         scene { ConnectedChoice(listOf("One", "Two"), option, { option = it }, Modifier.testTag("choices")) }
-        compose.film(FilmSpec("choice-change", "move", 420, pageColor, "choices")) { click("Two") }
+        compose.film(FilmSpec("choice-change", "move", 420, pageColor, "choices"), probe) { click("Two") }
         check(option == 1)
     }
 
     @Test fun numberTick() {
         var number by mutableStateOf("19")
         scene { Box(Modifier.size(84.dp, 72.dp).testTag("digits")) { RollingNumber(number, MaterialTheme.typography.displayLarge) } }
-        compose.film(FilmSpec("number-tick", "move", 420, pageColor, "digits", overshoot = true)) {
+        compose.film(FilmSpec("number-tick", "move", 420, pageColor, "digits", overshoot = true), probe) {
             compose.runOnUiThread { number = "20" }
         }
     }

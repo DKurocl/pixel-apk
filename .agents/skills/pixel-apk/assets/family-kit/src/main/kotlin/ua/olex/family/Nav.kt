@@ -112,6 +112,11 @@ private fun NavTab(item: NavItem, selected: Boolean, onClick: () -> Unit, modifi
             width.snapTo(0f)
         }
     }
+    LocalMotionProbe.current?.observe("tab:" + item.label) {
+        val a = alpha.value
+        mapOf("selected" to if (selected) 1 else 0, "opacity" to a,
+            "widthDp" to pillWidth(56f, width.value, a, selected))
+    }
     // The ink of the chosen tab changes in the first frame; only the pill and the icon take time.
     val ink = if (selected) cs.onSecondaryContainer else cs.onSurfaceVariant
     Column(modifier.fillMaxHeight().semantics { this.selected = selected }
@@ -124,8 +129,7 @@ private fun NavTab(item: NavItem, selected: Boolean, onClick: () -> Unit, modifi
             Canvas(Modifier.size(width = 56.dp, height = 32.dp)) {
                 val a = alpha.value
                 if (a > 0.001f) {
-                    val open = size.width * (0.22f + 0.78f * width.value.coerceIn(0f, 1.05f))
-                    val w = if (selected) open else open * (0.9f + 0.1f * a)
+                    val w = pillWidth(size.width, width.value, a, selected)
                     // The corners stay round whatever the width: a narrow pill is an upright capsule.
                     drawRoundRect(cs.secondaryContainer.copy(alpha = a), topLeft = Offset((size.width - w) / 2f, 0f), size = Size(w, size.height),
                         cornerRadius = CornerRadius(minOf(w, size.height) / 2f))
@@ -154,3 +158,8 @@ private val navLabelFamily by lazy {
 @Composable
 private fun navLabel() = MaterialTheme.typography.labelMedium.copy(fontFamily = navLabelFamily, fontWeight = androidx.compose.ui.text.font.FontWeight(450),
     fontSize = androidx.compose.ui.unit.TextUnit(11f, androidx.compose.ui.unit.TextUnitType.Sp), letterSpacing = androidx.compose.ui.unit.TextUnit(0.17f, androidx.compose.ui.unit.TextUnitType.Sp))
+
+private fun pillWidth(canvasWidth: Float, progress: Float, alpha: Float, selected: Boolean): Float {
+    val open = canvasWidth * (0.22f + 0.78f * progress.coerceIn(0f, 1.05f))
+    return if (selected) open else open * (0.9f + 0.1f * alpha)
+}

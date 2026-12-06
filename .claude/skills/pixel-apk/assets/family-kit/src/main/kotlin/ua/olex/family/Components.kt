@@ -57,6 +57,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -132,12 +133,15 @@ fun PixelSwitch(
     enabled: Boolean = true, interactionSource: MutableInteractionSource? = null,
 ) {
     val cs = MaterialTheme.colorScheme
+    val inspecting = LocalMotionProbe.current != null
     MaterialTheme(motionScheme = MotionScheme.standard()) {
         Switch(
             checked = checked, onCheckedChange = onCheckedChange, modifier = modifier, enabled = enabled, interactionSource = interactionSource,
             colors = SwitchDefaults.colors(uncheckedThumbColor = cs.outline, uncheckedIconColor = cs.surfaceContainerHighest),
             thumbContent = {
-                Symbol(if (checked) Glyph.CHECK else Glyph.CLOSE, size = SwitchDefaults.IconSize,
+                Symbol(if (checked) Glyph.CHECK else Glyph.CLOSE,
+                    modifier = if (inspecting) Modifier.testTag("film-switch-thumb") else Modifier,
+                    size = SwitchDefaults.IconSize,
                     color = if (checked) cs.primary else cs.surfaceContainerHighest, pressed = false)
             },
         )
@@ -411,7 +415,11 @@ fun RollingNumber(text: String, style: TextStyle, modifier: Modifier = Modifier,
                     else if (!initialState.isDigit() || !targetState.isDigit()) fadeIn(effects) togetherWith fadeOut(effects)
                     else (slideInVertically(spatial) { h -> if (up) h else -h } + fadeIn(effects)) togetherWith
                         (slideOutVertically(spatial) { h -> if (up) -h else h } + fadeOut(effects)) using SizeTransform(clip = true)
-                }) { c -> Text(c.toString(), style = base, maxLines = 1, softWrap = false) }
+                }) { c ->
+                    val density = androidx.compose.ui.platform.LocalDensity.current.density
+                    LocalMotionProbe.current?.observe("digit:$i:$c") { transition.layerValues(density) }
+                    Text(c.toString(), style = base, maxLines = 1, softWrap = false)
+                }
             }
         }
     }
@@ -491,6 +499,7 @@ fun ConnectedChoice(options: List<String>, selected: Int, onSelect: (Int) -> Uni
     val spacing = androidx.compose.material3.ButtonGroupDefaults.ConnectedSpaceBetween
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val style = MaterialTheme.typography.labelLarge
+    LocalMotionProbe.current?.observe("choice") { mapOf("selected" to selected) }
     val option: @Composable (Int, String, Modifier) -> Unit = { i, text, segment ->
         androidx.compose.material3.ToggleButton(checked = i == selected, onCheckedChange = { if (i != selected) { haptics.tick(); onSelect(i) } },
             colors = colors, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp),

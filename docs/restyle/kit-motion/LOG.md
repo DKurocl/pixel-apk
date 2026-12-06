@@ -1,5 +1,5 @@
 2026-12-06
-Next: 1.2b: export actual component values beside each frame.
+Next: 1.4b: compare Clock and platform Back at each frame.
 
 # Kit motion
 
@@ -21,7 +21,7 @@ Next: 1.2b: export actual component values beside each frame.
 | 3.3 | done | All nine failing controls verified in the CI 47666664065 artifact at e89768f. Temporary test variant removed; nine healthy regressions retained. |
 | 1.1b | implemented | ClockProbeTest measures 1/8 ms exact advances and rejects a custom frame clock assumption; 16 ms drawing confirmed. NavFilmTest and google-motion.md section 8 corrected. |
 | 1.3b | done | Fourteen dark xxhdpi films, raw results and controls below. R0 catches the faint bar chart. |
-| 1.2b | open | |
+| 1.2b | done | Actual bar, page, Back and FAB values exported and validated by check_film_values.py; pixel-derived label opacity is documented. |
 | 1.4b | open | |
 | 2.1b | open | |
 | 3.4 | open | |
@@ -135,3 +135,7 @@ R0 correctly rejects the original bar_chart gesture even in its own box. The bar
 | R4 opacity | through page, R4 | 0.038 card crossfade, clean |
 | R9 stall | two frozen frames and restart, R9 | declared hold and slow tail, clean |
 | R9 packet cadence | internal 64 ms gap reported as warning | no violation in the continuous movement |
+
+## Frame property export (1.2b)
+
+Each frames.json contains separate settled before and after snapshots plus aligned frame values, following AOSP Motion Test's time-indexed feature pattern (no dependency). Tab widths use the drawing formula; invisible pills retain a latent width and zero opacity. Page values come from Compose's active enter/exit alpha and IntOffset, with the foreground graphics layer recorded independently in dp. The under-page shade is separate. FAB width is measured layout width. The Material label's private alpha is inaccessible: labelOpacity is effective visible opacity projected from actual glyph pixels against the component's text and container colours; a completely clipped label is zero. No extra layer is drawn. The switch thumb centre is its actual layout coordinate. MorphSymbol phase, selected choice, rolling digit transform and message presence are exported where the kit owns them. A null composition local installs no observers in apps.

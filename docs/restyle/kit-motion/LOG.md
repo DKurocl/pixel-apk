@@ -1,5 +1,5 @@
 2026-12-06
-Next: Finish all 12 phone checks and identify any recordings still needed.
+Next: All 12 phone checks completed. No repeat of the five recorded actions is needed. Review the prototype width residuals before adoption.
 
 # Kit motion
 
@@ -36,9 +36,9 @@ Next: Finish all 12 phone checks and identify any recordings still needed.
 | 4.5b | done | 12 independently calculated comparisons plus the three film questions and later physical trace. `6cb71fd`. [Check skill 47678582097](https://github.com/DKurocl/pixel-apk/actions/runs/47678582097) [Scaffold gallery 47678582102](https://github.com/DKurocl/pixel-apk/actions/runs/47678582102) |
 | 5.1 | done | `51b1017`. Both 12-row tables verified in the CI log: first visible 4/12, motion start 11/12. [Check skill 47681653820](https://github.com/DKurocl/pixel-apk/actions/runs/47681653820) · [Scaffold gallery 47681653915](https://github.com/DKurocl/pixel-apk/actions/runs/47681653915) |
 | 5.2 | done | [Android 17 and pinned AndroidX with line quotes, prototype and scan](PREDICTIVE_BACK.md). `e3f325c`. [Check skill 47682959388](https://github.com/DKurocl/pixel-apk/actions/runs/47682959388) · [Scaffold gallery 47682959419](https://github.com/DKurocl/pixel-apk/actions/runs/47682959419). Both preview tests ran. [57 measured frames per gesture and reference models](BACK_PREVIEW_FRAMES.md). |
-| 6.1 | done | [Corrected Shell model, B1/B2 phone fits](PREDICTIVE_BACK.md), [time-matched render](PHONE_BACK_FRAMES.md). Supersedes the linear Shell time in steps 1.4b and 5.2. |
-| 6.2 | in progress | Index and measure all supplied clips. |
-| 6.3 | in progress | Determine recording gaps after the full index. |
+| 6.1 | done | [Corrected Shell model, B1/B2 phone fits](PREDICTIVE_BACK.md), [time-matched render](PHONE_BACK_FRAMES.md). Supersedes the linear Shell time in steps 1.4b and 5.2. `3aa4516`, [Check skill](https://github.com/DKurocl/pixel-apk/actions/runs/47686633058), [Scaffold gallery](https://github.com/DKurocl/pixel-apk/actions/runs/47686633093). |
+| 6.2 | done | All 26 clips, 55,856 packets paired with frames, [numeric index](PHONE_INDEX.md) and [12 measured checks](PHONE_CHECKS.md). |
+| 6.3 | done | Movies3 includes both-edge holds, cancels, Clock launch and sustained tab press, and repeated Settings switches. [Recording decision](PHONE_CHECKS.md#чи-потрібно-ще-щось-записувати). |
 
 ## Baseline
 
@@ -426,3 +426,11 @@ Application delivery on the Android 17 tag passes through BackProgressAnimator. 
 | Commit +112 ms | 0.873/14.9/0.61 | 0.963/82.2/0.00 | Host duration | 0.966/113.8/0.00 |
 
 The pilot branch also reapplies the prototype only in the disposable CI sample after uploading the shipping-kit gallery. The separate artifact preserves candidate frames and the CI comparison. The two Robolectric films ran on Windows and in [CI](https://github.com/DKurocl/pixel-apk/actions/runs/47682959419). Downloaded CI values reproduced the complete published tables. PNG scan: commit R9 at 416 ms, cancel clean. The declared hold begins at 320 ms; the first sub-threshold change in that quiet run is at 288 ms. Source/transport timing and the rendered first-frame delay are documented separately. [Full tables](BACK_PREVIEW_FRAMES.md) · [Proposal and reproduction](PREDICTIVE_BACK.md)
+
+## Phone measurements and recording decision (6.2 and 6.3)
+
+Measured on private VFR Pixel captures, using frame PTS and confidence-based registration. No media, thumbnails or pixel arrays are included. All five requested scenarios were found; the two source-based spring constants cannot be distinguished by finger-up time alone on these clips. The narrow-mask fit for the Clock pill differs from the earlier manual reading in the tail. The screen recording preserves the movement of the editor as a separate layer.
+
+The experimental PageHost passes its four local render tests. Matched-time comparisons with 1 dp for both the width and centre within one calibrated frame: B1 closing 15/19, entering 34/39; B2 closing 13/25, entering 23/40. Width residuals remain, especially in the B2 fling. [Frame-by-frame reference and residuals](PHONE_BACK_FRAMES.md). Measuring the final underlay handoff uncovered a one-frame reset; retaining the final commit values until route arrival removed it. The shipping kit has no PageHost changes in this phase.
+
+The pilot's complete current logs and artifacts are available on [Scaffold gallery for this branch](https://github.com/DKurocl/pixel-apk/actions/workflows/scaffold.yml?query=branch%3Arestyle%2Fkit-motion) and [Check skill for this branch](https://github.com/DKurocl/pixel-apk/actions/workflows/check.yml?query=branch%3Arestyle%2Fkit-motion).

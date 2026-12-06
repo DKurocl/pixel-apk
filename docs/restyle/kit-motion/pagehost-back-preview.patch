@@ -83,18 +83,31 @@
              // Start a settled transition at the destination. Reusing the old transition could
              // draw the outgoing child for one frame after the parent was already visible.
              committedFrom = current
-@@ -102,6 +151,10 @@
+@@ -98,10 +147,14 @@
+             navigationGeneration++
+         } catch (c: CancellationException) {
+             kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
++                easedTime = 0f
++                flingScale = 1f
+                 launch { drag.animateTo(0f, FamilyMotion.backCancel) }
                  launch { lift.animateTo(0f, FamilyMotion.backCancel) }
              }
              throw c
 +        } finally {
 +            tracker.recycle()
-+            easedTime = 0f
-+            flingScale = 1f
          }
      }
      val arrived = committedFrom != null && current != committedFrom
-@@ -122,28 +175,39 @@
+@@ -109,6 +162,8 @@
+         if (arrived) {
+             drag.snapTo(0f)
+             lift.snapTo(0f)
++            easedTime = 0f
++            flingScale = 1f
+             committedFrom = null
+         }
+     }
+@@ -122,28 +177,39 @@
          CompositionLocalProvider(LocalPageEnter provides PageEnter.NONE) {
              // Under the page being pulled away: the one Back leads to.
              if (peeking) Box(Modifier.fillMaxSize()) {

@@ -62,8 +62,12 @@ Age from inferred release. Phone and film values are scale/X dp/gain. Closing op
 | 4.011167 | 425.9 | enter | 1.0000/-0.0/0.990 | 1.0000/-0.0/0.984 | -0.0/-0.0 | 1.0000/-0.0/0.994 | -0.0/-0.0 |
 | 4.020044 | 434.7 | enter | 1.0000/-0.0/0.994 | 1.0000/-0.0/0.990 | -0.0/-0.0 | 1.0000/-0.0/0.997 | -0.0/-0.0 |
 | 4.028611 | 443.3 | enter | 1.0000/-0.0/0.999 | 1.0000/-0.0/0.994 | -0.0/-0.0 | 1.0000/-0.0/0.999 | -0.0/-0.0 |
-| 4.036767 | 451.5 | enter | 1.0000/0.0/1.000 | 1.0000/-0.0/0.998 | -0.0/-0.0 | 0.9871/-20.8/0.827 | -5.8/-20.8 |
-| 4.045744 | 460.4 | enter | 1.0000/-0.0/1.000 | 1.0000/-0.0/0.999 | -0.0/-0.0 | 0.9536/-74.7/0.378 | -20.8/-74.7 |
+| 4.036767 | 451.5 | enter | 1.0000/0.0/1.000 | 1.0000/-0.0/0.998 | -0.0/-0.0 | 1.0000/-0.0/1.000 | +0.0/-0.0 |
+| 4.045744 | 460.4 | enter | 1.0000/-0.0/1.000 | 1.0000/-0.0/0.999 | -0.0/-0.0 | 1.0000/-0.0/1.000 | +0.0/-0.0 |
+
+b1 close: 15/19 within one frame and 1 dp in both width and centre at the same time.
+
+b1 enter: 34/39 within one frame and 1 dp in both width and centre at the same time.
 
 b1 close, fixed shift +0 ms: 8/19 inside 1 dp for both width and centre; width RMS 2.94 dp, centre RMS 1.43 dp.
 
@@ -71,7 +75,7 @@ b1 close, fixed shift +16 ms: 9/19 inside 1 dp for both width and centre; width 
 
 b1 enter, fixed shift +0 ms: 24/39 inside 1 dp for both width and centre; width RMS 1.32 dp, centre RMS 4.29 dp.
 
-b1 enter, fixed shift +16 ms: 30/39 inside 1 dp for both width and centre; width RMS 3.64 dp, centre RMS 12.41 dp.
+b1 enter, fixed shift +16 ms: 32/39 inside 1 dp for both width and centre; width RMS 1.14 dp, centre RMS 0.16 dp.
 
 ### Pixel B2
 
@@ -142,8 +146,12 @@ Age from inferred release. Phone and film values are scale/X dp/gain. Closing op
 | 7.720956 | 425.3 | enter | 1.0000/-0.0/0.990 | 1.0000/-0.0/0.983 | -0.0/-0.0 | 1.0000/-0.0/0.993 | -0.0/-0.0 |
 | 7.729056 | 433.4 | enter | 1.0000/-0.0/0.994 | 1.0000/-0.0/0.989 | -0.0/-0.0 | 1.0000/-0.0/0.997 | -0.0/-0.0 |
 | 7.738544 | 442.8 | enter | 1.0000/-0.0/0.999 | 1.0000/-0.0/0.994 | -0.0/-0.0 | 1.0000/-0.0/0.999 | -0.0/-0.0 |
-| 7.746144 | 450.4 | enter | 1.0000/-0.0/1.000 | 1.0000/-0.0/0.997 | -0.0/-0.0 | 0.9844/-14.7/0.878 | -7.0/-14.7 |
-| 7.754733 | 459.0 | enter | 1.0000/-0.0/1.000 | 1.0000/-0.0/0.999 | -0.0/-0.0 | 0.9295/-66.2/0.448 | -31.6/-66.2 |
+| 7.746144 | 450.4 | enter | 1.0000/-0.0/1.000 | 1.0000/-0.0/0.997 | -0.0/-0.0 | 1.0000/-0.0/1.000 | -0.0/-0.0 |
+| 7.754733 | 459.0 | enter | 1.0000/-0.0/1.000 | 1.0000/-0.0/0.999 | -0.0/-0.0 | 1.0000/-0.0/1.000 | -0.0/-0.0 |
+
+b2 close: 13/25 within one frame and 1 dp in both width and centre at the same time.
+
+b2 enter: 23/40 within one frame and 1 dp in both width and centre at the same time.
 
 b2 close, fixed shift +0 ms: 6/25 inside 1 dp for both width and centre; width RMS 9.76 dp, centre RMS 1.92 dp.
 
@@ -151,4 +159,4 @@ b2 close, fixed shift +16 ms: 12/25 inside 1 dp for both width and centre; width
 
 b2 enter, fixed shift +0 ms: 23/40 inside 1 dp for both width and centre; width RMS 4.20 dp, centre RMS 6.23 dp.
 
-b2 enter, fixed shift +16 ms: 21/40 inside 1 dp for both width and centre; width RMS 8.83 dp, centre RMS 10.73 dp.
+b2 enter, fixed shift +16 ms: 23/40 inside 1 dp for both width and centre; width RMS 7.19 dp, centre RMS 0.33 dp.

@@ -1,0 +1,6 @@
+entering start scale (before gesture progress) fitted: 0.8824
+== timing ad: commit at 110.7 ms, fling velocity 192, closing scale at commit 0.9450 (gesture progress 0.366), cost 126
+residual RMS: closing scale 0.0013, closing centre 0.22 dp, entering scale 0.0013, entering centre 0.11 dp, brightness 0.022
+entering start scale (before gesture progress) fitted: 0.8417
+== timing linear: commit at 151.7 ms, fling velocity 57, closing scale at commit 0.8969 (gesture progress 0.687), cost 3776
+residual RMS: closing scale 0.0008, closing centre 3.60 dp, entering scale 0.0034, entering centre 2.04 dp, brightness 0.120

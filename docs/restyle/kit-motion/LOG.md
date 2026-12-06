@@ -1,5 +1,5 @@
 2026-12-06
-Next: 4.5 and 4.5b: finish the phone recording plan.
+Next: Stop after Part 4. Await owner recordings and decisions.
 
 # Kit motion
 
@@ -31,9 +31,9 @@ Next: 4.5 and 4.5b: finish the phone recording plan.
 | 4.2 | done | Read style, kit README and SKILL from the top. Corrected page evidence, ink, R0/R9, timing and check references. |
 | 4.3 | done | 21 rows resolve; strict sample exits 0; the 12 evidence gaps are given below and in the report. |
 | 4.4 | done | KIT_MOTION.md covers all 25 original complaint lines, controls, readings, app counts, gaps and research provenance. |
-| 4.5 | open | |
+| 4.5 | done | Prioritized recording scenarios, 120 Hz dark originals, precise gestures and durations in KIT_MOTION.md. |
 | 4.4b | done | All used R1 and R2 leads grouped by numbered first-party entries; unverified leads explicitly listed. |
-| 4.5b | open | |
+| 4.5b | done | 12 independently calculated comparisons plus the three film questions and later physical trace. |
 
 ## Baseline
 
@@ -358,3 +358,7 @@ The current sample was synchronized from this skill. check_family reported Alrea
 ## Artifact inspection
 
 CI 47677625685 and 47677625647 on 664466a. Scaffold 484 s; family 38.926s; added suites 35.465 s. Final head is checked again after the phone list. Downloaded archive 19336144 bytes. Opened every Lab and counter screen and every film sequence, including resting frames. Compared the reviewed local and CI PNGs by content and visual inspection. Raw scan: 586 frames, 8 findings. The named bounded findings match the review above.
+
+## Final handoff
+
+The report includes the 12 R1 comparisons, the page double exposure, switch colour and faint icon question. Durations for the clips are recording choices. The spring and easing predictions were recomputed from the re-verified source values. A device timing run is listed as later work requiring an authorized phone build. The closing push also changes the portable recording guide so both workflows run on this exact revision. The final run IDs are included in the delivered report and chat after completion.

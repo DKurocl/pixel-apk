@@ -33,3 +33,7 @@ A linear fade, monotonic pill growth, clean cut and overshooting spring serve as
 ## Limits
 
 Robolectric gives virtual frames, a static reference colour scheme and no physical display timing. A phone recording shows the visible portion of the system splash and predictive Back. It cannot measure haptics, touch latency or presented frames the recorder missed. Use a phone trace when diagnosing jank or a refresh-rate change. Widget transitions and launcher layers require the actual launcher.
+
+## Matching phone and harness evidence
+
+Record at the owner's 120 Hz setting, dark theme and native resolution. Keep the complete original including still frames at both ends. For a predictive Back comparison enable touch locations, hold at the end of the drag, and capture release and cancellation in separate takes. Read tab timing from the frame where text/icon ink changes. For a width comparison reset each curve's origin to its first visible pill. Report both origins along with density and crop. Screen-record packet gaps are warnings. For a later physical-device performance run use FrameTimeline or Macrobenchmark FrameTimingMetric to measure missed presentation deadlines.

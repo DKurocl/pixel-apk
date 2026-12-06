@@ -1,5 +1,5 @@
 2026-12-06
-Next: Validate the map, its source anchors, component names, tests and constant labels.
+Next: Label current motion constants according to the reference, then run the checker on the canonical map.
 
 # Kit motion
 
@@ -12,7 +12,7 @@ Next: Validate the map, its source anchors, component names, tests and constant 
 | 1.5 | implemented | Synthetic variable-frame-time lavfi recording: detector reports R3 on packet 6 at 320 ms. Recording commands and limitations are in flicker-check.md. |
 | 1.6 | not run | Optional PixelCopy instrumentation deferred to preserve the test budget. Calibrated JVM films and timestamped phone input are implemented. |
 | 2.1 | implemented | references/motion-map.md has 21 rows anchored to existing sources. New phone measurements remain reserved for the owner. |
-| 2.2 | open | |
+| 2.2 | implemented | tests/test_motion_map.py isolates malformed tables, IDs, declaration and method lookup, sources, labels and gaps. |
 | 2.3 | open | |
 | 2.4 | open | |
 | 2.5 | open | |

@@ -1,5 +1,5 @@
 2026-12-06
-Next: 3.4: render the live loading gallery in light, dark and 200 percent.
+Next: 3.5: update loading guidance, map and rules.
 
 # Kit motion
 
@@ -24,7 +24,7 @@ Next: 3.4: render the live loading gallery in light, dark and 200 percent.
 | 1.2b | done | Actual bar, page, Back and FAB values exported and validated by check_film_values.py; pixel-derived label opacity is documented. |
 | 1.4b | done | Real ramp, hold, release and tables below. Four of twelve Clock widths inside joint tolerance. |
 | 2.1b | done | 41 checked source entries, 21 mapped situations, new missing-entry control. Both workflows requested. |
-| 3.4 | open | |
+| 3.4 | done | Six live cases, 39 stage images plus 11 existing screens reviewed; defect list and fixes below. |
 | 3.5 | open | |
 | 3.6 | open | |
 | 4.1 | open | |
@@ -323,3 +323,7 @@ Phase, raw input, then (scale/X/alpha). Guide and MDC target: .90 and 10 dp; She
 ## Public sources and controls (2.1b)
 
 The 21 map cells distinguish public contracts from Google-app observations. motion-sources.md records each retrieved version and lines. The only revised spring attribution is cardDown, which exactly matches Standard FastSpatial. cardUp, pillSpring, backCancel and symbolRelease retain their earlier evidence labels and numbers. The good local source and non-existent entry are isolated checker controls. Rejected leads: proprietary Clock icon vectors, an app-wide skeleton dwell, a matching Settings navigation implementation, and a pixel-specific saver frame-rate promise could not be re-verified. The mistaken Shell dimens.xml and widget/SpringForce.java paths returned 404; the tagged dimen.xml and internal dynamicanimation SpringForce.java resolved. A source that shows a window default cannot upgrade a Google-app observation to measured.
+
+## Design Lab PNG review
+
+Inspected all 50 local Lab PNGs. First pass: in loading-*-failed-result the named result still showed a skeleton; loading-*-refresh-running still showed the previous example; loading-*-late-unavailable showed Known. Large clock jumps left layout one composition behind (L1, L4, L6). Every stage now advances exact frames and waits for layout; screenshots assert the visible state. In the standard-size empty result the text clipped, and Retry needed more height (L5). The slot now accounts for the empty-state illustration, action and font scale. The skeleton uses the same typography geometry as final rows (L2). Reviewed all 39 replacement loading PNGs alongside the 11 existing Lab screens. Open visual defects in these loading examples: none. The owner approved extending scaffold.yml to run LabGalleryTest and publish the PNGs.

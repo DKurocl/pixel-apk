@@ -11,18 +11,22 @@ The window in the second example is a choice for illustration. Crop coordinates 
 
 ## Decision rules
 
-All thresholds in this section are detector choices validated by the controls in tests/test_flicker_scan.py. Distance is mean absolute RGB difference on a zero-to-one scale. Ink is the share of pixels whose mean channel difference from page colour exceeds 0.03. Films specify their page colour. For video the detector estimates it from the left edge of the first frame. Choose a crop whose left edge represents the background. Film noise is 0.002, video noise 0.006.
+All thresholds in this section are detector choices validated by the controls in tests/test_flicker_scan.py. Distance is mean absolute RGB difference on a zero-to-one scale. Ink is the mean absolute RGB distance from page colour, proportional to visible opacity on a uniform background. Films specify their page colour. For video the detector estimates it from the left edge of the first frame. Choose a crop whose left edge represents the background. Film noise is 0.002, video noise 0.006.
 
 | Rule | Flag when | Control |
 | --- | --- | --- |
+| R0 | No regional step exceeds four times noise, unless the specification marks the scene static. | Unchanged motion film fails, declared still passes. |
 | R1 | First frame differs from the independent before image by more than noise. | Wrong initial frame. |
 | R2 | Last frame differs from the after image by more than noise. | Final picture shifted by 8 px. |
 | R3 | Both steps at an isolated frame exceed four times noise and the two neighbours differ by at most one quarter of the smaller step. | Mid-fade return to the start or a one-frame blank. |
-| R4 | Ink falls below half the smaller resting ink share. | A page-colour blank. |
+| R4 | Ink falls below half the smaller resting ink value. | A page-colour blank. |
 | R5 | After the specified settle time a frame still differs from after by more than noise. | Ten percent ghost after settle. |
 | R6 | Normalized progress from before falls more than 0.05 below its high-water mark, or 0.15 for an overshooting spring. | A 20 percent reversal. |
 | R7 | A cut lacks exactly one step reaching 90 percent of the resting distance, or includes a frame farther than four times noise from both ends. | Intermediate picture in a cut. |
 | R8 | An explicitly stable tag moves more than 0.5 px from its initial bounds. | One frame with a 3 px displacement. |
+| R9 | Between the first and last active steps, at least two quiet frames precede a step over four times noise outside a declared hold. | Frozen interval then restart, with separate declared-hold and slow-tail controls. |
+
+In a recording an internal timestamp gap longer than two median frame durations is reported as a warning. A recording can skip packets.
 
 A linear fade, monotonic pill growth, clean cut and overshooting spring serve as good controls. The CLI exits 0 for clean input, 1 for findings and 2 for invalid input. A report names the rule, frame, time and value. Inspect the neighbours in the exported film. Crossfades can reduce ink and independently moving digits can reduce pixel-distance progress even when a particular path is smooth. With identical endpoints R6 cannot infer direction. For the current kit, CI retains the raw report and separately checks the explicitly reviewed findings in docs/restyle/kit-motion/film-findings.json.
 

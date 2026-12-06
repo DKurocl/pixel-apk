@@ -1,5 +1,5 @@
 2026-12-06
-Next: Verify Part 2 CI and document the loading, refreshing, failure, late-field and busy-button contracts.
+Next: Implement the loading contract and backward-compatible busy state on FamilyButton.
 
 # Kit motion
 
@@ -16,7 +16,7 @@ Next: Verify Part 2 CI and document the loading, refreshing, failure, late-field
 | 2.3 | implemented | All FamilyMotion declarations have source labels. Canonical checker clean. Only comment lines changed in Kotlin. Material cubic controls matched AndroidX MotionTokens. |
 | 2.4 | implemented | Strict complete sample clean. Controls for all five rules pass locally. Four app branches and three examples per rule are recorded below. |
 | 2.5 | implemented | Style sections 10 and 13 and the skill Checks list now route to both validators. |
-| 3.1 | open | |
+| 3.1 | implemented | Loading design below defines types, final bounds, timing ownership, cache, retry, transient errors and late fields. |
 | 3.2 | open | |
 | 3.3 | open | |
 | 3.4 | open | |
@@ -36,7 +36,23 @@ The Clock pill and four icon trajectories have frame evidence in google-motion.m
 
 ## Controls
 
-Pending calibration and control runs.
+| Detector | Bad control | Good control | CI result |
+| --- | --- | --- | --- |
+| R1, R2 | Wrong first image, shifted last image | Linear fade | Exact rule sets, passed |
+| R3, R4 | Return to start in the middle, blank page | Monotonic pill growth | R3/R6 and R3/R4 respectively, passed |
+| R5, R6 | Late ghost, backwards step | Overshooting spring | Exact rule sets, passed |
+| R7, R8 | Cut with an intermediate, displaced stable tag | Clean cut, stable bounds | Exact rule sets, passed |
+| Packet timestamps | Known blink in variable-rate synthetic clip | Other packets in the same clip | Correct packet and timestamp |
+
+Part 1 finished at 38337f4. [Check skill](https://github.com/DKurocl/pixel-apk/actions/runs/47665433995) and [Scaffold gallery](https://github.com/DKurocl/pixel-apk/actions/runs/47665434002) passed. The latter includes the calibration CSV, control output, films and raw violations.
+
+## Loading design
+
+A source exposes `Load<T>` as Loading, Ready(value, refreshing), Empty or Failed(message, retry). Use a StateFlow in the ViewModel. Initialize it from storage with Ready(cached, refreshing = true) when a value is already known, otherwise Loading. A successful query publishes Ready or explicit Empty. A refresh failure publishes Failed. Pass its current value to LoadHost. Scope a changed item identity with Compose key.
+
+LoadHost owns one bounded content rectangle. Supply the final page or component space and use the same layout for its skeleton and content. The first composition displays cached content or the skeleton. Only a skeleton that actually appeared incurs minimum dwell. A refresh retains the last successful content, reserves space for an overlay indicator, and delays the indicator. A refresh error goes through Messages. An initial error offers a single Retry action using EmptyState.
+
+LateText takes a Pending, Known or Unavailable field. It reserves one text line even while blank. It reads the page's first-result status from LoadHost. A busy FamilyButton keeps one icon slot throughout the action. Both refresh and busy indicators share their delay and minimum dwell. Default 150 ms delay and 200 ms minimum are choices, pending phone measurements.
 
 ## Findings in kit parts
 

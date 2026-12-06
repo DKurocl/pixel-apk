@@ -35,6 +35,7 @@ Keep canonical repository copy in .agents/skills/pixel-apk. Use sync_skill_dirs.
 - Run `LoadHostTest` after changing data presentation or busy actions. Its frame-stepped assertions cover first load, cache, refresh, retry, late fields and fixed bounds.
 
 - Before app work, `scripts/detect_env.py` identifies the available build path. On a toolchain change, `scripts/check_versions.py --network` checks the pinned versions.
+- After changing the scaffold or synchronization code, `tests/test_family_sync.py` exercises drift detection and repair on a temporary sample.
 - When an app adopts the kit, `scripts/check_family.py <repo>` compares its module, guide and portable skill with this checkout. Run again after an authorised `scripts/sync_family.py <repo>`.
 - On a visual change, `GalleryTest` and `LabGalleryTest` render the counter and Lab samples. Review the PNGs. `scripts/gallery_sheet.py` builds the counter contact sheet.
 - For clock, navigation or icon changes run `ClockProbeTest`, `NavFilmTest`, `NavUnderlayTest` and `MorphFilmTest`. Read calibration and the resting, intermediate and final pictures.

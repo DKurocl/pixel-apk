@@ -1,5 +1,5 @@
 2026-12-06
-Next: 3.6: capture first load, refresh and busy button transitions.
+Next: 4.1: verify the Part 3 workflow, artifact, job and test timings; complete final proof on latest head.
 
 # Kit motion
 
@@ -26,7 +26,7 @@ Next: 3.6: capture first load, refresh and busy button transitions.
 | 2.1b | done | 41 checked source entries, 21 mapped situations, new missing-entry control. Both workflows requested. |
 | 3.4 | done | Six live cases, 39 stage images plus 11 existing screens reviewed; defect list and fixes below. |
 | 3.5 | done | Guide section 8 and SKILL document LoadHostTest; MOT-2 and MOT-4 fixtures require the shipped host. |
-| 3.6 | open | |
+| 3.6 | done | Seventeen films scanned. New cases and raw busy-button observation below. |
 | 4.1 | open | |
 | 4.2 | open | |
 | 4.3 | open | |
@@ -327,3 +327,7 @@ The 21 map cells distinguish public contracts from Google-app observations. moti
 ## Design Lab PNG review
 
 Inspected all 50 local Lab PNGs. First pass: in loading-*-failed-result the named result still showed a skeleton; loading-*-refresh-running still showed the previous example; loading-*-late-unavailable showed Known. Large clock jumps left layout one composition behind (L1, L4, L6). Every stage now advances exact frames and waits for layout; screenshots assert the visible state. In the standard-size empty result the text clipped, and Retry needed more height (L5). The slot now accounts for the empty-state illustration, action and font scale. The skeleton uses the same typography geometry as final rows (L2). Reviewed all 39 replacement loading PNGs alongside the 11 existing Lab screens. Open visual defects in these loading examples: none. The owner approved extending scaffold.yml to run LabGalleryTest and publish the PNGs.
+
+## Loading films
+
+All 17 films ran in the generated sample. Skeleton to content has a single filled-in-place cut and stable bounds. Refresh retains Cached until Updated arrives, and the spinner can still finish its minimum dwell. Both scans returned no violations. Busy button R9 at 432 ms flags 13 low-change frames preceding a large enabled-colour change. Each cropped PNG shows the arc moving in the icon slot through that interval. The button and label hold their bounds. The raw result stays visible, with only this interval reviewed. No new threshold and no animation retuning. CI verifies the full inventory of 17 so a missing film cannot silently pass.

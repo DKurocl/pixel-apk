@@ -199,4 +199,40 @@ class TransitionFilmTest {
             compose.runOnUiThread { number = "20" }
         }
     }
+
+    private fun loadFilm(refresh: Boolean) {
+        var load by mutableStateOf<Load<String>>(if (refresh) Load.Ready("Cached") else Load.Loading)
+        val messages = Messages()
+        scene {
+            LoadHost(load, messages, Modifier.size(144.dp, 64.dp).testTag("result-area"),
+                skeleton = { Box(Modifier.padding(8.dp).size(80.dp, 24.dp).background(Surfaces.control)) },
+                empty = { Text("No results") }) { title ->
+                Text(title, Modifier.padding(8.dp), style = MaterialTheme.typography.titleLarge)
+            }
+        }
+        val name = if (refresh) "load-refresh" else "load-first"
+        compose.film(FilmSpec(name, if (refresh) "move" else "cut", if (refresh) 688 else 96, pageColor,
+            region = "result-area", stable = listOf("result-area")), probe, atTime = { time ->
+            if (refresh && time == 416L) compose.runOnUiThread { load = Load.Ready("Updated") }
+        }) {
+            compose.runOnUiThread { load = if (refresh) Load.Ready("Cached", refreshing = true) else Load.Ready("Updated") }
+        }
+    }
+
+    @Test fun skeletonToContent() = loadFilm(false)
+    @Test fun refreshContent() = loadFilm(true)
+
+    @Test fun busyButton() {
+        var busy by mutableStateOf(false)
+        var glyph by mutableStateOf(Glyph.REFRESH)
+        scene {
+            Box(Modifier.size(118.dp, 56.dp).testTag("busy-area")) {
+                FamilyButton("Save", {}, Modifier.testTag("action"), glyph = glyph, busy = busy)
+            }
+        }
+        compose.film(FilmSpec("load-busy", "move", 688, pageColor, region = "busy-area",
+            stable = listOf("action")), probe, atTime = { time ->
+            if (time == 416L) compose.runOnUiThread { glyph = Glyph.CHECK; busy = false }
+        }) { compose.runOnUiThread { busy = true } }
+    }
 }

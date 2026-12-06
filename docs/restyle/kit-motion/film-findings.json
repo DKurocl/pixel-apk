@@ -42,5 +42,13 @@
       "minimum": 1.94,
       "maximum": 2.06
     }
+  },
+  "load-busy": {
+    "R9": {
+      "from_ms": 432,
+      "to_ms": 432,
+      "minimum": 13,
+      "maximum": 13
+    }
   }
 }

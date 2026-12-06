@@ -79,7 +79,7 @@ private fun FabDemo() {
 private fun CardPressDemo(damping: Float, stiffness: Float) {
     var down by remember { mutableStateOf(false) }
     val scale by androidx.compose.animation.core.animateFloatAsState(if (down) 0.96f else 1f,
-        if (down) androidx.compose.animation.core.spring(0.9f, 1400f) else androidx.compose.animation.core.spring(damping, stiffness), label = "press")
+        if (down) androidx.compose.animation.core.spring(0.9f, 1400f) else androidx.compose.animation.core.spring(damping, stiffness), label = "press") // family-allow: MOT-1 Design Lab compares alternate motion specifications interactively.
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { repeat(2) { i -> Cover(i, 140.dp, 16.dp, Modifier.androidxScale(scale).pointerDown { down = it }) } }
 }
 
@@ -140,11 +140,11 @@ fun round2Topics(): List<Topic> {
         )),
         Topic("r2.digits", cat, "Rolling numbers: the space between digits", listOf(
             Variant("Tight (new default)") { _ -> var n by remember { mutableIntStateOf(1280) }; Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                RollingNumber("$n", MaterialTheme.typography.displaySmall, spacing = -0.02f); androidx.compose.material3.FilledTonalButton({ n += 37 }) { Text("+37") } } },
+                RollingNumber("$n", MaterialTheme.typography.displaySmall, spacing = -0.02f); ua.olex.family.FamilyButton("+37", { n += 37 }, kind = ua.olex.family.ButtonKind.TONAL) } },
             Variant("Tighter", listOf(Tune("Spacing %", -8f, 4f, -5f, "%"))) { v -> var n by remember { mutableIntStateOf(1280) }; Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                RollingNumber("$n", MaterialTheme.typography.displaySmall, spacing = v["Spacing %"] / 100f); androidx.compose.material3.FilledTonalButton({ n += 37 }) { Text("+37") } } },
+                RollingNumber("$n", MaterialTheme.typography.displaySmall, spacing = v["Spacing %"] / 100f); ua.olex.family.FamilyButton("+37", { n += 37 }, kind = ua.olex.family.ButtonKind.TONAL) } },
             Variant("Old (equal-width digits)") { _ -> var n by remember { mutableIntStateOf(1280) }; Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                RollingNumber("$n", MaterialTheme.typography.displaySmall, spacing = 0f, tabular = true); androidx.compose.material3.FilledTonalButton({ n += 37 }) { Text("+37") } } },
+                RollingNumber("$n", MaterialTheme.typography.displaySmall, spacing = 0f, tabular = true); ua.olex.family.FamilyButton("+37", { n += 37 }, kind = ua.olex.family.ButtonKind.TONAL) } },
         )),
         Topic("r2.shelf", cat, "How many cards of a shelf show at once?", listOf(
             Variant("2.2 cards") { _ -> ShelfDemo(2.2f) }, Variant("2.4 cards") { _ -> ShelfDemo(2.4f) }, Variant("2.7 cards") { _ -> ShelfDemo(2.7f) }, Variant("3.3 cards") { _ -> ShelfDemo(3.3f) },

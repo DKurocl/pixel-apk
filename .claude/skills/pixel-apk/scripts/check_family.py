@@ -19,7 +19,9 @@ def check_path(path):
 
 def files(folder, android_module=False):
     check_path(folder)
-    if folder.exists() and not folder.is_dir():
+    if not folder.exists():
+        return {}
+    if not folder.is_dir():
         raise ValueError(f"Expected a directory: {folder}")
     result = {}
     for directory, dirs, names in os.walk(folder, onerror=raise_error):

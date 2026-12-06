@@ -84,3 +84,30 @@ jobs:
             ${{ runner.temp }}/sample/apps/lab/build/reports/lab/
             ${{ runner.temp }}/sample/family/build/reports/tests/
             ${{ runner.temp }}/sample/family/build/reports/film/
+
+      - name: Render the proposed PageHost in the disposable motion sample
+        if: github.ref == 'refs/heads/restyle/kit-motion'
+        working-directory: ${{ runner.temp }}/sample
+        run: |
+          film=family/build/reports/film
+          report="$RUNNER_TEMP/pagehost-back-preview"
+          for name in predictive-back-commit predictive-back-cancel; do
+            mkdir -p "$report/kit/$name"
+            cp "$film/$name/frames.json" "$report/kit/$name/"
+          done
+          patch="$GITHUB_WORKSPACE/docs/restyle/kit-motion/pagehost-back-preview.patch"
+          git apply --check "$patch"
+          git apply "$patch"
+          ./gradlew :family:testDebugUnitTest --tests ua.olex.family.TransitionFilmTest.predictiveCommit --tests ua.olex.family.TransitionFilmTest.predictiveCancel --max-workers=1
+          mkdir -p "$report/preview"
+          cp -r "$film/predictive-back-commit" "$film/predictive-back-cancel" "$report/preview/"
+          python3 "$GITHUB_WORKSPACE/docs/restyle/kit-motion/back_preview_table.py" "$report/kit" "$report/preview" > "$report/comparison.md"
+          cat "$report/comparison.md"
+          rc=0
+          "$RUNNER_TEMP/gallery-tools/bin/python" "$GITHUB_WORKSPACE/.agents/skills/pixel-apk/scripts/flicker_scan.py" film "$report/preview" --json "$report/scan.json" || rc=$?
+          if [ "$rc" -gt 1 ]; then exit "$rc"; fi
+      - uses: actions/upload-artifact@v4
+        if: success() && github.ref == 'refs/heads/restyle/kit-motion'
+        with:
+          name: pagehost-back-preview
+          path: ${{ runner.temp }}/pagehost-back-preview/

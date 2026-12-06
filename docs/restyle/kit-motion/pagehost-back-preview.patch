@@ -1,0 +1,86 @@
+--- a/family/src/main/kotlin/ua/olex/family/PageHost.kt
++++ b/family/src/main/kotlin/ua/olex/family/PageHost.kt
+@@ -1,5 +1,7 @@
+ package ua.olex.family
+
++import android.graphics.Path
++import android.view.animation.PathInterpolator
+ import androidx.activity.BackEventCompat
+ import androidx.activity.compose.PredictiveBackHandler
+ import androidx.compose.animation.AnimatedContent
+@@ -71,6 +73,13 @@
+     }
+     val drag = remember { Animatable(0f) }
+     val lift = remember { Animatable(0f) }
++    val release = remember { Animatable(0f) }
++    val gestureCurve = remember { PathInterpolator(.1f, .1f, 0f, 1f) }
++    val commitCurve = remember { PathInterpolator(Path().apply {
++        moveTo(0f, 0f)
++        cubicTo(.05f, 0f, .133333f, .06f, .166666f, .4f)
++        cubicTo(.208333f, .82f, .25f, 1f, 1f, 1f)
++    }) }
+     var fromRight by remember { mutableStateOf(false) }
+     var committedFrom by remember { mutableStateOf<K?>(null) }
+     var navigationGeneration by remember { mutableIntStateOf(0) }
+@@ -89,8 +98,8 @@
+                 lift.snapTo(e.touchY - startY)
+                 drag.snapTo(if (still) 0f else e.progress)
+             }
+-            // Committed: finish the shrink and fade, then show the page before it without a slide of its own.
+-            if (!still && drag.value > 0f) drag.animateTo(1.35f, tween(FamilyMotion.backCommit, easing = FamilyMotion.accelerate))
++            // Stop moving the outgoing page once the Shell fade would make it transparent.
++            if (!still && drag.value > 0f) release.animateTo(1f, tween(90, easing = LinearEasing))
+             // Start a settled transition at the destination. Reusing the old transition could
+             // draw the outgoing child for one frame after the parent was already visible.
+             committedFrom = current
+@@ -98,6 +107,7 @@
+             navigationGeneration++
+         } catch (c: CancellationException) {
+             kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
++                release.snapTo(0f)
+                 launch { drag.animateTo(0f, FamilyMotion.backCancel) }
+                 launch { lift.animateTo(0f, FamilyMotion.backCancel) }
+             }
+@@ -109,6 +119,7 @@
+         if (arrived) {
+             drag.snapTo(0f)
+             lift.snapTo(0f)
++            release.snapTo(0f)
+             committedFrom = null
+         }
+     }
+@@ -124,21 +135,25 @@
+             if (peeking) Box(Modifier.fillMaxSize()) {
+                 probe?.observe("under:" + (backFrom(current) ?: "root")) {
+                     mapOf("opacity" to 1f, "offsetXdp" to 0f, "offsetYdp" to 0f, "scale" to 1f,
+-                        "shadeOpacity" to 0.16f * (1f - drag.value.coerceIn(0f, 1f)))
++                        "shadeOpacity" to 0.16f * (1f - gestureCurve.getInterpolation(drag.value.coerceIn(0f, 1f))) * (1f - release.value))
+                 }
+                 pageFor(backFrom(current))
+-                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.16f * (1f - drag.value.coerceIn(0f, 1f)))))
++                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.16f * (1f - gestureCurve.getInterpolation(drag.value.coerceIn(0f, 1f))) * (1f - release.value))))
+             }
+             Box(Modifier.fillMaxSize().graphicsLayer {
+                 val p = if (arrived) 0f else drag.value.coerceAtLeast(0f)
+-                val pull = p.coerceAtMost(1f)
+-                val k = 1f - 0.1f * pull - (if (p > 1f) 0.2f * (p - 1f) else 0f)
+-                scaleX = k; scaleY = k
+-                // The scaled page leaves a gap at the edge it was pulled from, less the margin Android keeps.
+-                val room = (size.width * (1f - k) / 2f - margin).coerceAtLeast(0f)
+-                translationX = pull * room * (if (fromRight) -1f else 1f)
++                val pull = gestureCurve.getInterpolation(p.coerceIn(0f, 1f))
++                val fraction = if (arrived) 0f else release.value
++                val travel = commitCurve.getInterpolation(fraction * (90f / 450f))
++                val startScale = 1f - .10f * pull
++                scaleX = startScale + (1f - startScale) * travel
++                scaleY = scaleX
++                val room = (size.width * .10f / 2f - margin).coerceAtLeast(0f)
++                val startX = room * pull
++                val endX = size.width * (1f - startScale) / 2f + startX + 96.dp.toPx()
++                translationX = (startX + (endX - startX) * travel) * (if (fromRight) -1f else 1f)
+                 translationY = (lift.value / maxLift).coerceIn(-1f, 1f) * (size.height / 20f) * pull
+-                alpha = if (p > 1f) (1f - (p - 1f) / 0.35f).coerceIn(0f, 1f) else 1f
++                alpha = 1f - fraction
+                 val corner = with(density) { (28.dp.toPx() * pull).toDp() }
+                 shape = RoundedCornerShape(corner)
+                 clip = pull > 0f

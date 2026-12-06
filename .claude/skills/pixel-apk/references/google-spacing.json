@@ -695,6 +695,37 @@
         "edge_spread_px": 0,
         "top_left_radius_dp": 25.25
       }
+    },
+    "corner": {
+      "anchor_px": [
+        1056,
+        2440
+      ],
+      "background_px": [
+        1025,
+        2520
+      ],
+      "fill_px": [
+        1170,
+        2480
+      ],
+      "thresholds": [
+        {
+          "fraction": 0.4,
+          "radius_dp": 23.95,
+          "rms_px": 0.217
+        },
+        {
+          "fraction": 0.5,
+          "radius_dp": 24.0,
+          "rms_px": 0.208
+        },
+        {
+          "fraction": 0.6,
+          "radius_dp": 24.1,
+          "rms_px": 0.217
+        }
+      ]
     }
   }
 }

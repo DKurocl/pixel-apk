@@ -23,6 +23,7 @@ internal data class FilmSpec(
     val overshoot: Boolean = false,
     val holds: List<Pair<Int, Int>> = emptyList(),
     val static: Boolean = false,
+    val collection: String = "film",
 )
 
 internal class FilmProbe : MotionProbe {
@@ -65,7 +66,7 @@ private fun ComposeTestRule.fabValues(root: Bitmap, values: JSONObject) {
 internal fun ComposeTestRule.film(spec: FilmSpec, probe: FilmProbe, atTime: (Long) -> Unit = {}, trigger: () -> Unit) {
     require(spec.kind in listOf("cut", "move") && spec.settleMs > 0)
     require(!mainClock.autoAdvance)
-    val folder = File("build/reports/film", spec.name).apply { mkdirs() }
+    val folder = File("build/reports/" + spec.collection, spec.name).apply { mkdirs() }
     val target = spec.region?.let { onNodeWithTag(it, useUnmergedTree = true) } ?: onRoot()
     fun capture(name: String): JSONObject {
         val time = mainClock.currentTime
@@ -80,6 +81,16 @@ internal fun ComposeTestRule.film(spec: FilmSpec, probe: FilmProbe, atTime: (Lon
         check(mainClock.currentTime == time) { "Capture advanced the calibrated clock" }
         folder.resolve(name).outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
         val values = runOnIdle { probe.read() }
+        if ((spec.name == "page-forward" || spec.name == "page-back") && (name == "before.png" || name == "after.png")) {
+            val text = androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.Text)
+            val boxes = JSONArray()
+            for (node in onAllNodes(text, useUnmergedTree = true).fetchSemanticsNodes()) {
+                val b = node.boundsInRoot
+                if (b.width > 0f && b.height > 0f) boxes.put(JSONArray(listOf(b.left.roundToInt(), b.top.roundToInt(), b.right.roundToInt(), b.bottom.roundToInt())))
+            }
+            check(boxes.length() > 0)
+            values.put("textBounds", boxes)
+        }
         if (spec.name == "switch-toggle") {
             val box = onNodeWithTag("film-switch-thumb", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
             values.put("thumb", JSONObject().put("centerXdp", (box.center.x / density.density).toDouble()))

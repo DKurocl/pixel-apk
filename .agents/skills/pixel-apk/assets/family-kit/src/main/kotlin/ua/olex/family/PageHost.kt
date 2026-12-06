@@ -267,7 +267,9 @@ fun <K : Any> PageHost(
                     },
                 ) { shown ->
                     probe?.observe("page:" + (shown ?: "root")) { transition.layerValues(density.density) }
-                    Box(Modifier.fillMaxSize().background(Surfaces.page)) { pageFor(shown) }
+                    val transitioning = navigation.isRunning || navigation.currentState != navigation.targetState
+                    val paper = if (transitioning) Modifier.background(Surfaces.page) else Modifier
+                    Box(Modifier.fillMaxSize().then(paper)) { pageFor(shown) }
                 }
             }
         }

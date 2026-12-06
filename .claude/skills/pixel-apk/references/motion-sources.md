@@ -484,3 +484,17 @@ Version Android Developers; read 2026-12-06. MM-19. [Source](https://developer.a
 the specified duration. Rather, it rounds it up to the nearest duration that is
 a multiple of the frame duration.</p>
 ```
+
+<a id="42"></a>
+
+## 42. Authored motion registry
+
+FamilyMotion.kt holds the instantiated springs, interpolators and durations for the family. The named gesture and symbol tokens are kit choices. The Settings Activity tokens use sections 7 to 10 and 21. The Back fling constants use sections 12, 13 and 19. The 2300 stiffness with damping 1.2 is inferred from the Clock width fit. Built-in Material components may use their library's own default motion scheme. The check_kit_physics.py gate rejects a second spring or cubic constructor and inline numeric durations at animation call sites. Physical release timing cannot be recovered from a token.
+
+<a id="43"></a>
+
+## 43. Clock icon envelopes
+
+Measured at 120 Hz using PTS and thresholded cumulative glyph change. Globe 2.5 to 97.5 percent spans 15..366 ms and 15..391 ms relative to label selection. Hourglass spans 24..367 ms on two visits. Stopwatch spans 34..494 ms with a 58 ms threshold sensitivity. The critical spring gives the smallest glyph-change residual for the hourglass and globe. The stopwatch fit is less discriminating. The starting 384, 368 and 496 ms animator durations ended visibly early on the kit glyphs. The render-fit durations are 432, 404 and 568 ms. They are inferred and assessed against the visible glyph motion, independently of the animation timer. Cumulative change cannot establish overshoot direction. Alarm and bedtime use the Material Symbol's fill change; the supplied visits do not establish an independent signed rotation for either.
+
+The five glyph masters come from Material Symbols Outlined, Apache-2.0, upstream material-design-icons commit 10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7. Run family-kit/tools/morph_data.py with the upstream font, destination ClockMorphData.kt, and --clock. Keep the matching .codepoints file beside the font. No Clock artwork enters this process.

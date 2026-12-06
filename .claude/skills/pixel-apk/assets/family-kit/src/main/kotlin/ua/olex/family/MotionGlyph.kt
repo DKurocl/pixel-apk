@@ -39,15 +39,15 @@ import kotlin.math.sin
 // motion: MM-03 choice none
 enum class MotionGlyph(val contours: List<GlyphContour>, val durationMs: Int) {
     // motion: MM-03 choice none
-    HOME(MotionGlyphData.HOME, 560), QUEUE(MotionGlyphData.QUEUE, 640), SEARCH(MotionGlyphData.SEARCH, 620),
+    HOME(MotionGlyphData.HOME, FamilyMotion.symbolHome), QUEUE(MotionGlyphData.QUEUE, FamilyMotion.symbolQueue), SEARCH(MotionGlyphData.SEARCH, FamilyMotion.symbolSearch),
     // motion: MM-03 choice none
-    SMART(MotionGlyphData.SMART, 760), ENERGY(MotionGlyphData.ENERGY, 560), HAPPY(MotionGlyphData.HAPPY, 700),
+    SMART(MotionGlyphData.SMART, FamilyMotion.symbolSmart), ENERGY(MotionGlyphData.ENERGY, FamilyMotion.symbolEnergy), HAPPY(MotionGlyphData.HAPPY, FamilyMotion.symbolHappy),
     // motion: MM-03 choice none
-    RELAX(MotionGlyphData.RELAX, 820), PARTY(MotionGlyphData.PARTY, 760), WORKOUT(MotionGlyphData.WORKOUT, 720),
+    RELAX(MotionGlyphData.RELAX, FamilyMotion.symbolRelax), PARTY(MotionGlyphData.PARTY, FamilyMotion.symbolParty), WORKOUT(MotionGlyphData.WORKOUT, FamilyMotion.symbolWorkout),
     // motion: MM-03 choice none
-    COMMUTE(MotionGlyphData.COMMUTE, 680), FAVOURITE(MotionGlyphData.FAVOURITE, 720), RAIN(MotionGlyphData.RAIN, 820),
+    COMMUTE(MotionGlyphData.COMMUTE, FamilyMotion.symbolCommute), FAVOURITE(MotionGlyphData.FAVOURITE, FamilyMotion.symbolFavourite), RAIN(MotionGlyphData.RAIN, FamilyMotion.symbolRain),
     // motion: MM-03 choice none
-    FOCUS(MotionGlyphData.FOCUS, 760), SLEEP(MotionGlyphData.SLEEP, 760), NOTE(MotionGlyphData.NOTE, 600);
+    FOCUS(MotionGlyphData.FOCUS, FamilyMotion.symbolFocus), SLEEP(MotionGlyphData.SLEEP, FamilyMotion.symbolSleep), NOTE(MotionGlyphData.NOTE, FamilyMotion.symbolNote);
 
     companion object {
         fun of(glyph: Glyph): MotionGlyph? = when (glyph) {

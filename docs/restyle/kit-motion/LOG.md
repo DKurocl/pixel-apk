@@ -1,11 +1,11 @@
 2026-12-06
-Next: Calibrate both capture paths in ClockProbeTest and compare their rendered bar widths.
+Next: Export one calibrated film with two independent resting references and stable tag bounds.
 
 # Kit motion
 
 | Item | State | Evidence |
 | --- | --- | --- |
-| 1.1 | open | |
+| 1.1 | implemented | ClockProbeTest and FILM_CALIBRATION.md. Local Windows SDK sample passed. CI comparison pending. |
 | 1.2 | open | |
 | 1.3 | open | |
 | 1.4 | open | |

@@ -32,6 +32,14 @@ class MotionMapControls(unittest.TestCase):
         self.assertEqual(expected,codes)
         return gaps
     def test_good(self): self.check([])
+    def test_platform_source_entry(self):
+        (self.root/"references/motion-sources.md").write_text("## 1. Standard spring\n")
+        text = self.main.read_text().replace("eye notes.md#1","platform motion-sources.md#1")
+        self.main.write_text(text)
+        self.check([])
+        self.main.write_text(text.replace("motion-sources.md#1","motion-sources.md#99"))
+        self.check(["annotation-source"])
+
     def test_header(self):
         self.rows[0]=self.rows[0].replace("situation","item")
         self.check(["table"])

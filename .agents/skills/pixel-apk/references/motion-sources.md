@@ -1,0 +1,486 @@
+# Public motion sources
+
+Read on 2026-12-06. A branch identifies the retrieved public version; licensed source lines below are excerpts. Library defaults and platform window transitions are distinct from measured Google app behaviour. Source line numbers refer to the retrieved file (the Compose test source archive was read by member).
+
+<a id="1"></a>
+
+## 1. StandardMotionTokens
+
+Version androidx-main; read 2026-12-06. MM-02, MM-08, MM-10, MM-11, MM-13. [Source](https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/StandardMotionTokens.kt)
+
+```text
+const val SpringDefaultSpatialDamping = 0.9f
+const val SpringDefaultSpatialStiffness = 700.0f
+const val SpringFastEffectsDamping = 1.0f
+const val SpringFastEffectsStiffness = 3800.0f
+const val SpringFastSpatialDamping = 0.9f
+const val SpringFastSpatialStiffness = 1400.0f
+```
+
+<a id="2"></a>
+
+## 2. ExpressiveMotionTokens
+
+Version androidx-main; read 2026-12-06. MM-02, MM-08, MM-13. [Source](https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ExpressiveMotionTokens.kt)
+
+```text
+const val SpringDefaultSpatialDamping = 0.8f
+const val SpringDefaultSpatialStiffness = 380.0f
+const val SpringFastSpatialDamping = 0.6f
+const val SpringFastSpatialStiffness = 800.0f
+```
+
+<a id="3"></a>
+
+## 3. AnimatedContent
+
+Version androidx-main; read 2026-12-06. MM-01. [Source](https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/animation/animation/src/commonMain/kotlin/androidx/compose/animation/AnimatedContent.kt)
+
+```text
+(fadeIn(animationSpec = tween(220, delayMillis = 90)) +
+scaleIn(initialScale = 0.92f, animationSpec = tween(220, delayMillis = 90)))
+.togetherWith(fadeOut(animationSpec = tween(90)))
+```
+
+<a id="4"></a>
+
+## 4. NavItem
+
+Version androidx-main; read 2026-12-06. MM-02, MM-03. [Source](https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/NavigationItem.kt)
+
+```text
+val animatedIndicatorWidth = (totalIndicatorWidth * indicatorAnimationProgress).roundToInt()
+animationSpec = MotionSchemeKeyTokens.DefaultSpatial.value(),
+alpha = indicatorAnimationProgress()
+```
+
+<a id="5"></a>
+
+## 5. ViewNav
+
+Version master; read 2026-12-06. MM-02. [Source](https://raw.githubusercontent.com/material-components/material-components-android/master/lib/java/com/google/android/material/navigation/NavigationBarItemView.java)
+
+```text
+R.attr.motionDurationLong2,
+private static final float SCALE_X_HIDDEN = .4F;
+private static final float ALPHA_FRACTION = 1F / 5F;
+return AnimationUtils.lerp(SCALE_X_HIDDEN, SCALE_X_SHOWN, progress);
+```
+
+<a id="6"></a>
+
+## 6. MaterialMotion
+
+Version master; read 2026-12-06. MM-02, MM-07. [Source](https://raw.githubusercontent.com/material-components/material-components-android/master/docs/theming/Motion.md)
+
+```text
+**?attr/motionDurationLong2** | `500ms`
+<item name="motionDurationLong2">450</item>
+```
+
+<a id="7"></a>
+
+## 7. OpenEnter
+
+Version android-17.0.0_r2; read 2026-12-06. MM-04. [Source](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/core/res/res/anim/activity_open_enter.xml)
+
+```text
+android:startOffset="50"
+android:duration="83" />
+android:fromXDelta="96dp"
+android:duration="450" />
+```
+
+<a id="8"></a>
+
+## 8. OpenExit
+
+Version android-17.0.0_r2; read 2026-12-06. MM-04. [Source](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/core/res/res/anim/activity_open_exit.xml)
+
+```text
+android:fromAlpha="1.0"
+android:toAlpha="1.0"
+android:toXDelta="-96dp"
+android:duration="450" />
+```
+
+<a id="9"></a>
+
+## 9. CloseExit
+
+Version android-17.0.0_r2; read 2026-12-06. MM-05. [Source](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/core/res/res/anim/activity_close_exit.xml)
+
+```text
+android:startOffset="35"
+android:duration="83" />
+android:toXDelta="96dp"
+android:duration="450" />
+```
+
+<a id="10"></a>
+
+## 10. CloseEnter
+
+Version android-17.0.0_r2; read 2026-12-06. MM-05. [Source](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/core/res/res/anim/activity_close_enter.xml)
+
+```text
+android:fromXDelta="-96dp"
+```
+
+<a id="11"></a>
+
+## 11. PredictiveGuide
+
+Version Android Developers; read 2026-12-06. MM-06. [Source](https://developer.android.com/design/ui/mobile/guides/patterns/predictive-back?hl=en)
+
+```text
+Exit Scale
+100%
+90%
+which the exiting screen fully fades out and the entering screen starts to fade
+in. At the 35% mark, neither screen is showing.
+Calculate for required 8dp margin: ((screen width / 20) - 8) dp
+110%
+```
+
+<a id="12"></a>
+
+## 12. Back
+
+Version android-17.0.0_r2; read 2026-12-06. MM-06. [Source](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/libs/WindowManager/Shell/src/com/android/wm/shell/back/CrossActivityBackAnimation.kt)
+
+```text
+internal const val MAX_SCALE = 0.85f
+internal const val INITIAL_ENTERING_SCALE = 0.95f
+val progress = gestureInterpolator.getInterpolation(backEvent.progress)
+applyTransform(closingTarget?.leash, currentClosingRect, 1f)
+private const val MAX_SCRIM_ALPHA_DARK = 0.8f
+```
+
+<a id="13"></a>
+
+## 13. DefaultBack
+
+Version android-17.0.0_r2; read 2026-12-06. MM-06. [Source](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/libs/WindowManager/Shell/src/com/android/wm/shell/back/DefaultCrossActivityBackAnimation.kt)
+
+```text
+val closingAlpha = max(1f - linearProgress * 5, 0f)
+private const val POST_COMMIT_DURATION = 450L
+targetClosingRect.offset(currentClosingRect.left + enteringStartOffset, 0f)
+private val postCommitInterpolator = Interpolators.EMPHASIZED
+```
+
+<a id="14"></a>
+
+## 14. BackInterp
+
+Version android-17.0.0_r2; read 2026-12-06. MM-06. [Source](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/core/java/android/view/animation/BackGestureInterpolator.java)
+
+```text
+super(0.1f, 0.1f, 0f, 1f);
+```
+
+<a id="15"></a>
+
+## 15. BackHelper
+
+Version master; read 2026-12-06. MM-06. [Source](https://raw.githubusercontent.com/material-components/material-components-android/master/lib/java/com/google/android/material/motion/MaterialMainContainerBackHelper.java)
+
+```text
+private static final float MIN_SCALE = 0.9f;
+progress = interpolateProgress(progress);
+float scale = lerp(1, MIN_SCALE, progress);
+float availableHorizontalSpace = max(0, (width - MIN_SCALE * width) / 2 - minEdgeGap);
+float translationX = lerp(0, availableHorizontalSpace, progress) * (leftSwipeEdge ? 1 : -1);
+```
+
+<a id="16"></a>
+
+## 16. BaseBackHelper
+
+Version master; read 2026-12-06. MM-06. [Source](https://raw.githubusercontent.com/material-components/material-components-android/master/lib/java/com/google/android/material/motion/MaterialBackAnimationHelper.java)
+
+```text
+private final TimeInterpolator progressInterpolator = new PathInterpolator(0.1f, 0.1f, 0, 1);
+```
+
+<a id="17"></a>
+
+## 17. ShellDims
+
+Version android-17.0.0_r2; read 2026-12-06. MM-06, MM-16. [Source](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/libs/WindowManager/Shell/res/values/dimen.xml)
+
+```text
+<dimen name="starting_surface_exit_animation_window_shift_length">20dp</dimen>
+<dimen name="cross_task_back_vertical_margin">8dp</dimen>
+<dimen name="cross_activity_back_entering_start_offset">96dp</dimen>
+```
+
+<a id="18"></a>
+
+## 18. MdcDims
+
+Version master; read 2026-12-06. MM-06. [Source](https://raw.githubusercontent.com/material-components/material-components-android/master/lib/java/com/google/android/material/motion/res/values/dimens.xml)
+
+```text
+<dimen name="m3_back_progress_main_container_min_edge_gap">8dp</dimen>
+```
+
+<a id="19"></a>
+
+## 19. GestureSpring
+
+Version android-17.0.0_r2; read 2026-12-06. MM-06. [Source](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/core/java/android/window/BackProgressAnimator.java)
+
+```text
+.setStiffness(SpringForce.STIFFNESS_MEDIUM)
+.setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY);
+```
+
+<a id="20"></a>
+
+## 20. PhysicsSpring
+
+Version android-17.0.0_r2; read 2026-12-06. MM-06. [Source](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/core/java/com/android/internal/dynamicanimation/animation/SpringForce.java)
+
+```text
+public static final float STIFFNESS_MEDIUM = 1500f;
+public static final float DAMPING_RATIO_NO_BOUNCY = 1f;
+```
+
+<a id="21"></a>
+
+## 21. Interp
+
+Version android-17.0.0_r2; read 2026-12-06. MM-02, MM-05, MM-06, MM-07. [Source](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/core/res/res/interpolator/fast_out_extra_slow_in.xml)
+
+```text
+android:pathData="M 0,0 C 0.05, 0, 0.133333, 0.06, 0.166666, 0.4 C 0.208333, 0.82, 0.25, 1, 1, 1"/>
+```
+
+<a id="22"></a>
+
+## 22. Container
+
+Version master; read 2026-12-06. MM-07. [Source](https://raw.githubusercontent.com/material-components/material-components-android/master/lib/java/com/google/android/material/transition/MaterialContainerTransform.java)
+
+```text
+/* fade= */ new ProgressThresholds(0f, 0.25f),
+/* scale= */ new ProgressThresholds(0f, 1f),
+/* scaleMask= */ new ProgressThresholds(0f, 1f),
+/* shapeMask= */ new ProgressThresholds(0f, 0.75f));
+```
+
+<a id="23"></a>
+
+## 23. Menu
+
+Version androidx-main; read 2026-12-06. MM-08. [Source](https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Menu.kt)
+
+```text
+val scaleAnimationSpec = MotionSchemeKeyTokens.FastSpatial.value<Float>()
+val alphaAnimationSpec = MotionSchemeKeyTokens.FastEffects.value<Float>()
+internal const val ClosedScaleTarget = 0.8f
+```
+
+<a id="24"></a>
+
+## 24. Dialog
+
+Version android-17.0.0_r2; read 2026-12-06. MM-09. [Source](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/core/res/res/anim/dialog_enter.xml)
+
+```text
+<scale android:fromXScale="0.9" android:toXScale="1.0"
+android:duration="@android:integer/config_activityDefaultDur" />
+android:duration="@android:integer/config_activityShortDur" />
+```
+
+<a id="25"></a>
+
+## 25. CoreConfig
+
+Version android-17.0.0_r2; read 2026-12-06. MM-09. [Source](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/core/res/res/values/config.xml)
+
+```text
+<integer name="config_activityShortDur">150</integer>
+<integer name="config_activityDefaultDur">220</integer>
+```
+
+<a id="26"></a>
+
+## 26. Snackbar
+
+Version androidx-main; read 2026-12-06. MM-10. [Source](https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/SnackbarHost.kt)
+
+```text
+animation = MotionSchemeKeyTokens.FastEffects.value(),
+animation = MotionSchemeKeyTokens.FastSpatial.value(),
+val scale = remember { Animatable(if (!visible) 1f else 0.8f) }
+```
+
+<a id="27"></a>
+
+## 27. Session
+
+Version android-17.0.0_r2; read 2026-12-06. MM-11. [Source](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/graphics/java/android/graphics/drawable/RippleAnimationSession.java)
+
+```text
+private static final int ENTER_ANIM_DURATION = 450;
+private static final int EXIT_ANIM_DURATION = 375;
+private static final TimeInterpolator LINEAR_INTERPOLATOR = new LinearInterpolator();
+new PathInterpolator(0.4f, 0f, 0.2f, 1f);
+exit.setInterpolator(LINEAR_INTERPOLATOR);
+```
+
+<a id="28"></a>
+
+## 28. Fab
+
+Version androidx-main; read 2026-12-06. MM-12. [Source](https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/FloatingActionButton.kt)
+
+```text
+val sizeAnimationSpec = MotionSchemeKeyTokens.FastSpatial.value<Float>()
+val opacityAnimationSpec = MotionSchemeKeyTokens.FastEffects.value<Float>()
+animationSpec = MotionSchemeKeyTokens.FastSpatial.value(),
+```
+
+<a id="29"></a>
+
+## 29. Switch
+
+Version androidx-main; read 2026-12-06. MM-13. [Source](https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/Switch.kt)
+
+```text
+val animationSpec = MotionSchemeKeyTokens.FastSpatial.value<Float>()
+```
+
+<a id="30"></a>
+
+## 30. ViewSlider
+
+Version master; read 2026-12-06. MM-14. [Source](https://raw.githubusercontent.com/material-components/material-components-android/master/lib/java/com/google/android/material/slider/BaseSlider.java)
+
+```text
+private static final int DEFAULT_LABEL_ANIMATION_ENTER_DURATION = 83;
+private static final int DEFAULT_LABEL_ANIMATION_EXIT_DURATION = 117;
+```
+
+<a id="31"></a>
+
+## 31. Progress
+
+Version androidx-main; read 2026-12-06. MM-15. [Source](https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/ProgressIndicator.kt)
+
+```text
+internal const val CircularAnimationProgressDuration = 6000
+internal const val CircularAnimationAdditionalRotationDuration = 300
+```
+
+<a id="32"></a>
+
+## 32. ShellTimes
+
+Version android-17.0.0_r2; read 2026-12-06. MM-16. [Source](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/libs/WindowManager/Shell/res/values/config.xml)
+
+```text
+<integer name="starting_window_app_reveal_icon_fade_out_duration">133</integer>
+<integer name="starting_window_app_reveal_anim_delay">83</integer>
+<integer name="starting_window_app_reveal_anim_duration">266</integer>
+```
+
+<a id="33"></a>
+
+## 33. Edge
+
+Version android-17.0.0_r2; read 2026-12-06. MM-17. [Source](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/core/java/android/widget/EdgeEffect.java)
+
+```text
+private static final double NATURAL_FREQUENCY = 24.657;
+private static final double DAMPING_RATIO = 0.98;
+```
+
+<a id="34"></a>
+
+## 34. Pull
+
+Version androidx-main; read 2026-12-06. MM-18. [Source](https://raw.githubusercontent.com/androidx/androidx/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/pulltorefresh/PullToRefresh.kt)
+
+```text
+public val PositionalThreshold: Dp = 80.dp
+private const val DragMultiplier = 0.5f
+```
+
+<a id="35"></a>
+
+## 35. AdaptiveRate
+
+Version Android Developers; read 2026-12-06. MM-19. [Source](https://developer.android.com/develop/ui/views/animations/adaptive-refresh-rate?hl=en)
+
+```text
+REQUESTED_FRAME_RATE_CATEGORY_NORMAL: Indicates a middle frame rate suitable for animations that don't require higher frame rates, or don't benefit from high smoothness. This is normally 60 Hz or close to it.
+```
+
+<a id="36"></a>
+
+## 36. Perfetto
+
+Version Android Developers; read 2026-12-06. MM-19. [Source](https://developer.android.com/topic/performance/benchmarking/macrobenchmark-metrics?hl=en)
+
+```text
+frameOverrunMs: the amount of time a given frame misses its deadline by.
+```
+
+<a id="37"></a>
+
+## 37. Haptic
+
+Version android-17.0.0_r2; read 2026-12-06. MM-20. [Source](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/services/core/java/com/android/server/vibrator/HapticFeedbackVibrationProvider.java)
+
+```text
+case HapticFeedbackConstants.SCROLL_TICK:
+case HapticFeedbackConstants.SEGMENT_TICK:
+return VibrationEffect.get(VibrationEffect.EFFECT_TICK);
+```
+
+<a id="38"></a>
+
+## 38. Animator
+
+Version android-17.0.0_r2; read 2026-12-06. MM-21. [Source](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/core/java/android/animation/ValueAnimator.java)
+
+```text
+public static boolean areAnimatorsEnabled() {
+return !(sDurationScale == 0);
+```
+
+<a id="39"></a>
+
+## 39. AospMotion
+
+Version android17-release; read 2026-12-06. MM-19. [Source](https://android.googlesource.com/platform/platform_testing/+/android17-release/libraries/motion/src/platform/test/motion/RecordedMotion.kt)
+
+```text
+* @param screenshots screenshot of the animation per `frameId` in [timeSeries].
+timeSeries.frameIds.zip(screenshots) { frameId, bitmap ->
+```
+
+<a id="40"></a>
+
+## 40. ComposeTestSources
+
+Version 1.12.1; read 2026-12-06. MM-19. [Source](https://dl.google.com/dl/android/maven2/androidx/compose/ui/ui-test-android/1.12.1/ui-test-android-1.12.1-sources.jar)
+
+```text
+private const val DefaultFrameDelay = 16_000_000L
+```
+
+<a id="41"></a>
+
+## 41. TestAnimations
+
+Version Android Developers; read 2026-12-06. MM-19. [Source](https://developer.android.com/develop/ui/compose/animation/testing?hl=en)
+
+```text
+the specified duration. Rather, it rounds it up to the nearest duration that is
+a multiple of the frame duration.</p>
+```

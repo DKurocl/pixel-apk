@@ -1,5 +1,5 @@
 2026-12-06
-Next: 2.1b: verify source entries and add the public-source checker control.
+Next: 3.4: render the live loading gallery in light, dark and 200 percent.
 
 # Kit motion
 
@@ -23,7 +23,7 @@ Next: 2.1b: verify source entries and add the public-source checker control.
 | 1.3b | done | Fourteen dark xxhdpi films, raw results and controls below. R0 catches the faint bar chart. |
 | 1.2b | done | Actual bar, page, Back and FAB values exported and validated by check_film_values.py; pixel-derived label opacity is documented. |
 | 1.4b | done | Real ramp, hold, release and tables below. Four of twelve Clock widths inside joint tolerance. |
-| 2.1b | open | |
+| 2.1b | done | 41 checked source entries, 21 mapped situations, new missing-entry control. Both workflows requested. |
 | 3.4 | open | |
 | 3.5 | open | |
 | 3.6 | open | |
@@ -319,3 +319,7 @@ Phase, raw input, then (scale/X/alpha). Guide and MDC target: .90 and 10 dp; She
 | 864 | cancel | 1 | 1.000/0.0/1.00 | 0 | release | release | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
 | 880 | cancel | 1 | 1.000/0.0/1.00 | 0 | release | release | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
 | 896 | cancel | 1 | 1.000/0.0/1.00 | 0 | release | release | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
+
+## Public sources and controls (2.1b)
+
+The 21 map cells distinguish public contracts from Google-app observations. motion-sources.md records each retrieved version and lines. The only revised spring attribution is cardDown, which exactly matches Standard FastSpatial. cardUp, pillSpring, backCancel and symbolRelease retain their earlier evidence labels and numbers. The good local source and non-existent entry are isolated checker controls. Rejected leads: proprietary Clock icon vectors, an app-wide skeleton dwell, a matching Settings navigation implementation, and a pixel-specific saver frame-rate promise could not be re-verified. The mistaken Shell dimens.xml and widget/SpringForce.java paths returned 404; the tagged dimen.xml and internal dynamicanimation SpringForce.java resolved. A source that shows a window default cannot upgrade a Google-app observation to measured.

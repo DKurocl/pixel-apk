@@ -52,7 +52,7 @@ internal object FamilyMotion {
     val backCancel = spring<Float>(dampingRatio = 0.8f, stiffness = 500f)
 
     // Existing kit fits. The audit distinguishes these values from frame measurements.
-    // motion: MM-11 choice none
+    // motion: MM-11 platform motion-sources.md#1
     val cardDown = spring<Float>(dampingRatio = 0.9f, stiffness = 1400f)
     // motion: MM-11 choice none
     val cardUp = spring<Float>(dampingRatio = 0.66f, stiffness = 380f)

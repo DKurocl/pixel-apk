@@ -53,7 +53,7 @@ jobs:
       - name: Compile the apps and render counter and family tests
         run: |
           cd "$RUNNER_TEMP/sample"
-          ./gradlew :apps:counter:assembleDebug :apps:lab:assembleDebug :family:testDebugUnitTest :apps:counter:testDebugUnitTest --continue --max-workers=1
+          ./gradlew :apps:counter:assembleDebug :apps:lab:assembleDebug :family:testDebugUnitTest :apps:counter:testDebugUnitTest :apps:lab:testDebugUnitTest --continue --max-workers=1
       - name: Make the contact sheet
         run: |
           python3 -m venv "$RUNNER_TEMP/gallery-tools"
@@ -81,5 +81,6 @@ jobs:
           path: |
             ${{ runner.temp }}/design-gallery.png
             ${{ runner.temp }}/sample/apps/counter/build/reports/
+            ${{ runner.temp }}/sample/apps/lab/build/reports/lab/
             ${{ runner.temp }}/sample/family/build/reports/tests/
             ${{ runner.temp }}/sample/family/build/reports/film/

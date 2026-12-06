@@ -66,7 +66,7 @@ class MainActivity : ComponentActivity() {
             val context = androidx.compose.ui.platform.LocalContext.current
             val settings = remember { LabSettings(context) }
             val verdict = remember { Verdict(context) }
-            val topics = remember { round2Topics() + settingsTopics() + controlTopics() + contentTopics() + motionTopics() + typeTopics() }
+            val topics = remember { round2Topics() + loadingTopics() + settingsTopics() + controlTopics() + contentTopics() + motionTopics() + typeTopics() }
             val dark = when (settings.theme) { "Dark" -> true; "Light" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() }
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * settings.fontScale)) {

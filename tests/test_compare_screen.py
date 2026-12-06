@@ -112,6 +112,7 @@ class ScreenComparison(unittest.TestCase):
         sidecar(self.app, [1, 0, 2, 2])
         row = self.run_cli(1, "--region-from", "paper")["regions"][0]
         self.assertEqual(row["changed_pixels"], 0)
+        self.assertEqual(row["delta_dp"], {"left": 0.5, "top": 0.0, "width": 0.0, "height": 0.0})
         sidecar(self.app, [0, 0, 3, 2])
         row = self.run_cli(1, "--region-from", "paper")["regions"][0]
         self.assertNotIn("changed_pixels", row)

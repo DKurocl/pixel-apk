@@ -178,6 +178,9 @@ def main():
                 row.update(
                     reference_bounds_xywh=original[name],
                     candidate_bounds_xywh=actual[name],
+                    delta_dp=dict(zip(("left", "top", "width", "height"), (
+                        (v - r) / ref_density for r, v in zip(original[name], actual[name])
+                    ))),
                 )
                 row["passed"] = row["passed"] and original[name] == actual[name]
                 rows.append(row)
@@ -204,7 +207,7 @@ def main():
             status = "PASS" if row["passed"] else "DIFF"
             if row.get("reference_bounds_xywh") != row.get("candidate_bounds_xywh"):
                 print(
-                    f"DIFF {row['name']}: bounds {row['reference_bounds_xywh']} -> {row['candidate_bounds_xywh']}"
+                    f"DIFF {row['name']}: bounds {row['reference_bounds_xywh']} -> {row['candidate_bounds_xywh']}, delta dp {row['delta_dp']}"
                 )
             if "pixels" not in row:
                 continue

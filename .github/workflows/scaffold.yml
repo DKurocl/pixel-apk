@@ -44,6 +44,7 @@ jobs:
           python3 "$kit/scripts/new_app.py" --root "$RUNNER_TEMP/sample" --name counter --title Counter --package ua.olex.counter
           python3 "$kit/scripts/check_family.py" "$RUNNER_TEMP/sample"
           python3 "$kit/scripts/new_app.py" --root "$RUNNER_TEMP/sample" --name lab --title "Design Lab" --package ua.olex.lab
+          python3 "$kit/scripts/new_app.py" --root "$RUNNER_TEMP/sample" --name devices --title Devices --package ua.olex.devices --starter directory
           mv "$RUNNER_TEMP/sample/apps/lab/src" "$RUNNER_TEMP/lab-template-src"
           cp -r "$kit/examples/design-lab/src" "$RUNNER_TEMP/sample/apps/lab/src"
       - name: Check motion evidence and the generated sample
@@ -53,7 +54,7 @@ jobs:
       - name: Compile the apps and render counter and family tests
         run: |
           cd "$RUNNER_TEMP/sample"
-          ./gradlew :apps:counter:assembleDebug :apps:lab:assembleDebug :family:testDebugUnitTest :apps:counter:testDebugUnitTest :apps:lab:testDebugUnitTest --continue --max-workers=1
+          ./gradlew :apps:counter:assembleDebug :apps:lab:assembleDebug :apps:devices:assembleDebug :apps:devices:testDebugUnitTest :family:testDebugUnitTest :apps:counter:testDebugUnitTest :apps:lab:testDebugUnitTest --continue --max-workers=1
       - name: Make the contact sheet
         run: |
           python3 -m venv "$RUNNER_TEMP/gallery-tools"
@@ -86,46 +87,27 @@ jobs:
         with:
           name: scaffold-gallery
           path: |
+            ${{ runner.temp }}/sample/apps/devices/build/reports/ui-previews/
             ${{ runner.temp }}/design-gallery.png
             ${{ runner.temp }}/sample/apps/counter/build/reports/
             ${{ runner.temp }}/sample/apps/lab/build/reports/lab/
             ${{ runner.temp }}/sample/family/build/reports/tests/
             ${{ runner.temp }}/sample/family/build/reports/film/
 
-      - name: Render the proposed PageHost in the disposable motion sample
-        if: github.ref == 'refs/heads/restyle/kit-motion'
-        working-directory: ${{ runner.temp }}/sample
+      - name: Compare the generated directory to the Contacts phone contour
         run: |
-          film=family/build/reports/film
-          report="$RUNNER_TEMP/pagehost-back-preview"
-          for name in predictive-back-commit predictive-back-cancel; do
-            mkdir -p "$report/kit/$name"
-            cp "$film/$name/frames.json" "$report/kit/$name/"
-          done
-          patch="$GITHUB_WORKSPACE/docs/restyle/kit-motion/pagehost-back-preview.patch"
-          "$RUNNER_TEMP/gallery-tools/bin/python" "$GITHUB_WORKSPACE/tests/phone_measure/replay_input.py" "$GITHUB_WORKSPACE/docs/restyle/kit-motion/phone" --check-patch "$patch"
-          git apply --check "$patch"
-          git apply "$patch"
-          ./gradlew :family:testDebugUnitTest --tests ua.olex.family.TransitionFilmTest.predictiveCommit --tests ua.olex.family.TransitionFilmTest.predictiveCancel --tests ua.olex.family.TransitionFilmTest.pixelB1 --tests ua.olex.family.TransitionFilmTest.pixelB2 --tests ua.olex.family.TransitionFilmTest.pixelFullHoldLeft --tests ua.olex.family.TransitionFilmTest.pixelFullHoldRight --max-workers=1
-          mkdir -p "$report/preview"
-          cp -r "$film/predictive-back-commit" "$film/predictive-back-cancel" "$report/preview/"
-          python3 "$GITHUB_WORKSPACE/docs/restyle/kit-motion/back_preview_table.py" "$report/kit" "$report/preview" > "$report/comparison.md"
-          cat "$report/comparison.md"
-          cp -r "$film/pixel-b1" "$film/pixel-b2" "$report/preview/"
+          kit="$RUNNER_TEMP/sample/.agents/skills/pixel-apk"
+          "$RUNNER_TEMP/gallery-tools/bin/python" "$kit/scripts/search_geometry.py" "$RUNNER_TEMP/sample/apps/devices/build/reports/ui-previews/browse-dark.png" --density 3 --reference "$kit/references/contacts-search.json"
+      - name: Verify both Pixel Settings gestures in the generated family
+        run: |
+          film="$RUNNER_TEMP/sample/family/build/reports/film"
+          test_src="$RUNNER_TEMP/sample/family/src/test/kotlin/ua/olex/family/TransitionFilmTest.kt"
+          "$RUNNER_TEMP/gallery-tools/bin/python" tests/phone_measure/replay_input.py docs/restyle/kit-motion/phone --check-source "$test_src"
           set -o pipefail
-          python3 "$GITHUB_WORKSPACE/tests/compare_phone_back.py" "$report/preview" "$GITHUB_WORKSPACE/docs/restyle/kit-motion/phone" --require-match | tee "$report/phone-comparison.md"
-          python3 - "$GITHUB_WORKSPACE/docs/restyle/kit-motion/PHONE_BACK_FRAMES.md" "$report/phone-comparison.md" <<'PY'
-          import sys
-          from pathlib import Path
-          checked_in, rendered = (Path(name).read_text(encoding="utf8") for name in sys.argv[1:])
-          if checked_in.split("\n\n", 1)[1].strip() != rendered.strip():
-              raise SystemExit("Rendered phone comparison differs from the published table")
-          PY
-          rc=0
-          "$RUNNER_TEMP/gallery-tools/bin/python" "$GITHUB_WORKSPACE/.agents/skills/pixel-apk/scripts/flicker_scan.py" film "$report/preview" --json "$report/scan.json" || rc=$?
-          if [ "$rc" -gt 1 ]; then exit "$rc"; fi
+          python3 tests/compare_phone_back.py "$film" docs/restyle/kit-motion/phone --require-match | tee "$RUNNER_TEMP/phone-comparison.md"
+          tail -n +3 docs/restyle/kit-motion/PHONE_BACK_FRAMES.md | diff -B - "$RUNNER_TEMP/phone-comparison.md"
       - uses: actions/upload-artifact@v4
-        if: always() && github.ref == 'refs/heads/restyle/kit-motion'
+        if: always()
         with:
-          name: pagehost-back-preview
-          path: ${{ runner.temp }}/pagehost-back-preview/
+          name: phone-comparison
+          path: ${{ runner.temp }}/phone-comparison.md

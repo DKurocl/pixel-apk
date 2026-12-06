@@ -71,10 +71,9 @@ Not used: large titles under the bar, centred titles, bare back arrows, differen
   one calm move of its own, as Clock's do (a hand sweeps, a bell rings); nothing moves on letting go. Never one shared
   scale animation and never a cross-fade. Before a release, look at every frame of a new move at full size.
 - **Transitions.** Use a cut for tab content. The selected icon, ink and indicator supply the motion.
-  Use the shared `PageHost` for a page hierarchy. Its shipping 48 dp entry and 130 ms Back commit are kit choices.
+  Use the shared `PageHost` for a page hierarchy. Its 48 dp forward entry is a kit choice. Predictive Back follows the measured Settings commit.
   On the reference Pixel, Settings moves both Activity surfaces on open. A full Back hold scales the closing page
-  to about .85 and a committed gesture settles over about 450 ms. The experimental patch and phone comparison live
-  in the toolkit. See the portable skill's `references/pixel-measurements.md` for the two layers and both edges.
+  to about .85 and a committed gesture settles over about 450 ms. The generator includes the two physical gesture replays in the family tests. See the portable skill's `references/pixel-measurements.md` for the two layers and both edges.
 
 ## 6. Buttons and the main action
 
@@ -168,3 +167,7 @@ large primary on/off action. Readings reflow when rolling digits would exceed th
 FamilyReading uses a HeroCard. Pass good with a spoken status such as Level. ConnectedChoice stacks labels when equal-width segments would split them. PageScaffold reserves space for a stateful FAB at every font size so it cannot cover another control. The stacked choice uses the same radio rows as ChoicePage.
 
 For PageHost, exercise Back before the forward transition finishes, cancel the gesture and then commit Back. The parent must have one active saved-state provider throughout.
+
+## Searchable directories
+
+Use the directory starter for a collection searched by name or type. The root entry follows the measured Contacts capsule at rest: 16 dp side gutters, 48 dp minimum height, 24 dp leading symbol. Use a stable item ID for navigation. Keep browse and results scroll positions separately. Open the keyboard on explicit search, preserve the query on return from details, and route a missing or deleted item back to the collection. For a changed name, Save and Undo update the same ID. See references/screen-reference.md in the portable skill for the scope of the physical reference.

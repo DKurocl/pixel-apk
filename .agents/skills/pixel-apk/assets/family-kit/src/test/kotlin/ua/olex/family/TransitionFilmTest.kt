@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.unit.dp
@@ -75,40 +76,108 @@ class TransitionFilmTest {
     @Test fun tabPage() = tabs("page")
     @Test fun tabBar() = tabs("bar")
 
-    private fun navigate(name: String) {
-        val predictive = name.startsWith("predictive-")
+    @Test @Config(qualifiers = "w448dp-h997dp-mdpi")
+    fun pixelB1() = navigate("pixel-b1", listOf(80L to 0.000000f, 87L to 0.000000f, 96L to 0.001880f, 104L to 0.009801f))
+    @Test @Config(qualifiers = "w448dp-h997dp-mdpi")
+    fun pixelB2() = navigate("pixel-b2", listOf(29L to 0.000000f, 37L to 0.000000f, 46L to 0.000652f, 54L to 0.005572f, 62L to 0.012634f, 71L to 0.022477f, 79L to 0.032258f, 87L to 0.043430f, 96L to 0.055396f, 104L to 0.067940f))
+
+    @Test @Config(qualifiers = "w448dp-h997dp-mdpi")
+    fun pixelFullHoldLeft() = checkFullHold(BackEventCompat.EDGE_LEFT, .8511f, 25.32f, 1f)
+
+    @Test @Config(qualifiers = "w448dp-h997dp-mdpi")
+    fun pixelFullHoldRight() = checkFullHold(BackEventCompat.EDGE_RIGHT, .8509f, -.10f, -1f)
+
+    private fun checkFullHold(edge: Int, measuredScale: Float, measuredX: Float, direction: Float) {
+        var popped = false
+        scene {
+            CompositionLocalProvider(LocalPageWindowRadius provides 49.25.dp) {
+                PageHost("Child", { null }, { 1 }, { popped = true }) { Text(it ?: "Root") }
+            }
+        }
+        val dispatcher = compose.activity.onBackPressedDispatcher
+        compose.runOnUiThread {
+            val start = BackEventCompat(0f, 500f, 0f, edge, 16L)
+            dispatcher.dispatchOnBackStarted(start)
+            dispatcher.dispatchOnBackProgressed(start)
+        }
+        compose.mainClock.advanceTimeByFrame()
+        fun progress(y: Float, time: Long) {
+            compose.runOnUiThread {
+                dispatcher.dispatchOnBackProgressed(BackEventCompat(224f, y, 1f, edge, time))
+            }
+            compose.mainClock.advanceTimeBy(48)
+        }
+        progress(500f, 32L)
+        val hold = compose.runOnIdle { probe.read().getJSONObject("foreground") }
+        check(kotlin.math.abs(hold.getDouble("scale") - measuredScale) * 448 <= 1)
+        check(kotlin.math.abs(hold.getDouble("offsetXdp") - measuredX) <= 1)
+        check(hold.getDouble("offsetYdp") == 0.0)
+        check(kotlin.math.abs(hold.getDouble("cornerDp") - 49.25) < .01)
+        // Source control: at half a screen of vertical drag, both layers stop at the 8 dp margin.
+        progress(500f + direction * 600f, 80L)
+        val height = compose.onRoot().fetchSemanticsNode().boundsInRoot.height
+        val expectedY = direction * (height * .075 - 8)
+        val layers = compose.runOnIdle { probe.read() }
+        for (key in listOf("foreground", "under:root")) {
+            check(kotlin.math.abs(layers.getJSONObject(key).getDouble("offsetYdp") - expectedY) < 1)
+        }
+        compose.runOnUiThread { dispatcher.dispatchOnBackCancelled() }
+        compose.mainClock.advanceTimeBy(1200)
+        val settled = compose.runOnIdle { probe.read() }
+        check(!popped && !settled.has("under:root"))
+        check(settled.getJSONObject("foreground").getDouble("scale") == 1.0)
+    }
+
+    private fun navigate(name: String, phone: List<Pair<Long, Float>>? = null) {
+        val predictive = phone != null || name.startsWith("predictive-")
+        val edge = if (phone != null) BackEventCompat.EDGE_RIGHT else BackEventCompat.EDGE_LEFT
         var finger = 0f
         var released = false
         var route by mutableStateOf(if (name == "page-forward") null else "Child")
         scene {
             if (predictive) probe.observe("gesture") { mapOf("input" to finger, "released" to if (released) 1 else 0) }
-            PageHost(route, { null }, { if (it == null) 0 else 1 }, { route = null }) { key ->
-                Column(Modifier.fillMaxSize().background(Surfaces.page).padding(16.dp)) {
-                    Text(key ?: "Home", style = MaterialTheme.typography.titleLarge)
-                    SwitchRow(RowPlace.Alone, key ?: "Root setting", "Allow notifications", key != null) {}
-                    SwitchRow(RowPlace.Alone, if (key == null) "Sound" else "Vibration", "Use system settings", key == null) {}
-                    SwitchRow(RowPlace.Alone, if (key == null) "Appearance" else "Dark theme", null, key != null) {}
+            CompositionLocalProvider(
+                LocalPageWindowRadius provides (if (phone != null) 49.25.dp else null),
+                LocalPageRefreshRate provides (if (phone != null) 120f else null),
+            ) {
+                PageHost(route, { null }, { if (it == null) 0 else 1 }, { route = null }) { key ->
+                    Column(Modifier.fillMaxSize().background(Surfaces.page).padding(16.dp)) {
+                        Text(key ?: "Home", style = MaterialTheme.typography.titleLarge)
+                        SwitchRow(RowPlace.Alone, key ?: "Root setting", "Allow notifications", key != null) {}
+                        SwitchRow(RowPlace.Alone, if (key == null) "Sound" else "Vibration", "Use system settings", key == null) {}
+                        SwitchRow(RowPlace.Alone, if (key == null) "Appearance" else "Dark theme", null, key != null) {}
+                    }
                 }
             }
         }
         val dispatcher = compose.activity.onBackPressedDispatcher
         val release: (Long) -> Unit = { time ->
-            if (predictive && time in 16L..304L) compose.runOnUiThread {
+            if (phone != null) {
+                for ((sampleTime, progress) in phone) {
+                    if (sampleTime <= time - 16 || sampleTime > time) continue
+                    compose.runOnUiThread {
+                        finger = progress
+                        val event = BackEventCompat(180f * progress, 80f, progress, edge, sampleTime)
+                        if (sampleTime == phone.first().first) dispatcher.dispatchOnBackStarted(event)
+                        dispatcher.dispatchOnBackProgressed(event)
+                    }
+                }
+            } else if (predictive && time in 16L..304L) compose.runOnUiThread {
                 finger = time / 304f
-                dispatcher.dispatchOnBackProgressed(BackEventCompat(180f * finger, 80f, finger, BackEventCompat.EDGE_LEFT))
+                dispatcher.dispatchOnBackProgressed(BackEventCompat(180f * finger, 80f, finger, edge, time))
             }
-            if (predictive && time == 384L) compose.runOnUiThread {
+            if (predictive && time == (if (phone != null) 112L else 384L)) compose.runOnUiThread {
                 released = true
                 if (name.endsWith("cancel")) dispatcher.dispatchOnBackCancelled() else dispatcher.onBackPressed()
             }
         }
-        compose.film(FilmSpec(name, "move", if (predictive) 864 else 512, pageColor, overshoot = name.endsWith("cancel"), holds = if (predictive) listOf(320 to 400) else emptyList()), probe, release) {
+        compose.film(FilmSpec(name, "move", if (predictive) 864 else 512, pageColor, overshoot = name.endsWith("cancel"), holds = if (phone != null) emptyList() else if (predictive) listOf(320 to 400) else emptyList()), probe, release) {
             compose.runOnUiThread {
-                if (predictive) dispatcher.dispatchOnBackStarted(BackEventCompat(0f, 80f, 0f, BackEventCompat.EDGE_LEFT))
-                else route = if (name == "page-forward") "Child" else null
+                if (!predictive) route = if (name == "page-forward") "Child" else null
+                else if (phone == null) dispatcher.dispatchOnBackStarted(BackEventCompat(0f, 80f, 0f, edge))
             }
         }
-        check((route == null) == (name == "page-back" || name.endsWith("commit")))
+        check((route == null) == (name == "page-back" || (name.endsWith("commit") || phone != null)))
     }
 
     @Test fun pageForward() = navigate("page-forward")

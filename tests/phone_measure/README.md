@@ -26,13 +26,13 @@ python editor_shape.py "$CLOCK_122250"
 python snack_fit.py "$CLOCK_122250"
 ```
 
-The affine registration tools and Shell curve helpers are adapted from the supplied Claude handover. For B2 the original reference time 7.948 can be substituted for 7.80 to reproduce the contaminated-reference sensitivity test. The source-time test renders independently in Scaffold gallery. From the repository root, run `python tests/compare_phone_back.py "$PREVIEW_FILM" docs/restyle/kit-motion/phone` on its downloaded preview to reproduce the comparison. Each candidate geometry comes from the measured layer properties in the rendered frames. The phone reference excludes failed and low-correlation fits per layer.
+The affine registration tools and Shell curve helpers are adapted from the supplied Claude handover. For B2 the original reference time 7.948 can be substituted for 7.80 to reproduce the contaminated-reference sensitivity test. The source-time test renders independently in Scaffold gallery. From the repository root, run `python tests/compare_phone_back.py "$PREVIEW_FILM" docs/restyle/kit-motion/phone` on the downloaded scaffold-gallery family film directory to reproduce the comparison. Each candidate geometry comes from the measured layer properties in the rendered frames. The phone reference excludes failed and low-correlation fits per layer.
 
 From the repository root, the following reproduce the held-window contour, reconstructed inputs and Clock profile. The capture tools print numerical output. Keep the original captures local.
 
 ```sh
 python tests/phone_measure/window_corner.py "$SETTINGS_203119" docs/restyle/kit-motion/phone/settings-holds.csv
-python tests/phone_measure/replay_input.py docs/restyle/kit-motion/phone --check-patch docs/restyle/kit-motion/pagehost-back-preview.patch
+python tests/phone_measure/replay_input.py docs/restyle/kit-motion/phone --check-source .agents/skills/pixel-apk/assets/family-kit/src/test/kotlin/ua/olex/family/TransitionFilmTest.kt
 python tests/phone_measure/pill_outline.py "$CLOCK_122250"
 python tests/compare_pill_outline.py "$KIT_FILM/tab-bar" docs/restyle/kit-motion/phone/clock-outline.json
 python tests/compare_phone_back.py "$PREVIEW_FILM" docs/restyle/kit-motion/phone --require-match

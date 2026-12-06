@@ -14,6 +14,7 @@ p.add_argument("--root", type=Path, required=True)
 p.add_argument("--name", required=True)
 p.add_argument("--title", required=True)
 p.add_argument("--package", required=True)
+p.add_argument("--starter", choices=("counter", "directory"), default="counter", help="Initial screen flow for the new module")
 p.add_argument("--offset", type=int, default=0)
 a = p.parse_args()
 if not re.fullmatch(r"[a-z][a-z0-9-]{0,39}", a.name):
@@ -45,6 +46,8 @@ apps = json.loads(registry.read_text(encoding="utf-8"))
 if module.exists() or any(x["name"] == a.name or x["package"] == a.package for x in apps):
     p.error("App slug or package already exists")
 shutil.copytree(template / "module", module)
+if a.starter == "directory":
+    shutil.copytree(SKILL / "assets/starters/directory", module, dirs_exist_ok=True)
 for path in module.rglob("*"):
     if path.is_file():
         value = path.read_text(encoding="utf-8")

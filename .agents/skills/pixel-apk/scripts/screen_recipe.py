@@ -11,6 +11,12 @@ ROUND_TWO = LAB + "TopicsRound2.kt"
 
 # Each selector must identify one block in the compiled example. Keep code in Kotlin.
 RECIPES = {
+    "directory": (
+        "Contacts-style search, list, device details, rename and Undo",
+        ("Searchable directories",),
+        "assets/starters/directory/src/main/java/MainActivity.kt",
+        "internal fun DeviceDirectory(",
+    ),
     "shell": (
         "App shell, tabs, Back and messages",
         ("2.", "5."),

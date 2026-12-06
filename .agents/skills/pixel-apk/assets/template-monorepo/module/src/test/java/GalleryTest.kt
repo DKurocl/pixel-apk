@@ -50,6 +50,33 @@ import java.io.File
 class GalleryTest {
     @get:Rule val compose = createComposeRule()
 
+    /** Capture the incoming tab in this app at the Compose clock's actual timestamps. */
+    @Test @Config(qualifiers = "w448dp-h997dp-xxhdpi")
+    fun appTabFilm() {
+        compose.setContent { FamilyTheme(dark = true) { CounterApp("Counter") } }
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        val tab = compose.onNode(androidx.compose.ui.test.hasText("Settings") and androidx.compose.ui.test.isSelectable())
+        val bounds = tab.fetchSemanticsNode().boundsInRoot
+        val folder = File("build/reports/app-tab-film").apply { mkdirs() }
+        val times = mutableListOf<Long>()
+        val origin = compose.mainClock.currentTime
+        fun captureTab() {
+            val t = compose.mainClock.currentTime - origin
+            val root = compose.onRoot().captureToImage().asAndroidBitmap()
+            val b = Bitmap.createBitmap(root, bounds.left.toInt(), bounds.top.toInt(), bounds.width.toInt(), bounds.height.toInt())
+            folder.resolve("$t.png").outputStream().use { check(b.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+            check(t == compose.mainClock.currentTime - origin)
+            times.add(t)
+        }
+        captureTab()
+        val action = tab.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.OnClick].action
+        compose.runOnUiThread { check(action?.invoke() == true) }
+        repeat(24) { compose.mainClock.advanceTimeByFrame(); captureTab() }
+        val data = org.json.JSONObject().put("density", compose.density.density.toDouble()).put("times_ms", org.json.JSONArray(times))
+        folder.resolve("capture.json").writeText(data.toString())
+    }
+
     private fun capture(screen: String, variant: String, regions: Map<String, SemanticsNodeInteraction> = emptyMap()) {
         compose.waitForIdle()
         val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()

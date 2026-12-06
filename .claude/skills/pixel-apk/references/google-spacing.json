@@ -665,7 +665,61 @@
   "clock-time-picker": {
     "pts_s": 0.903844,
     "features": {
-      "dialog": null
+      "dialog": {
+        "bounds_px": [
+          216,
+          810,
+          1128,
+          2310
+        ],
+        "size_dp": [
+          304.0,
+          500.0
+        ],
+        "scan_seed_px": [
+          800,
+          2135
+        ],
+        "approximate_rgb": [
+          27,
+          31,
+          37
+        ],
+        "clipped": [],
+        "edge_spread_px": 0,
+        "top_left_radius_dp": null
+      }
+    },
+    "corner": {
+      "anchor_px": [
+        216,
+        810
+      ],
+      "background_px": [
+        190,
+        880
+      ],
+      "fill_px": [
+        365,
+        855
+      ],
+      "thresholds": [
+        {
+          "fraction": 0.4,
+          "radius_dp": 27.5,
+          "rms_px": 1.015
+        },
+        {
+          "fraction": 0.5,
+          "radius_dp": 27.617,
+          "rms_px": 1.069
+        },
+        {
+          "fraction": 0.6,
+          "radius_dp": 27.633,
+          "rms_px": 1.064
+        }
+      ]
     }
   },
   "clock-fab": {

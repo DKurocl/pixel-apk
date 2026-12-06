@@ -1,16 +1,26 @@
 # Pixel parity scorecard
 
-Baseline is kit-motion f000b23. A question mark means a missing observation. Scores use the requested per-row pass thresholds; a single confirmed feature never establishes a whole row. The owner's initial 6.5/10 was a subjective rating.
+Baseline: kit-motion f000b23. Results: kit-polish. These are evidence credits. An unobserved item earns zero. The owner's initial 6.5/10 describes perceived similarity and uses a different scale. Reference frames are video-derived; they contain compression artifacts. A whole row requires every applicable threshold, including source quality. The table credits 0.5 for a majority of the named subchecks when evidence exists. The final rule also requires an independent phone trial.
 
-| # | Baseline | Candidate evidence |
-| --- | --- | --- |
-| 1. Spacing | Settings gutter, standard row height and join match; not all roles compared | See google-spacing.md |
-| 2. Shapes | Outer group 28 vs 20.03..20.05 dp; timer card 28 vs 28.03 dp | Settings 20 dp, card 28 dp |
-| 3. Type | No full physical baseline set | Baselines, weight and tracking still need independent measurements |
-| 4. Colour | No lossless capture of this palette | Compressed RGB cannot certify all roles within two levels |
-| 5. Bar pill | 11/12 within 1 dp | See both alignment tables in Scaffold gallery |
-| 6. Bar icons | Different glyphs and durations; no frame-level parity gate | See icon-traces/summary.json |
-| 7. Pages and Back | B1 and B2 match at all 123 samples. Page open differs; other gestures incomplete | See kit-motion/PHONE_BACK_FRAMES.md |
-| 8. Other motion | Components measured individually, mixed coverage | See kit-motion/PHONE_CHECKS.md |
-| 9. Clean film | Existing detector reports reviewed findings; strict zero not met | See kit-motion/film-findings.json |
-| 10. Blind test | Unobserved | Waiting for separate consent |
+| Row | Baseline | Current | Evidence and remaining difference |
+| --- | ---: | ---: | --- |
+| 1. Spacing | 0.5 | 0.5 | Measured gutter 16 dp, row height 72 dp, row gap 2 dp. Switch specimen height differs by 0.33 dp, new fixed action is 80 dp square. The 48 dp Contacts search entry differs from the 70 dp Settings search surface. Exact header gaps and complete screen composition are open. See the 13 CI reference plates. |
+| 2. Shapes | 0 | 0.5 | Settings groups at baseline were 8 dp too round. The three measured outer corners, timer card, separate icon FAB, pill and time-picker outline now agree within 1 dp. Measured independent alarm card radius is about 24 dp; the general card follows the 28 dp timer. The editor's art and every contour are not certified. |
+| 3. Type | 0 | 0.5 | Checked five public labels. The row title and summary baselines now match their fitted reference; the bar differs by 0.33 dp. The title's ink now has exactly the phone width and height. Page title and section baseline lack a verified layout anchor. Ink-mask overlap for the section is only 0.55. Font weight and tracking fitted from video are estimates. |
+| 4. Colour | 0 | 0 | Generated apps ask Android for the wallpaper scheme. Recording compression and the runner's own palette prevent a two-level per-channel guarantee. |
+| 5. Clock bar width | 0.5 | 1 | Family film: 11/12 to 12/12 at the motion-start origin; actual +32 ms vs fitted phone +30 ms. First-visible origin: 4/12. Independent app pixels: 4/12 relative to changed label even allowing one global phase adjustment. These three origins measure different intervals. |
+| 6. Bar icons | 0 | 0 | Two timer visits within one physical frame at both ends of the optical motion. Globe and stopwatch miss the start or finish; bedtime has no reliable three-threshold trace. Pixel cumulative motion cannot determine signed overshoot. See icon-comparison.json and per-PTS CSV. |
+| 7. Pages and Back | 0.5 | 0.5 | Two rapid gesture commits have 123/123 compared samples within 1 dp. Left/right holds: 211 physical frames, every measured X centre and scaled width within 1 dp. Three cancellation times within 5 ms. Ordinary page-open alpha: 6/6; X: 1/6 each layer at half-alpha alignment. Regular reverse uses Android XML. Separate matched physical reverse trajectory is missing. |
+| 8. Other controls | 0 | 0 | Switch travel 20 dp but six traversals miss intermediate centres. Clock launch title offset 39/39, contrast 36/39. Menu, editor, snackbar and ripple have misses. The separate Compose dialog window renders, but system compositor alpha and physical finger-up are unavailable. |
+| 9. Clean and coupled | 0 | 0 | Strict reports record repeated frames and visible glyph overlap. Tea Shelf incoming icon/ink and pill are 32 ms apart. Native animation constructor/timing checks pass. The raw detector reports violations; reviewed legacy observations remain explicit. |
+| 10. Blind pairing | 0 | 0 | No physical APK installation or blind choices. Requires separate owner consent. |
+| **Documented total** | **1.5/10** | **3.0/10** | One full pass and four partial credits. The 9.5 target has not been demonstrated. |
+
+The strict detector exits with status 1 when it finds quality issues. Scaffold gallery publishes them as warnings and fails on malformed measurements; B1/B2, all fixed-width Clock samples, the previously reviewed detector ranges, full holds, cancellation times, and the selected static contours have independent blocking gates. A green workflow does not award an unverified row.
+
+## Evidence
+
+- [Still measurements](../../../.agents/skills/pixel-apk/references/google-spacing.md) and [inferred text parameters](../../../.agents/skills/pixel-apk/references/pixel-text.json).
+- [Input recordings and measurement methods](../kit-motion/PHONE_CHECKS.md) and [historical Back samples](../kit-motion/PHONE_BACK_FRAMES.md).
+- [Clock icon measurements](icon-traces/summary.json) and [independent Tea Shelf trial](TRIAL.md).
+- CI publishes pixel-reference-sheets, the 60 Hz family / icon / window films, strict polish.json, and phone-tables. Numeric exports report each retained phone PTS, the alignment, observable, threshold and residual, including failures.

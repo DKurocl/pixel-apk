@@ -33,6 +33,7 @@ CORNERS = {
     "settings-group": ((48,368),(20,405),(180,390)),
     "settings-switches": ((48,1322),(20,1380),(160,1360)),
     "settings-display": ((48,532),(20,589),(180,558)),
+    "clock-time-picker": ((216,810),(190,880),(365,855)),
     "clock-fab": ((1056,2440),(1025,2520),(1170,2480)),
     "clock-timers": ((48,404),(22,460),(180,432)),
 }
@@ -106,6 +107,27 @@ def measure(im, x, y, crop):
         top_left_radius_dp=round(float(np.median(radii))/3,2) if len(radii)==3 and max(radii)-min(radii)<=3 and not ('top' in clipped or 'left' in clipped) else None)
 
 
+def picker_surface(im):
+    # The dialog has disconnected regions around the time dial. Independently
+    # sample through five columns and three rows which span its outer surface.
+    x,y=800,2135
+    fill=np.median(im[y-2:y+3,x-2:x+3],axis=(0,1))
+    errors=np.max(abs(im-fill),axis=2)
+    samples=[]
+    for threshold in (3,4,5):
+        mask=errors<=threshold
+        vertical=[np.flatnonzero(mask[740:2380,xx])+740 for xx in (325,570,650,800,1010)]
+        horizontal=[np.flatnonzero(mask[yy,150:1195])+150 for yy in (1000,1350,2100)]
+        if any(len(v)<2 for v in [*vertical,*horizontal]):raise ValueError("Picker edge not resolved")
+        for h in horizontal:
+            for v in vertical:samples.append((h[0],v[0],h[-1]+1,v[-1]+1))
+    spread=int(np.ptp(samples,axis=0).max())
+    if spread>3:raise ValueError("Picker outline depends on threshold")
+    l,t,r,b=map(int,np.median(samples,axis=0))
+    return dict(bounds_px=[l,t,r,b],size_dp=[(r-l)/3,(b-t)/3],scan_seed_px=[x,y],
+        approximate_rgb=fill.astype(int).tolist(),clipped=[],edge_spread_px=spread,top_left_radius_dp=None)
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('stills',type=Path);p.add_argument('output',type=Path)
@@ -116,6 +138,7 @@ def main():
             if image.size!=(1344,2992):raise ValueError(f'{screen}: wrong viewport')
             rgb=np.asarray(image.convert('RGB'),dtype=np.int16)
         rows[screen]=dict(pts_s=pts[screen],features={k:measure(rgb,x,y,crop) for k,x,y,crop in features})
+        if screen=="clock-time-picker":rows[screen]["features"]["dialog"]=picker_surface(rgb)
         if screen in CORNERS:rows[screen]["corner"]=corner_fit(rgb,*CORNERS[screen])
     a.output.write_text(json.dumps(rows,indent=2)+'\n',encoding='utf8')
 

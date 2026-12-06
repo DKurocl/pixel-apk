@@ -195,11 +195,13 @@ fun FamilyRow(
     }
     val paper by animateColorAsState(if (highlighted) cs.secondaryContainer else Surfaces.card, if (still) snap() else MaterialTheme.motionScheme.fastEffectsSpec(), label = "Row tone")
     val content: @Composable () -> Unit = {
-        Row(Modifier.heightIn(min = UiTokens.rowMinHeight).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+        val topPadding = if (summary == null) 12.dp else 16.dp
+        val bottomPadding = if (summary == null) 12.dp else 14.dp
+        Row(Modifier.heightIn(min = UiTokens.rowMinHeight).padding(start = 16.dp, end = 16.dp, top = topPadding, bottom = bottomPadding),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             leading?.invoke()
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge, color = if (danger) cs.error else if (highlighted) cs.onSecondaryContainer else if (!enabled) cs.onSurfaceVariant else cs.onSurface)
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 20.sp, letterSpacing = 0.sp, fontWeight = FontWeight.Medium), color = if (danger) cs.error else if (highlighted) cs.onSecondaryContainer else if (!enabled) cs.onSurfaceVariant else cs.onSurface)
                 if (summary != null) AnimatedContent(summary, label = "Row summary", transitionSpec = { fadeIn(enter) togetherWith fadeOut(exit) }) {
                     Text(it, style = MaterialTheme.typography.bodyMedium, color = if (highlighted) cs.onSecondaryContainer else if (!enabled) cs.outline else cs.onSurfaceVariant)
                 }

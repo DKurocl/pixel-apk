@@ -11,6 +11,9 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import java.io.File
@@ -33,7 +36,7 @@ class StaticReferenceTest {
         compose.setContent {
             check(LocalDensity.current.density == 3f && LocalDensity.current.fontScale == 1f)
             FamilyTheme(dark = true) {
-                Box(Modifier.fillMaxSize().background(Surfaces.page)) { content() }
+                Surface(modifier = Modifier.fillMaxSize(), color = Surfaces.page, contentColor = MaterialTheme.colorScheme.onSurface) { Box { content() } }
             }
         }
         compose.waitForIdle()
@@ -41,6 +44,40 @@ class StaticReferenceTest {
         check(bitmap.width == 1344)
         val out = File("build/reports/lab/pixel-parts").apply { mkdirs() }
         out.resolve("$name.png").outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+    }
+
+    @Test fun typographyRoles() {
+        render("type") {
+            Column {
+                FamilyTopBar("Display and touch", {}, modifier = Modifier.testTag("title-block"))
+                Column(Modifier.padding(horizontal = 16.dp)) {
+                    GroupTitle("Brightness")
+                    FamilyRow(RowPlace.Alone, "Brightness level", "60%", Modifier.testTag("type-row"))
+                }
+                Box(Modifier.testTag("type-bar")) {
+                    FamilyNavBar(listOf(NavItem("Alarms", "alarm"), NavItem("World clock", "language"), NavItem("Timers", "timer"),
+                        NavItem("Stopwatch", "schedule"), NavItem("Bedtime", "bedtime")), 1, {})
+                }
+            }
+        }
+        val result = org.json.JSONObject()
+        for ((label, role) in listOf("Display and touch" to "page title", "Brightness" to "section",
+            "Brightness level" to "row title", "60%" to "summary", "World clock" to "bar label")) {
+            val node = compose.onNodeWithText(label, useUnmergedTree = true).fetchSemanticsNode()
+            val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            compose.runOnUiThread { check(node.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(layouts) == true) }
+            val layout = layouts.single(); val bounds = node.boundsInRoot
+            val style = layout.layoutInput.style
+            result.put(role, org.json.JSONObject().put("baseline_px", (bounds.top + layout.firstBaseline).toDouble())
+                .put("bounds_px", org.json.JSONArray(listOf(bounds.left, bounds.top, bounds.right, bounds.bottom)))
+                .put("size_sp", style.fontSize.value.toDouble()).put("line_height_sp", style.lineHeight.value.toDouble())
+                .put("weight", style.fontWeight?.weight ?: 400).put("tracking_sp", style.letterSpacing.value.toDouble()))
+        }
+        for (tag in listOf("title-block", "type-row", "type-bar")) {
+            val rect = compose.onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            result.put(tag, org.json.JSONArray(listOf(rect.left, rect.top, rect.right, rect.bottom)))
+        }
+        File("build/reports/lab/pixel-parts/type.json").writeText(result.toString(2))
     }
 
     @Test fun groupedRows() = render("rows") {

@@ -8,9 +8,9 @@ import sys
 
 MESSAGES = {
     "MOT-1":"Use a kit part. If none fits, add it to the kit first.",
-    "MOT-2":"Use PageHost for navigation, LoadHost (planned) for arriving data and FamilyFab for the FAB.",
+    "MOT-2":"Use PageHost for navigation, LoadHost for arriving data and FamilyFab for the FAB.",
     "MOT-3":"Reserve the final size so a change does not move neighbouring content.",
-    "MOT-4":"An empty initial value can show Empty before a result. Start in Loading with LoadHost (planned).",
+    "MOT-4":"An empty initial value can show Empty before a result. Start in Loading with LoadHost.",
     "MOT-5":"Use SwitchRow, FamilyButton or a full page as specified by FAMILY-STYLE.",
 }
 RULES = {name:rule for rule,names in {

@@ -93,15 +93,22 @@ Not used: large titles under the bar, centred titles, bare back arrows, differen
 - Mini player: a floating card with the cover on the left. Seek bar: wavy while playing, flat when paused.
   Transport: a big tonal play, other buttons plain.
 
-## 8. Progress and loading: each in its own situation
+## 8. Progress and loading
 
-| Situation | Indicator |
-|---|---|
-| Playback position | Wavy linear (flat when paused) |
-| A file operation, a download | Flat linear with round ends (also in the notification) |
-| A page or screen is loading | The M3E loading shape, centred |
-| A button is busy | Small circular |
-| A list is loading | Static skeleton rows, never pulsing |
+| Situation | What the screen shows |
+| --- | --- |
+| First request | Start in `Load.Loading`. `LoadHost` draws static skeleton blocks from the first frame in a bounded slot matching the final rows. |
+| Cached or already resolved | Start in `Load.Ready(value)` and draw the value immediately. |
+| Refresh | Keep the old value with `Load.Ready(value, refreshing = true)`. After showAfter (150 ms, choice) the indicator overlays the content. Once visible, indicators and initial skeletons stay at least minShow (200 ms, choice). |
+| Explicit empty result | Send `Load.Empty` and show `EmptyState` with a relevant action when available. |
+| Failed request | Send `Load.Failed(message, retry)`. Cached content stays with a message. Without content the failed state offers Retry. |
+| Secondary field | Use `LateText` inside the resolved content. Pending reserves one line, Known fills it, explicit Unavailable shows its label. |
+| Busy button | Pass `busy` on every render, including false at rest. The same icon slot holds the delayed small indicator and the result icon. |
+| Playback or file progress | Wavy linear for playback (flat when paused). Flat linear with round ends for a file or download, also in its notification. |
+
+In a screen, expose a flow of `Load<T>` from the owner of the request, starting from cache when available.
+Collect it once and give `LoadHost` the screen's `Messages`, a bounded modifier, and skeleton, empty and content slots.
+Keep late fields inside content and key the host by entity when the same screen can switch to another one.
 
 ## 9. Dialogs, sheets, empty states
 
@@ -126,6 +133,8 @@ Material default switches; large or centred titles; value text on the right of a
 settings; inline radio groups or dropdowns for settings; bottom sheets; coloured discs below the top
 level; one shared animation for all tab icons; shapes that change under a pressed row; shadows for
 layers; any animation that loops while nothing happens.
+
+Never show an empty state before the first result, a skeleton for an already available value, or Unavailable for a field still pending.
 
 ## 12. Still open (owner to decide)
 

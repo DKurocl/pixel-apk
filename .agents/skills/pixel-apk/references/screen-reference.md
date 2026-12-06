@@ -2,6 +2,31 @@
 
 Start with the screen the user actually needs. Choose a reference app, one interaction and an observable end state. For a settings page this might be the Settings switch thumb at rest and the content visible after Back. A Clock tab and a Settings subpage have different transitions.
 
+## Choose a reference for the whole journey
+
+| User intent | Reference and implementation | Evidence to preserve |
+| --- | --- | --- |
+| Find an item, inspect it and make a reversible change | Contacts for the entry and search hierarchy. Generate with `--starter directory`. Open the portable recipe with `python scripts/screen_recipe.py directory`. | Check the measured capsule below. Keep the exact query and first visible result when returning. A rename acts on an ID even when the label changes the filter. |
+| Inspect or change a preference | Settings. Use the settings and choice recipes, a grouped row and one clear destination. | Capture both switch endpoints, group boundaries, and the previous page during a Back hold. Distinguish system navigation from a click on the toolbar. |
+| Adjust an instrument, start or undo an action | Clock for controls, tabs and temporary feedback. Use the instrument or action recipe. | Follow both incoming and outgoing ink. Keep the action accessible while the snackbar is up. Confirm an undo restores the original item. |
+
+For an owner app, the family guide determines the shared defaults. A named Google screen can supply a more specific interaction such as the Contacts entry here. Record which decision follows an owner preference, a measured screen or a kit default. For a long collection choose lazy rows keyed by stable IDs. Keep primary content visible above the IME, restore the query and scroll position after a detail route, and distinguish no results from no saved items. Test an unavailable selection after the data changes. Remove a trailing avatar or action when the app has no account or action there.
+
+For a specific visual target, write down the device, state, screen density, font scale, language, palette and what part of the screen the app owns. Inspect in reading order: window insets, heading and first baseline, leading icon, label wrapping, summary, row joins, action, final row and bottom inset. Compare the root and focused search areas separately. Check large text, TalkBack names, logical traversal and actionable target sizes. Verify IME visibility, IME dismissal before navigation, haptic feedback and presentation deadlines on a physical device when reporting those behaviours. A virtual-clock frame test measures the requested animation geometry.
+
+### Reproduce the Contacts entry
+
+The portable `references/contacts-search.json` holds the median of three original presentation times in the dark Contacts recording. Geometry is in dp and the fixture contains numbers only. At 3 px/dp the surface was 48 dp high with 16 dp gutters. The leading ink occupied 18 x 18 dp. Report the contour, both gutters, icon geometry and the leading word's offset separately. The fixture compares the resting entry. Device names, row styles, dialogs and the active keyboard have different evidence.
+
+```sh
+python scripts/new_app.py --root gear --name devices --package ua.olex.devices --title Devices --starter directory
+# Run from the generated project:
+./gradlew :apps:devices:assembleDebug :apps:devices:testDebugUnitTest
+python .agents/skills/pixel-apk/scripts/search_geometry.py apps/devices/build/reports/ui-previews/browse-dark.png --density 3 --reference .agents/skills/pixel-apk/references/contacts-search.json
+```
+
+The geometry reader needs Pillow and NumPy. A missing contour or a missing glyph fails the comparison. For whole-screen checks with identical content, use the RGB comparator below. For a named region its JSON also reports signed left, top, width and height differences in dp.
+
 ## Choose the implementation
 
 | Screen or action | Reuse | Compiled example to open |

@@ -13,7 +13,7 @@ Learned on Alerts (v1 of 1 Dec 2026 against v65 of 4 Dec 2026). The owner's test
 | Top bar | Refresh and settings as two heavy filled buttons | One quiet tonal action; refresh happens by pulling and on resume |
 | Settings | One long page of switches and radios | List of sections with coloured discs, one page each, shared-axis slide both ways |
 | Choices | Dialog | A page; picking marks only, Back closes |
-| Back | Closes the app from subpages | Predictive Back: page below visible, the shipping kit shrinks the top page to 90 %. Settings full holds measured about 85 %. See [the device reference](pixel-measurements.md#2-settings-navigation) |
+| Back | Closes the app from subpages | Predictive Back: page below visible, the generated kit reaches a full-hold scale of .85. See [the device reference](pixel-measurements.md#2-settings-navigation) |
 | Widget | One size, grey when unknown | Two sizes, state icon, colours never grey, generated picker preview |
 | Feedback | Toast | Snackbar above the bottom bar |
 

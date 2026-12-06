@@ -42,7 +42,7 @@ def reconstruct(path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("phone", type=Path)
-    parser.add_argument("--check-patch", type=Path)
+    parser.add_argument("--check-source", "--check-patch", dest="check_source", type=Path)
     args = parser.parse_args()
     for name in ("b1", "b2"):
         samples = reconstruct(args.phone / f"{name}.csv")
@@ -56,5 +56,5 @@ if __name__ == "__main__":
         )
         call = f'navigate("pixel-{name}", listOf({inputs}))'
         print(call)
-        if args.check_patch and call not in args.check_patch.read_text(encoding="utf8"):
-            parser.error(f"{name} in the preview patch differs from reconstruction")
+        if args.check_source and call not in args.check_source.read_text(encoding="utf8"):
+            parser.error(f"{name} in the Kotlin replay differs from reconstruction")

@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,9 +26,12 @@ import kotlinx.coroutines.flow.receiveAsFlow
  * A short message after something happened, shown as a Snackbar above the bottom bar, never as a Toast. [show] may be called from anywhere (an activity,
  * a result callback); the newest message replaces the one on screen. Put one [MessageHost] over the app's pages.
  */
+internal data class Message(val text: String, val action: String? = null, val onAction: () -> Unit = {})
+
 class Messages {
-    internal val queue = Channel<String>(Channel.CONFLATED)
-    fun show(text: String) { queue.trySend(text) }
+    internal val queue = Channel<Message>(Channel.CONFLATED)
+    fun show(text: String, action: String, onAction: () -> Unit) { queue.trySend(Message(text, action, onAction)) }
+    fun show(text: String) { queue.trySend(Message(text)) }
 }
 
 @Composable
@@ -34,8 +39,9 @@ fun MessageHost(messages: Messages, above: Dp = 0.dp, modifier: Modifier = Modif
     val state = remember { SnackbarHostState() }
     LocalMotionProbe.current?.observe("message") { mapOf("present" to if (state.currentSnackbarData == null) 0 else 1) }
     LaunchedEffect(messages) {
-        messages.queue.receiveAsFlow().collectLatest { text ->
-            state.showSnackbar(text)
+        messages.queue.receiveAsFlow().collectLatest { message ->
+            val result = state.showSnackbar(message.text, message.action, duration = if (message.action == null) SnackbarDuration.Short else SnackbarDuration.Long)
+            if (result == SnackbarResult.ActionPerformed) message.onAction()
         }
     }
     Box(modifier) {

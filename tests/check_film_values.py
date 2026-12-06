@@ -23,7 +23,10 @@ def inspect(root):
     for name in ("predictive-back-cancel", "predictive-back-commit"):
         layers = [row["foreground"] for row in states(name)]
         assert all(math.isfinite(float(v)) for layer in layers for v in layer.values())
-        assert min(v["scale"] for v in layers) < 1 and max(v["cornerDp"] for v in layers) > 0
+        assert min(v["scale"] for v in layers) <= .851
+        assert all(v["cornerDp"] == v["windowRadiusDp"] for v in layers)
+    for name in ("pixel-b1", "pixel-b2"):
+        assert all(v["foreground"]["windowRadiusDp"] == 49.25 for v in states(name))
     for name in ("fab-expand", "fab-collapse"):
         values = [row["fab"] for row in states(name)]
         assert abs(values[0]["widthDp"] - values[-1]["widthDp"]) > 1

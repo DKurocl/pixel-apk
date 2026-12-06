@@ -50,5 +50,21 @@
       "minimum": 13,
       "maximum": 13
     }
+  },
+  "predictive-back-commit": {
+    "R4": {
+      "from_ms": 576,
+      "to_ms": 640,
+      "minimum": 0.032,
+      "maximum": 0.0441
+    }
+  },
+  "predictive-back-cancel": {
+    "R9": {
+      "from_ms": 416,
+      "to_ms": 416,
+      "minimum": 9,
+      "maximum": 9
+    }
   }
 }

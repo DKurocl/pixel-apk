@@ -10,7 +10,7 @@ def main(report_path, findings_path):
     expected = {"choice-change", "fab-collapse", "fab-expand", "number-tick", "page-back",
                 "page-forward", "predictive-back-cancel", "predictive-back-commit", "snackbar-in",
                 "snackbar-out", "switch-toggle", "symbol-gesture", "tab-bar", "tab-page",
-                "load-first", "load-refresh", "load-busy"}
+                "pixel-b1", "pixel-b2", "load-first", "load-refresh", "load-busy"}
     names = [film["name"] for film in films]
     failed = set(names) != expected or len(names) != len(expected)
     if failed: print("Film inventory differs:", sorted(expected.symmetric_difference(names)))

@@ -17,6 +17,7 @@ def main(skill):
 
     rows = output().splitlines()
     expected = dict(
+        directory="DirectorySearch",
         shell="PageHost",
         settings="SwitchRow",
         choice="ChoicePage",

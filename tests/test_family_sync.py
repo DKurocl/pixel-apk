@@ -45,6 +45,13 @@ class FamilySyncTest(unittest.TestCase):
             (root / "family/build").mkdir()
             (root / "family/build/result").write_bytes(b"compiled output")
             self.run_script("check_family.py", root)
+            (root / "family").rename(root / "previous-module")
+            (root / ".agents/skills/pixel-apk").rename(root / "previous-skill")
+            report = self.run_script("check_family.py", root, expected=1)
+            self.assertIn("missing family/build.gradle.kts", report)
+            self.assertIn("missing .agents/skills/pixel-apk/SKILL.md", report)
+            self.run_script("sync_family.py", root)
+            self.run_script("check_family.py", root)
 
 
 if __name__ == "__main__":

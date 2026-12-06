@@ -437,3 +437,7 @@ Measured on private VFR Pixel captures, using frame PTS and confidence-based reg
 The experimental PageHost passes its four local render tests. Matched-time comparisons with 1 dp for both the width and centre within one calibrated frame: B1 closing 15/19, entering 34/39; B2 closing 13/25, entering 23/40. Width residuals remain, especially in the B2 fling. [Frame-by-frame reference and residuals](PHONE_BACK_FRAMES.md). Measuring the final underlay handoff uncovered a one-frame reset; retaining the final commit values until route arrival removed it. The shipping kit has no PageHost changes in this phase.
 
 The pilot's complete current logs and artifacts are available on [Scaffold gallery for this branch](https://github.com/DKurocl/pixel-apk/actions/workflows/scaffold.yml?query=branch%3Arestyle%2Fkit-motion) and [Check skill for this branch](https://github.com/DKurocl/pixel-apk/actions/workflows/check.yml?query=branch%3Arestyle%2Fkit-motion).
+
+## Stationary-state gallery control (7.1)
+
+The first Linux gallery comparison caught the native touch ripple in History after an injected tap. In light mode 1,064 pixels differed within the pill. The gallery now invokes the tab's accessibility click action for settled-state comparisons and keeps the zero-pixel threshold. Geometry, the visible ripple in the app and the dedicated motion films use their original rendering paths. [First CI capture and failed control](https://github.com/DKurocl/pixel-apk/actions/runs/47692854865)

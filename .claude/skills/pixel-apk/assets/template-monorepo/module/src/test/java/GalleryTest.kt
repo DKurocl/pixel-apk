@@ -1,6 +1,7 @@
 package @PACKAGE@
 
 import android.graphics.Bitmap
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -31,6 +32,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import org.junit.Rule
@@ -82,7 +84,10 @@ class GalleryTest {
     }
 
     private fun tab(label: String) {
-        compose.onNodeWithText(label).assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp).performClick()
+        // Select through the same accessibility action without starting a native touch ripple.
+        // The native ripple has its own clock on Linux and can outlive a Compose clock advance.
+        compose.onNodeWithText(label).assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp)
+            .performSemanticsAction(SemanticsActions.OnClick)
     }
 
     /** Drive the activity's own composable, including empty, populated and selection states. */

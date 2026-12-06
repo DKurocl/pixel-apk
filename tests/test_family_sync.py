@@ -3,6 +3,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from xml.etree import ElementTree
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[1] / ".agents/skills/pixel-apk"
@@ -20,6 +21,9 @@ class FamilySyncTest(unittest.TestCase):
             root = Path(directory) / "counter"
             args = ["--root", root, "--name", "counter", "--title", "Counter", "--package", "ua.olex.counter"]
             self.run_script("new_app.py", *args)
+            manifest = ElementTree.parse(root / "apps/counter/src/main/AndroidManifest.xml")
+            self.assertEqual("true", manifest.find("application").get(
+                "{http://schemas.android.com/apk/res/android}enableOnBackInvokedCallback"))
             self.run_script("check_family.py", root)
             self.run_script("new_app.py", *args, expected=2)
             module = root / "family/README.md"

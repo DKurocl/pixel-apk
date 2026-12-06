@@ -1,5 +1,5 @@
 2026-12-06
-Next: Implement the loading contract and backward-compatible busy state on FamilyButton.
+Next: Prove L1 to L7 frame by frame, including deliberately broken variants.
 
 # Kit motion
 
@@ -17,7 +17,7 @@ Next: Implement the loading contract and backward-compatible busy state on Famil
 | 2.4 | implemented | Strict complete sample clean. Controls for all five rules pass locally. Four app branches and three examples per rule are recorded below. |
 | 2.5 | implemented | Style sections 10 and 13 and the skill Checks list now route to both validators. |
 | 3.1 | implemented | Loading design below defines types, final bounds, timing ownership, cache, retry, transient errors and late fields. |
-| 3.2 | open | |
+| 3.2 | implemented | Load.kt, FamilyMotion.kt and Buttons.kt implement the state contract. Existing FamilyButton callers compile in Design Lab. |
 | 3.3 | open | |
 | 3.4 | open | |
 | 3.5 | open | |

@@ -6,6 +6,10 @@ import androidx.compose.ui.unit.dp
 
 /** Clock section 8 and Settings section 6 of references/google-motion.md. Times are milliseconds. */
 internal object FamilyMotion {
+    // motion: MM-15 choice none
+    const val minShow = 200L
+    // motion: MM-15 choice none
+    const val showAfter = 150L
     // motion: MM-04 eye google-motion.md#6
     val pageOffset = 48.dp
     // motion: MM-04 eye google-motion.md#6

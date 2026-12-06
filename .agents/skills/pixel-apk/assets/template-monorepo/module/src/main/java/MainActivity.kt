@@ -6,7 +6,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,7 +19,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import ua.olex.family.*
 
 class MainActivity : ComponentActivity() {
@@ -55,7 +55,7 @@ internal fun CounterApp(title: String, modifier: Modifier = Modifier) {
                 ChoicePage("Unit", units, unit, { detail = null }) { unit = it }
             } else {
                 PageScaffold(if (tab == 0) title else tabs[tab].label, null,
-                    bottomBar = { FamilyNavBar(tabs, tab, { tab = it }) },
+                    bottomBar = { MessageBar(messages) { FamilyNavBar(tabs, tab, { tab = it }) } },
                     fab = fab,
                     floatingActionButton = {
                         if (tab == 0 && enabled) FamilyFab("Add", Glyph.ADD, fab, {
@@ -68,9 +68,8 @@ internal fun CounterApp(title: String, modifier: Modifier = Modifier) {
                             val tone = if (enabled) Status.good() else Status.warn()
                             HeroCard(container = tone.paper) {
                                 Text(if (enabled) "Counting" else "Paused", color = tone.ink)
-                                RollingNumber(count.toString(), MaterialTheme.typography.displaySmall, color = tone.ink)
+                                if (showTotal) RollingNumber(count.toString(), MaterialTheme.typography.displaySmall, color = tone.ink)
                             }
-                            if (showTotal) StatTile(units[unit], count.toString(), rolling = true)
                             FamilyGroup("Session", listOf(
                                 { place -> FamilyRow(place, "Unit", units[unit], leading = { AccentDisc(Glyph.SETTINGS, Accent.SYSTEM) }) { detail = "unit" } },
                             ))
@@ -88,7 +87,8 @@ internal fun CounterApp(title: String, modifier: Modifier = Modifier) {
                             else {
                                 ConnectedChoice(listOf("Total", "Entries"), mode, { mode = it })
                                 ChoiceContent(mode) { index ->
-                                    if (index == 0) StatTile("Session total", count.toString())
+                                    if (index == 0) StatTile("Session total", count.toString(), Modifier.fillMaxWidth(),
+                                        shape = RoundedCornerShape(UiTokens.outerCorner))
                                     else {
                                         androidx.compose.foundation.layout.Row {
                                             FamilyChip("Recent", !recentOnly, { recentOnly = false })
@@ -106,7 +106,5 @@ internal fun CounterApp(title: String, modifier: Modifier = Modifier) {
                 }
             }
         }
-        MessageHost(messages, above = if (detail == null) 72.dp else 8.dp,
-            modifier = Modifier.fillMaxSize().navigationBarsPadding())
     }
 }

@@ -1,5 +1,5 @@
 2026-12-06
-Next: 1.1b: extend clock calibration and correct historical capture instructions.
+Next: 1.3b: use dark high-density cropped films and prove visibility, opacity and stall rules.
 
 # Kit motion
 
@@ -19,7 +19,7 @@ Next: 1.1b: extend clock calibration and correct historical capture instructions
 | 3.1 | implemented | Loading design below defines types, final bounds, timing ownership, cache, retry, transient errors and late fields. |
 | 3.2 | implemented | Load.kt, FamilyMotion.kt and Buttons.kt implement the state contract. Existing FamilyButton callers compile in Design Lab. |
 | 3.3 | done | All nine failing controls verified in the CI 47666664065 artifact at e89768f. Temporary test variant removed; nine healthy regressions retained. |
-| 1.1b | open | |
+| 1.1b | implemented | ClockProbeTest measures 1/8 ms exact advances and rejects a custom frame clock assumption; 16 ms drawing confirmed. NavFilmTest and google-motion.md section 8 corrected. |
 | 1.3b | open | |
 | 1.2b | open | |
 | 1.4b | open | |

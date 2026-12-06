@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 
 /**
@@ -19,7 +20,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
  * a result callback); the newest message replaces the one on screen. Put one [MessageHost] over the app's pages.
  */
 class Messages {
-    internal val queue = Channel<String>(Channel.UNLIMITED)
+    internal val queue = Channel<String>(Channel.CONFLATED)
     fun show(text: String) { queue.trySend(text) }
 }
 
@@ -27,8 +28,7 @@ class Messages {
 fun MessageHost(messages: Messages, above: Dp = 0.dp, modifier: Modifier = Modifier) {
     val state = remember { SnackbarHostState() }
     LaunchedEffect(messages) {
-        messages.queue.receiveAsFlow().collect { text ->
-            state.currentSnackbarData?.dismiss()
+        messages.queue.receiveAsFlow().collectLatest { text ->
             state.showSnackbar(text)
         }
     }

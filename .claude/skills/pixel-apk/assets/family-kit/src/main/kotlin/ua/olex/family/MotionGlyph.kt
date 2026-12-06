@@ -285,11 +285,11 @@ fun MotionSymbol(
     glyph: MotionGlyph, active: Boolean, modifier: Modifier = Modifier, size: Dp = 24.dp,
     color: Color = LocalContentColor.current, pressed: Boolean = false, fillWhenActive: Boolean = true,
 ) {
-    val still = LocalPowerSave.current
+    val still = decorationOff
     val fill by animateFloatAsState(if (active && fillWhenActive) 1f else 0f,
-        if (still) snap() else tween(if (active) 320 else 200, easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)), label = "Symbol fill")
+        if (still) snap() else tween(if (active) 320 else 200, easing = FamilyMotion.decelerate), label = "Symbol fill")
     val push by animateFloatAsState(if (pressed && !still) 1f else 0f,
-        if (pressed) tween(90) else androidx.compose.animation.core.spring(dampingRatio = 0.5f, stiffness = 700f), label = "Symbol press")
+        if (still) snap() else if (pressed) tween(FamilyMotion.symbolPress) else androidx.compose.animation.core.spring(dampingRatio = 0.5f, stiffness = 700f), label = "Symbol press")
     val time = remember { Animatable(1f) }
     var seen by remember { mutableStateOf(active) }
     LaunchedEffect(active, still) {

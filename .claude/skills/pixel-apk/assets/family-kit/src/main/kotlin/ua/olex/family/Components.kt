@@ -179,8 +179,9 @@ fun FamilyRow(
     onClick: (() -> Unit)? = null,
 ) {
     val cs = MaterialTheme.colorScheme
-    val enter = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-    val exit = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    val still = decorationOff
+    val enter = if (still) snap<Float>() else MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    val exit = if (still) snap<Float>() else MaterialTheme.motionScheme.fastEffectsSpec<Float>()
     val outer = UiTokens.outerCorner; val inner = UiTokens.innerCorner
     val shape = RoundedCornerShape(if (place.first) outer else inner, if (place.first) outer else inner, if (place.last) outer else inner, if (place.last) outer else inner)
     val semantics = Modifier.semantics {
@@ -190,7 +191,7 @@ fun FamilyRow(
             onLongClick != null -> this.selected = highlighted
         }
     }
-    val paper by animateColorAsState(if (highlighted) cs.secondaryContainer else Surfaces.card, MaterialTheme.motionScheme.fastEffectsSpec(), label = "Row tone")
+    val paper by animateColorAsState(if (highlighted) cs.secondaryContainer else Surfaces.card, if (still) snap() else MaterialTheme.motionScheme.fastEffectsSpec(), label = "Row tone")
     val content: @Composable () -> Unit = {
         Row(Modifier.heightIn(min = UiTokens.rowMinHeight).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -273,8 +274,8 @@ fun FamilyTopBar(title: String, onBack: (() -> Unit)?, modifier: Modifier = Modi
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         if (onBack != null) HeaderAction(Glyph.ARROW_BACK, "Back", onBack)
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Normal),
-                maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(title, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Normal),
+                maxLines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1f) 2 else 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             // A line of context under the title (where and when), as Pixel's Weather names the place under its title.
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, fontFeatureSettings = "tnum"), color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
@@ -302,10 +303,13 @@ fun PageScaffold(
     // from 48 dp toward the end and fades in with its travel nearly done in 100 ms, and the page you come back to fades in. Read once.
     val asked = LocalPageEnter.current
     val enter = remember { asked ?: if (onBack != null) PageEnter.FORWARD else PageEnter.THROUGH }
-    val still = LocalPowerSave.current
+    val still = decorationOff
     val arrive = remember { androidx.compose.animation.core.Animatable(if (still || enter == PageEnter.NONE || enter == PageEnter.THROUGH) 1f else 0f) }
-    LaunchedEffect(Unit) { arrive.animateTo(1f, androidx.compose.animation.core.tween(160, easing = androidx.compose.animation.core.CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f))) }
-    val shift = with(androidx.compose.ui.platform.LocalDensity.current) { 48.dp.toPx() }
+    LaunchedEffect(still) {
+        if (still) arrive.snapTo(1f)
+        else arrive.animateTo(1f, androidx.compose.animation.core.tween(FamilyMotion.pageTravel, easing = FamilyMotion.decelerate))
+    }
+    val shift = with(androidx.compose.ui.platform.LocalDensity.current) { FamilyMotion.pageOffset.toPx() }
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     // The top bar below applies the status bar inset itself; Scaffold must not also put it in the content padding, or every page gets
     // a status bar high gap above its title.
@@ -351,7 +355,7 @@ fun PageScaffold(
  */
 @Composable
 fun ChoiceContent(index: Int, modifier: Modifier = Modifier, content: @Composable ColumnScope.(Int) -> Unit) {
-    val still = LocalPowerSave.current
+    val still = decorationOff
     val slide = MaterialTheme.motionScheme.defaultSpatialSpec<androidx.compose.ui.unit.IntOffset>()
     val size = MaterialTheme.motionScheme.defaultSpatialSpec<androidx.compose.ui.unit.IntSize>()
     // Material's shared axis timing: the old view is gone in 90 ms, then the new one fades in, so the two never show over each other.
@@ -390,14 +394,15 @@ fun HeaderAction(glyph: Glyph, description: String, onClick: () -> Unit, filled:
 fun RollingNumber(text: String, style: TextStyle, modifier: Modifier = Modifier, color: Color = Color.Unspecified, spacing: Float = -0.02f, tabular: Boolean = false) {
     val spatial = MaterialTheme.motionScheme.fastSpatialSpec<IntOffset>()
     val effects = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-    val still = LocalPowerSave.current
+    val still = decorationOff
     val base = style.copy(letterSpacing = (spacing * (if (style.fontSize.isSp) style.fontSize.value else 16f)).sp, fontFeatureSettings = if (tabular) "tnum" else null, color = if (color != Color.Unspecified) color else style.color)
     Row(modifier.semantics(mergeDescendants = true) { contentDescription = text }) {
         text.forEachIndexed { i, ch ->
             key(text.length - i) {
                 AnimatedContent(ch, label = "Digit", transitionSpec = {
                     val up = targetState > initialState
-                    if (still || !initialState.isDigit() || !targetState.isDigit()) fadeIn(effects) togetherWith fadeOut(effects)
+                    if (still) androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None
+                    else if (!initialState.isDigit() || !targetState.isDigit()) fadeIn(effects) togetherWith fadeOut(effects)
                     else (slideInVertically(spatial) { h -> if (up) h else -h } + fadeIn(effects)) togetherWith
                         (slideOutVertically(spatial) { h -> if (up) -h else h } + fadeOut(effects)) using SizeTransform(clip = true)
                 }) { c -> Text(c.toString(), style = base, maxLines = 1, softWrap = false) }
@@ -414,7 +419,7 @@ fun RollingNumber(text: String, style: TextStyle, modifier: Modifier = Modifier,
 @Composable
 fun FamilyChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, glyph: Glyph? = null, motion: MotionGlyph? = null) {
     val cs = MaterialTheme.colorScheme
-    val still = LocalPowerSave.current
+    val still = decorationOff
     val haptics = rememberHaptics()
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -458,7 +463,7 @@ fun MainSwitchBar(title: String, checked: Boolean, enabled: Boolean = true, onCh
  */
 @Composable
 fun Modifier.cardPress(depth: Float = 0.96f): Modifier {
-    if (LocalPowerSave.current) return this
+    if (decorationOff) return this
     var down by remember { mutableStateOf(false) }
     val scale by androidx.compose.animation.core.animateFloatAsState(if (down) depth else 1f,
         if (down) androidx.compose.animation.core.spring(dampingRatio = 0.9f, stiffness = 1400f) else androidx.compose.animation.core.spring(dampingRatio = 0.66f, stiffness = 380f), label = "card press")
@@ -479,7 +484,9 @@ fun ConnectedChoice(options: List<String>, selected: Int, onSelect: (Int) -> Uni
                     0 -> androidx.compose.material3.ButtonGroupDefaults.connectedLeadingButtonShapes()
                     options.lastIndex -> androidx.compose.material3.ButtonGroupDefaults.connectedTrailingButtonShapes()
                     else -> androidx.compose.material3.ButtonGroupDefaults.connectedMiddleButtonShapes()
-                }, modifier = Modifier.weight(1f).semantics { role = Role.RadioButton }) { Text(text, maxLines = 1) }
+                }, modifier = Modifier.weight(1f).semantics { role = Role.RadioButton; this.selected = i == selected }) {
+                Text(text, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
         }
     }
 }

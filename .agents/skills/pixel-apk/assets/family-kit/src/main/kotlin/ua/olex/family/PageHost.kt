@@ -75,7 +75,7 @@ fun <K : Any> PageHost(
     var fromRight by remember { mutableStateOf(false) }
     var skipSlide by remember { mutableStateOf(false) }
     val density = LocalDensity.current
-    val still = LocalPowerSave.current
+    val still = decorationOff
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     PredictiveBackHandler(enabled = current != null) { events ->
         var startY = Float.NaN
@@ -84,10 +84,10 @@ fun <K : Any> PageHost(
                 fromRight = e.swipeEdge == BackEventCompat.EDGE_RIGHT
                 if (startY.isNaN()) startY = e.touchY
                 lift.snapTo(e.touchY - startY)
-                drag.snapTo(e.progress)
+                drag.snapTo(if (still) 0f else e.progress)
             }
             // Committed: finish the shrink and fade, then show the page before it without a slide of its own.
-            drag.animateTo(1.35f, tween(if (still) 0 else 130, easing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)))
+            if (!still) drag.animateTo(1.35f, tween(FamilyMotion.backCommit, easing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)))
             skipSlide = true
             onBack()
             drag.snapTo(0f); lift.snapTo(0f)
@@ -101,7 +101,7 @@ fun <K : Any> PageHost(
     }
     LaunchedEffect(current) { if (skipSlide) { withFrameNanos { }; skipSlide = false } }
     val peeking = drag.value > 0f
-    val slide = with(density) { 48.dp.roundToPx() }
+    val slide = with(density) { FamilyMotion.pageOffset.roundToPx() }
     val margin = with(density) { 8.dp.toPx() }
     val maxLift = with(density) { 40.dp.toPx() }
     Box(modifier.fillMaxSize().background(Surfaces.page)) {
@@ -132,12 +132,12 @@ fun <K : Any> PageHost(
                         val sign = if (rtl) -1 else 1
                         if (still || skipSlide || depth(targetState) == depth(initialState)) EnterTransition.None togetherWith ExitTransition.None
                         else if (forward) {
-                            (slideInHorizontally(tween(160, easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f))) { sign * slide } +
-                                fadeIn(tween(100, easing = LinearEasing))) togetherWith fadeOut(tween(80, easing = LinearEasing))
+                            (slideInHorizontally(tween(FamilyMotion.pageTravel, easing = FamilyMotion.decelerate)) { sign * slide } +
+                                fadeIn(tween(FamilyMotion.pageFadeIn, easing = LinearEasing))) togetherWith fadeOut(tween(FamilyMotion.pageFadeOut, easing = LinearEasing))
                         } else {
-                            fadeIn(tween(120, easing = LinearEasing)) togetherWith
-                                (slideOutHorizontally(tween(160, easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f))) { sign * slide } +
-                                    fadeOut(tween(100, easing = LinearEasing)))
+                            fadeIn(tween(FamilyMotion.backFadeIn, easing = LinearEasing)) togetherWith
+                                (slideOutHorizontally(tween(FamilyMotion.pageTravel, easing = FamilyMotion.decelerate)) { sign * slide } +
+                                    fadeOut(tween(FamilyMotion.pageFadeIn, easing = LinearEasing)))
                         }
                     },
                     label = "page",

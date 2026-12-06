@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun HeroCard(modifier: Modifier = Modifier, container: Color = MaterialTheme.colorScheme.primaryContainer, content: @Composable ColumnScope.() -> Unit) {
     // When the state changes the card changes tone, it does not jump.
-    val paper by androidx.compose.animation.animateColorAsState(container, MaterialTheme.motionScheme.defaultEffectsSpec(), label = "Hero tone")
+    val paper by androidx.compose.animation.animateColorAsState(container, if (decorationOff) androidx.compose.animation.core.snap() else MaterialTheme.motionScheme.defaultEffectsSpec(), label = "Hero tone")
     Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(UiTokens.outerCorner), color = paper) {
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
     }

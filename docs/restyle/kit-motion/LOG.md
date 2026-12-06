@@ -1,5 +1,5 @@
 2026-12-06
-Next: 4.4 and 4.4b: publish evidence and the complaint/source inventory.
+Next: 4.5 and 4.5b: finish the phone recording plan.
 
 # Kit motion
 
@@ -30,9 +30,9 @@ Next: 4.4 and 4.4b: publish evidence and the complaint/source inventory.
 | 4.1 | done | CI 47677625685 and 47677625647 on 664466a. Scaffold 484 s; family 38.926s; added suites 35.465 s. Final head is checked again after the phone list. |
 | 4.2 | done | Read style, kit README and SKILL from the top. Corrected page evidence, ink, R0/R9, timing and check references. |
 | 4.3 | done | 21 rows resolve; strict sample exits 0; the 12 evidence gaps are given below and in the report. |
-| 4.4 | open | |
+| 4.4 | done | KIT_MOTION.md covers all 25 original complaint lines, controls, readings, app counts, gaps and research provenance. |
 | 4.5 | open | |
-| 4.4b | open | |
+| 4.4b | done | All used R1 and R2 leads grouped by numbered first-party entries; unverified leads explicitly listed. |
 | 4.5b | open | |
 
 ## Baseline

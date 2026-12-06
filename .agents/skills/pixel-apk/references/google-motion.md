@@ -151,9 +151,7 @@ Motion:
 | +100 | The icon's own move starts (stopwatch hand, hourglass turn); see section 7. |
 | press | The platform ripple, with its sparkle, spreads in the full 56 x 32 pill shape (visible outside the still-growing pill), lifting the pill colour about 14 levels by +200 ms and fading slowly. No grey underlay before the choice. |
 
-The kit (`FamilyNavBar`) does exactly this: ink at once; the old pill waits, fades 40 ms, narrows a tenth; the new pill shows at +26,
-fades in 40 ms and opens on `spring(dampingRatio = 1.2f, stiffness = 2200f)` from 12 dp; Compose's `ripple()` (the platform
-RippleDrawable) clipped to the pill. The virtual frame cadence needs to be accounted for when comparing the start and shape separately.
+In the 16 ms Robolectric film both the first old-pill fade and the new visible pill occur 48 ms after the ink selects the new tab. Clock shows the old fade at +17 to +26 ms and the new pill at +26 ms. Each scheduled effect and animation start in Nav.kt can wait a whole test frame. Aligned to each new pill's first visible frame, 4 of the 12 measured Clock widths have a kit sample within both 16 ms and 1 dp. The test records the width and opacity directly; the fit remains unchanged. See the 1.4b tables in the kit motion log.
 
 How to check a bar against this (do it for every bar change):
 

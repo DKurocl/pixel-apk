@@ -72,6 +72,7 @@ jobs:
           "$RUNNER_TEMP/gallery-tools/bin/python" .agents/skills/pixel-apk/scripts/flicker_scan.py film "$film" --json "$film/scan.json" || rc=$?
           if [ "$rc" -gt 1 ]; then exit "$rc"; fi
           python3 tests/check_film_values.py "$film"
+          python3 tests/compare_film_references.py "$film"
           python3 tests/check_reviewed_films.py "$film/scan.json" docs/restyle/kit-motion/film-findings.json
       - uses: actions/upload-artifact@v4
         if: always()

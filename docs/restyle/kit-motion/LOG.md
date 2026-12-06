@@ -1,5 +1,5 @@
 2026-12-06
-Next: Label current motion constants according to the reference, then run the checker on the canonical map.
+Next: Implement five read-only motion rules, run controls, then scan the four checked-out apps.
 
 # Kit motion
 
@@ -13,7 +13,7 @@ Next: Label current motion constants according to the reference, then run the ch
 | 1.6 | not run | Optional PixelCopy instrumentation deferred to preserve the test budget. Calibrated JVM films and timestamped phone input are implemented. |
 | 2.1 | implemented | references/motion-map.md has 21 rows anchored to existing sources. New phone measurements remain reserved for the owner. |
 | 2.2 | implemented | tests/test_motion_map.py isolates malformed tables, IDs, declaration and method lookup, sources, labels and gaps. |
-| 2.3 | open | |
+| 2.3 | implemented | All FamilyMotion declarations have source labels. Canonical checker clean. Only comment lines changed in Kotlin. Material cubic controls matched AndroidX MotionTokens. |
 | 2.4 | open | |
 | 2.5 | open | |
 | 3.1 | open | |

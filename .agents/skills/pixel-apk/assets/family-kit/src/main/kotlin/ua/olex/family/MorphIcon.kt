@@ -55,6 +55,7 @@ typealias PartFn = (part: Int, t: Float, pose: PartPose) -> Unit
  * also moves in its own way: [on] plays when it is chosen, [off] when it is let go. Poses at the
  * start and the end of a gesture are the rest pose, so a gesture can be cut and replaced mid-way.
  */
+// motion: MM-03 choice none
 class MorphIcon(val name: String, val contours: List<GlyphContour>, val on: PartFn, val off: PartFn, val onMs: Int = 380, val offMs: Int = 300) {
     /** Centre of each part at rest, in glyph units (y down, negative). */
     val centres: List<Pair<Float, Float>> = contours.map { c ->
@@ -167,6 +168,7 @@ object MorphIcons {
      * fastest from 120 to 220 ms, then a long slow stop at about 420 ms. Material's standard curve after a short wait matches it.
      */
     private fun glide(t: Float) = standard.transform(seg(t, 0.09f, 1f))
+    // motion: MM-03 platform https://android.googlesource.com/platform/frameworks/support/+/bacd394bc5be186756fbef533089f6bed368a526/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/MotionTokens.kt
     private val standard = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0f, 0f, 1f)
     /** A swing that dies away by the end: [cycles] cycles, two by default. */
     private fun ring(t: Float, amp: Float, cycles: Float = 2f): Float { val k = t.coerceIn(0f, 1f); return amp * sin(2f * PI.toFloat() * cycles * k) * (1f - k) * (1f - k) }

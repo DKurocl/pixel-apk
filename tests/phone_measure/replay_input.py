@@ -1,4 +1,4 @@
-"""Reconstruct approximate callback inputs from closing geometry before release."""
+"""Reconstruct callback progress exclusively from the pre-fling phone geometry."""
 
 import argparse
 import csv
@@ -8,35 +8,32 @@ import numpy as np
 
 from curves import back_gesture
 
-# The recorded viewport is 448 dp wide at 3 px/dp. The release fractions come
-# from the original B1/B2 registration. No post-release positions set velocity.
-WIDTH_PX = 1344
 RELEASE_MS = 112
-RELEASE_PROGRESS = {"b1": 0.067, "b2": 0.367}
+DISPLAY_PERIOD_MS = 1000 / 120
 
 
-def reconstruct(path, q_release):
+def reconstruct(path):
     with path.open(encoding="utf8") as stream:
         rows = [
             (float(r["age_ms"]), float(r["c_scale"]))
             for r in csv.DictReader(stream)
             if float(r["age_ms"]) < 0 and r["c_scale"] and float(r["c_cc"]) > 0.95
         ]
-    still = max(
-        i for i, (_, scale) in enumerate(rows) if abs(1 - scale) * WIDTH_PX <= 0.5
-    )
+    # Shell primes the fling on the vsync preceding the travel animator. The
+    # surface near age zero has already shrunk and cannot supply a touch event.
+    end = min(range(len(rows)), key=lambda i: abs(rows[i][0] + DISPLAY_PERIOD_MS))
+    start = next(i for i in range(end + 1) if rows[i][1] < 1)
+    # Seed the quadratic tracker with two stationary observations before movement.
+    drag = rows[max(0, start - 2) : end + 1]
+    if any(scale > 1 for _, scale in drag) or len(drag) < 3:
+        raise ValueError(f"Insufficient pre-fling geometry in {path.name}")
     raw = np.linspace(0, 1, 65537)
     geometry = back_gesture(raw)
-
-    def callback(progress):
-        return np.interp(progress, geometry, raw)
-
-    samples = [(round(RELEASE_MS + rows[still][0]), 0.0)]
-    for age, scale in rows[still + 1 :]:
-        time = round(RELEASE_MS + age)
-        if time < RELEASE_MS:
-            samples.append((time, callback((1 - scale) / 0.15)))
-    samples.append((RELEASE_MS, callback(q_release)))
+    last_time = RELEASE_MS - round(DISPLAY_PERIOD_MS)
+    samples = [
+        (last_time + round(age - drag[-1][0]), np.interp((1 - scale) / .15, geometry, raw))
+        for age, scale in drag
+    ]
     if any(a[0] >= b[0] for a, b in zip(samples, samples[1:])):
         raise ValueError(f"Ambiguous event times in {path.name}")
     return samples
@@ -47,8 +44,8 @@ if __name__ == "__main__":
     parser.add_argument("phone", type=Path)
     parser.add_argument("--check-patch", type=Path)
     args = parser.parse_args()
-    for name, release in RELEASE_PROGRESS.items():
-        samples = reconstruct(args.phone / f"{name}.csv", release)
+    for name in ("b1", "b2"):
+        samples = reconstruct(args.phone / f"{name}.csv")
         inputs = ", ".join(f"{t}L to {p:.6f}f" for t, p in samples)
         t, raw = np.array(samples).T
         coefficients = np.polynomial.polynomial.polyfit(

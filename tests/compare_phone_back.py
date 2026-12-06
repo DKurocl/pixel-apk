@@ -41,42 +41,37 @@ def sample(frames, t, key):
     return tuple(v + (w - v) * frac for v, w in zip(a, b))
 
 
-def within_frame(frames, t, key, actual):
-    """Intersect the width and centre tolerance on each linear segment in +/-16 ms."""
-    limits = (t - 16, t + 16)
-    points = sorted(
-        {*limits, *(f["t_ms"] for f in frames if limits[0] < f["t_ms"] < limits[1])}
-    )
-    available = False
-    for point in points:
-        value = sample(frames, point, key)
-        if value is not None:
-            available = True
-            if abs(value[0] - actual[0]) * 448 <= 1 and abs(value[1] - actual[1]) <= 1:
-                return True
-    for start, end in zip(points, points[1:]):
-        a, b = sample(frames, start, key), sample(frames, end, key)
-        if a is None or b is None:
+def best_geometry(frames, t, key, actual):
+    """Minimise the larger absolute width/centre error at one time within +/-16 ms."""
+    lo, hi = t - 16, t + 16
+    knots = sorted({lo, t, hi, *(f["t_ms"] for f in frames if lo < f["t_ms"] < hi)})
+    candidates = []
+    previous = None
+    for time in knots:
+        value = sample(frames, time, key)
+        if value is None:
+            previous = None
             continue
-        available = True
-        low, high = 0.0, 1.0
-        for j, factor in enumerate((448.0, 1.0)):
-            error = (a[j] - actual[j]) * factor
-            delta = (b[j] - a[j]) * factor
-            if abs(delta) < 1e-9:
-                if abs(error) > 1:
-                    high = -1
-                continue
-            bounds = sorted(((-1 - error) / delta, (1 - error) / delta))
-            low, high = max(low, bounds[0]), min(high, bounds[1])
-        if low <= high:
-            return True
-    return False if available else None
+        width = (value[0] - actual[0]) * 448
+        centre = value[1] - actual[1]
+        if not all(map(math.isfinite, (width, centre))):
+            raise ValueError("Non-finite geometry in phone reference or film")
+        candidates.append((time, width, centre))
+        if previous is not None:
+            start, w, x = previous
+            # The maximum of |width| and |centre| on a line segment can have
+            # an interior minimum at a zero or where their magnitudes agree.
+            for a, b in ((w, width), (x, centre), (w - x, width - centre), (w + x, width + centre)):
+                if a * b < 0:
+                    f = a / (a - b)
+                    candidates.append((start + f * (time - start), w + f * (width - w), x + f * (centre - x)))
+        previous = (time, width, centre)
+    return min(candidates, key=lambda v: (max(abs(v[1]), abs(v[2])), abs(v[0] - t)), default=None)
 
 
 def compare(root, phone):
     all_matched = True
-    for name in ("b1", "b2"):
+    for name, expected in (("b1", {"close": 19, "enter": 39}), ("b2", {"close": 25, "enter": 40})):
         frames = json.loads((root / ("pixel-" + name) / "frames.json").read_text())[
             "frames"
         ]
@@ -101,14 +96,16 @@ def compare(root, phone):
         ):
             raise ValueError(f"{name}: the committed route did not reach its parent")
         rows = list(csv.DictReader((phone / (name + ".csv")).open(encoding="utf8")))
+        launch = max(f["values"]["foreground"]["launchSpeed"] for f in frames)
         print(f"### Pixel {name.upper()}\n")
+        print(f"Rendered launch speed {launch:.2f}.\n")
         print(
-            "Age from inferred release. Phone and film values are scale/X dp/gain. Closing opacity is film-only. Width error = 448 dp times scale error. Fixed +16 ms column evaluates the same phone time one render frame later.\n"
+            "Age from inferred release. Phone and film values are scale/X dp/gain. Closing opacity is film-only. Width error = 448 dp times scale error. Fixed +16 ms column evaluates the same phone time one render frame later. The last columns give the offset within +/-16 ms that minimises the larger of the two absolute errors, the signed residuals there, and the strict verdict.\n"
         )
         print(
-            "| PTS s | Age ms | Layer | Phone | Film at event age | Width/X error dp | Film at +16 ms | Width/X error dp (+16) |"
+            "| PTS s | Age ms | Layer | Phone | Film at event age | Width/X error dp | Film at +16 ms | Width/X error dp (+16) | Offset ms | Width/X error dp at offset | 1 dp |"
         )
-        print("| --- | --- | --- | --- | --- | --- | --- | --- |")
+        print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
         counts = {}
         joint = {}
         for row in rows:
@@ -125,8 +122,9 @@ def compare(root, phone):
                 gain = row.get("e_gain", "") if prefix == "e" else ""
                 phone_value = f"{actual[0]:.4f}/{actual[1]:.1f}/" + (gain or "-")
                 cols = []
-                match = within_frame(frames, release + age, key, actual)
-                joint.setdefault(label, []).append(match)
+                best = best_geometry(frames, release + age, key, actual)
+                error = None if best is None else max(abs(best[1]), abs(best[2]))
+                joint.setdefault(label, []).append(error)
                 for shift in (0, 16):
                     v = sample(frames, release + age + shift, key)
                     if v is None:
@@ -139,6 +137,11 @@ def compare(root, phone):
                         f"{v[0]:.4f}/{v[1]:.1f}/{v[2]:.3f}",
                         f"{dw:+.1f}/{dx:+.1f}",
                     ]
+                if best is None:
+                    cols += ["-", "-", "MISSING"]
+                else:
+                    at, dw, dx = best
+                    cols += [f"{at - release - age:+.2f}", f"{dw:+.3f}/{dx:+.3f}", "PASS" if error <= 1 else "FAIL"]
                 print(
                     "| "
                     + " | ".join(
@@ -146,13 +149,17 @@ def compare(root, phone):
                     )
                     + " |"
                 )
+        observed = {layer: len(results) for layer, results in joint.items()}
+        if observed != expected:
+            raise ValueError(f"{name}: expected {expected} reliable phone rows, found {observed}")
         for layer, results in joint.items():
-            all_matched = all_matched and all(results)
+            available = [v for v in results if v is not None]
+            passed = sum(v <= 1 for v in available)
+            all_matched = all_matched and passed == len(results)
+            peak = f"{max(available):.3f} dp" if available else "unavailable"
             print(
-                f"\n{name} {layer}: {results.count(True)}/{len(results)} within one frame and 1 dp in both width and centre at the same time."
-            )
-            print(
-                f"\n{name} {layer}: {results.count(None)} phone points without a rendered sample in the window."
+                f"\n{name} {layer}: {passed}/{len(results)} within one frame and 1 dp in both width and centre at the same time. "
+                f"Worst joint residual {peak}. Missing samples: {len(results) - len(available)}."
             )
         for (layer, shift), d in counts.items():
             passed = sum(max(abs(w), abs(x)) <= 1 for w, x in d)
@@ -161,8 +168,6 @@ def compare(root, phone):
                 f"\n{name} {layer}, fixed shift +{shift} ms: {passed}/{len(d)} inside 1 dp for both width and centre; width RMS {rms(0):.2f} dp, centre RMS {rms(1):.2f} dp."
             )
         print()
-        if joint.keys() != {"close", "enter"}:
-            raise ValueError(f"{name}: missing reliable phone reference layer")
     return all_matched
 
 

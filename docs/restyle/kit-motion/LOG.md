@@ -1,5 +1,5 @@
 2026-12-06
-Next: Use the shared Clock indicator, portable screen recipes and screenshot checks in new samples. Physical callback-event timing is unresolved for promoting the Back candidate.
+Next: Use the shared Clock indicator, portable screen recipes and screenshot checks in new samples. The Back candidate now has a strict two-gesture phone gate. Its callback inputs are reconstructed from pre-fling geometry.
 
 # Kit motion
 
@@ -42,6 +42,7 @@ Next: Use the shared Clock indicator, portable screen recipes and screenshot che
 | 7.1 | done | [Portable screen recipes and screenshot comparison](../../../.agents/skills/pixel-apk/references/screen-reference.md), generated counter tested in four theme/font variants and checked against selected-tab controls. |
 | 7.2 | done | [Independent hold radius and calibrated Back replay](PREDICTIVE_BACK.md). Six tests of the proposed PageHost pass locally. B1 loses matched points. B2 width RMS falls on both layers. |
 | 7.3 | done | [Clock indicator outline](CLOCK_OUTLINE.md). Geometric change in the shared kit, with a numeric phone profile and a negative control against the old rendering. |
+| 8.1 | done | Both Settings gestures pass the 1 dp gate at all 123 registered points. See the [per-frame results](PHONE_BACK_FRAMES.md) and [B1 regression analysis](PREDICTIVE_BACK.md). |
 
 ## Baseline
 
@@ -441,3 +442,7 @@ The pilot's complete current logs and artifacts are available on [Scaffold galle
 ## Stationary-state gallery control (7.1)
 
 The first Linux gallery comparison caught the native touch ripple in History after an injected tap. In light mode 1,064 pixels differed within the pill. The gallery now invokes the tab's accessibility click action for settled-state comparisons and keeps the zero-pixel threshold. Geometry, the visible ripple in the app and the dedicated motion films use their original rendering paths. [First CI capture and failed control](https://github.com/DKurocl/pixel-apk/actions/runs/47692854865)
+
+## Predictive Back release and strict phone film check (8.1)
+
+B1 regressed after the denser input replay raised the launch speed from 120 to 127.17 while keeping a release scale already in flight. Correcting the independently measured radius also exposed the timing error in the entering page. The candidate now records the preceding frame during the gesture, primes the spring there and starts travel one device pulse later. The same pre-fling reconstruction and Compose velocity tracker drive both swipes. B1 matches 19/19 closing and 39/39 entering, B2 matches 25/25 and 40/40. CI requires the original 123 phone points within 1 dp at a common width/centre time within one calibrated 16 ms film frame. The job prints per-row residuals and retains the film on failure. [B1 regression and model](PREDICTIVE_BACK.md) · [Film table](PHONE_BACK_FRAMES.md)

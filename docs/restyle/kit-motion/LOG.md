@@ -1,5 +1,5 @@
 2026-12-06
-Next: Read the temporary-fixture CI report, remove the test-only fixture and retain the production regressions.
+Next: 1.1b: extend clock calibration and correct historical capture instructions.
 
 # Kit motion
 
@@ -18,7 +18,12 @@ Next: Read the temporary-fixture CI report, remove the test-only fixture and ret
 | 2.5 | implemented | Style sections 10 and 13 and the skill Checks list now route to both validators. |
 | 3.1 | implemented | Loading design below defines types, final bounds, timing ownership, cache, retry, transient errors and late fields. |
 | 3.2 | implemented | Load.kt, FamilyMotion.kt and Buttons.kt implement the state contract. Existing FamilyButton callers compile in Design Lab. |
-| 3.3 | controls submitted | Nine production tests pass and nine repetitions reject a temporary, deliberately broken screen in test sources. The CI report captures each failing assertion as LOAD_CONTROL. |
+| 3.3 | done | All nine failing controls verified in the CI 47666664065 artifact at e89768f. Temporary test variant removed; nine healthy regressions retained. |
+| 1.1b | open | |
+| 1.3b | open | |
+| 1.2b | open | |
+| 1.4b | open | |
+| 2.1b | open | |
 | 3.4 | open | |
 | 3.5 | open | |
 | 3.6 | open | |
@@ -27,6 +32,8 @@ Next: Read the temporary-fixture CI report, remove the test-only fixture and ret
 | 4.3 | open | |
 | 4.4 | open | |
 | 4.5 | open | |
+| 4.4b | open | |
+| 4.5b | open | |
 
 ## Baseline
 
@@ -96,3 +103,5 @@ Each cell counts rule occurrences. The examples give up to three locations per r
 | files | MOT-5 | `app/src/main/java/ua/olex/files/ArchiveScreen.kt:96`, `app/src/main/java/ua/olex/files/ArchiveScreen.kt:112`, `app/src/main/java/ua/olex/files/ArchiveScreen.kt:113` |
 
 Design Lab contains deliberately contrasting Material controls and motion specifications. Its ordinary action buttons now use FamilyButton. Local exceptions name the purpose of each comparison so the complete generated counter and lab can be checked in strict mode.
+
+Part 2 finalized at 606bb89. [Check skill](https://github.com/DKurocl/pixel-apk/actions/runs/47666151449) and [Scaffold gallery](https://github.com/DKurocl/pixel-apk/actions/runs/47666151448) passed. The owner authorized running LabGalleryTest and uploading its PNGs in the existing scaffold workflow.

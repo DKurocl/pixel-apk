@@ -21,8 +21,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w360dp-h540dp-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-open class LoadHostTest {
-    protected open val faultyFixture = false
+class LoadHostTest {
     @get:Rule val compose = createComposeRule()
     private val messages = Messages()
     private var state by mutableStateOf<Load<String>>(Load.Loading)
@@ -35,25 +34,6 @@ open class LoadHostTest {
         compose.setContent {
             FamilyTheme(dark = false) {
                 Column {
-                    if (faultyFixture) {
-                        // Negative test host. The production component is never modified.
-                        val tag = when (state) {
-                            Load.Loading -> "load-empty"
-                            Load.Empty -> "load-empty"
-                            is Load.Failed -> "load-failed"
-                            is Load.Ready -> "load-content"
-                        }
-                        Column(Modifier.testTag(tag)) {
-                            Text((state as? Load.Ready)?.value ?: "Empty result")
-                            Text("Format unavailable")
-                            Text("Below field", Modifier.testTag("below-field"))
-                            if (state is Load.Failed) FamilyButton("Retry", {})
-                            if ((state as? Load.Ready)?.refreshing == true) BusyIndicator(Modifier.size(16.dp).testTag("load-refreshing"))
-                        }
-                        Box(Modifier.size(if (busy) 32.dp else 48.dp).testTag("action")) {
-                            if (busy) BusyIndicator(Modifier.fillMaxSize())
-                        }
-                    } else {
                     LoadHost(state, messages, Modifier.fillMaxWidth().height(280.dp),
                         skeleton = { LateText(field, "Format unavailable") { it } },
                         empty = { Text("Empty result") }) { value ->
@@ -64,7 +44,6 @@ open class LoadHostTest {
                         }
                     }
                     FamilyButton("Save", {}, Modifier.testTag("action"), glyph = Glyph.CHECK, busy = busy)
-                    }
                     MessageHost(messages)
                 }
             }
@@ -208,27 +187,5 @@ open class LoadHostTest {
             } else if (!hasSpinner() && first!=null && end==null) end=now
         }
         assertTrue(requireNotNull(end)-requireNotNull(first)>=FamilyMotion.minShow)
-    }
-}
-
-/** Run the very same contracts against an intentionally faulty test screen; require every assertion to reject it. */
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w360dp-h540dp-mdpi")
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-class BrokenLoadingControlsTest : LoadHostTest() {
-    override val faultyFixture = true
-
-    @get:Rule val expectViolation = org.junit.rules.TestRule { base, description ->
-        object : org.junit.runners.model.Statement() {
-            override fun evaluate() {
-                try {
-                    base.evaluate()
-                } catch (failure: AssertionError) {
-                    println("LOAD_CONTROL ${description.methodName} rejected: ${failure.message?.lineSequence()?.first()}")
-                    return
-                }
-                throw AssertionError("Broken fixture escaped ${description.methodName}")
-            }
-        }
     }
 }

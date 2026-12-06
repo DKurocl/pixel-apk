@@ -1,5 +1,5 @@
 2026-12-06
-Next: Implement five read-only motion rules, run controls, then scan the four checked-out apps.
+Next: Document the map and rule gates in both copies of the family style guide and the portable skill.
 
 # Kit motion
 
@@ -14,7 +14,7 @@ Next: Implement five read-only motion rules, run controls, then scan the four ch
 | 2.1 | implemented | references/motion-map.md has 21 rows anchored to existing sources. New phone measurements remain reserved for the owner. |
 | 2.2 | implemented | tests/test_motion_map.py isolates malformed tables, IDs, declaration and method lookup, sources, labels and gaps. |
 | 2.3 | implemented | All FamilyMotion declarations have source labels. Canonical checker clean. Only comment lines changed in Kotlin. Material cubic controls matched AndroidX MotionTokens. |
-| 2.4 | open | |
+| 2.4 | implemented | Strict complete sample clean. Controls for all five rules pass locally. Four app branches and three examples per rule are recorded below. |
 | 2.5 | open | |
 | 3.1 | open | |
 | 3.2 | open | |
@@ -46,7 +46,7 @@ Four films retain findings. Open scan.json and the numbered PNGs in the Scaffold
 
 ## Seen in apps
 
-Read-only scan scheduled for item 2.4.
+Counts and locations appear in the read-only app scan below.
 
 ## Прогалини інструмента
 
@@ -55,3 +55,28 @@ The starting kit has no calibrated transition capture, loading state machine or 
 ## Questions for me
 
 Do the page fades, rolling digits and transfer of pill ink match the phone? Record the scenarios in the final report before changing these timings.
+
+## Read-only app scan
+
+Each cell counts rule occurrences. The examples give up to three locations per rule and app. Counts describe the checked-out revisions.
+
+| App | Branch and commit | MOT-1 | MOT-2 | MOT-3 | MOT-4 | MOT-5 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| alerts | `main@2799f13` | 19 | 7 | 0 | 7 | 9 |
+| battery | `main@9c858b0` | 5 | 1 | 0 | 0 | 2 |
+| files | `main@5923013` | 0 | 1 | 0 | 0 | 28 |
+| tools | `restyle/tools@8853cf1` | 0 | 0 | 0 | 0 | 0 |
+
+| App | Rule | Examples |
+| --- | --- | --- |
+| alerts | MOT-1 | `apps/alerts/src/main/java/AlertsApp.kt:170`, `apps/alerts/src/main/java/AlertsApp.kt:176`, `apps/alerts/src/main/java/AlertsApp.kt:177` |
+| alerts | MOT-2 | `apps/alerts/src/main/java/AlertsApp.kt:127`, `apps/alerts/src/main/java/AlertsApp.kt:215`, `apps/alerts/src/main/java/MapScreen.kt:497` |
+| alerts | MOT-4 | `apps/alerts/src/main/java/MainActivity.kt:54`, `apps/alerts/src/main/java/MainActivity.kt:68`, `apps/alerts/src/main/java/MainActivity.kt:70` |
+| alerts | MOT-5 | `apps/alerts/src/main/java/MapScreen.kt:492`, `apps/alerts/src/main/java/PowerParts.kt:179`, `apps/alerts/src/main/java/ScheduleApp.kt:209` |
+| battery | MOT-1 | `app/src/main/java/ua/olex/battery/ui/BatteryPages.kt:378`, `app/src/main/java/ua/olex/battery/ui/BatteryPages.kt:429`, `app/src/main/java/ua/olex/battery/ui/BatteryRoot.kt:165` |
+| battery | MOT-2 | `app/src/main/java/ua/olex/battery/ui/BatteryRoot.kt:160` |
+| battery | MOT-5 | `app/src/main/java/ua/olex/battery/ui/BatteryPages.kt:339`, `app/src/main/java/ua/olex/battery/ui/BatteryPages.kt:341` |
+| files | MOT-2 | `app/src/main/java/ua/olex/files/FilesApp.kt:210` |
+| files | MOT-5 | `app/src/main/java/ua/olex/files/ArchiveScreen.kt:96`, `app/src/main/java/ua/olex/files/ArchiveScreen.kt:112`, `app/src/main/java/ua/olex/files/ArchiveScreen.kt:113` |
+
+Design Lab contains deliberately contrasting Material controls and motion specifications. Its ordinary action buttons now use FamilyButton. Local exceptions name the purpose of each comparison so the complete generated counter and lab can be checked in strict mode.

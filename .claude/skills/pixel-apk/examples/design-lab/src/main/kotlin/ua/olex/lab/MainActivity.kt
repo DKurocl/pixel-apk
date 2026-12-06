@@ -110,7 +110,7 @@ private fun TypeSpecimenCard() {
 
 @Composable
 private fun SettingsDialog(s: LabSettings, onDismiss: () -> Unit) {
-    AlertDialog(onDismissRequest = { s.save(); onDismiss() }, confirmButton = { TextButton({ s.save(); onDismiss() }) { Text("Done") } }, title = { Text("Judge it in...") }, text = {
+    AlertDialog(onDismissRequest = { s.save(); onDismiss() }, confirmButton = { ua.olex.family.FamilyButton("Done", { s.save(); onDismiss() }, kind = ua.olex.family.ButtonKind.TEXT) }, title = { Text("Judge it in...") }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Theme"); FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("System", "Light", "Dark").forEach { FamilyChip(it, s.theme == it, { s.theme = it }) } }
             Text("Font size  x${"%.2f".format(s.fontScale)}"); Slider(s.fontScale, { s.fontScale = it }, valueRange = 0.85f..2f)

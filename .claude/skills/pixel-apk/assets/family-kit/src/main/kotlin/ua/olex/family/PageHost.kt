@@ -1,9 +1,7 @@
 package ua.olex.family
 
-import android.graphics.Path
 import android.os.SystemClock
 import android.view.RoundedCorner
-import android.view.animation.PathInterpolator
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.Dp
 import androidx.compose.runtime.withFrameNanos
@@ -68,8 +66,7 @@ private fun verticalBackOffset(delta: Float, height: Float, pull: Float, margin:
  * [page] is the page for a place; `null` is the root (the tabs). [current] is where the user is, [backFrom] says where Back leads from
  * a place (`null` is the root) and [depth] orders places so a deeper one slides in from the end and a shallower one from the start.
  *
- * - Pages move on the shared axis (X): the page you leave fades in place while the next one slides in from
- *   the end and fades in; going back is the same in reverse.
+ * - Settings Activity transitions move both pages on X. The top page fades and the underlying page stays opaque.
  * - During predictive Back the previous page is visible under a scrim. On commit both pages
  *   follow the Shell transition. The system handles Back from the root.
  * - Each place keeps its own saved state (scroll, open sections) while it is out of sight, so Back returns to it as it was left.
@@ -94,12 +91,8 @@ fun <K : Any> PageHost(
     }
     val drag = remember { Animatable(0f) }
     val lift = remember { Animatable(0f) }
-    val gestureCurve = remember { PathInterpolator(.1f, .1f, 0f, 1f) }
-    val positionCurve = remember { PathInterpolator(Path().apply {
-        moveTo(0f, 0f)
-        cubicTo(.05f, 0f, .133333f, .06f, .166666f, .4f)
-        cubicTo(.208333f, .82f, .25f, 1f, 1f, 1f)
-    }) }
+    val gestureCurve = FamilyMotion.backGestureCurve
+    val positionCurve = FamilyMotion.positionCurve
     var easedTime by remember { mutableStateOf(0f) }
     var launchSpeed by remember { mutableStateOf(0f) }
     var flingScale by remember { mutableStateOf(1f) }
@@ -159,11 +152,11 @@ fun <K : Any> PageHost(
                     val now = withFrameNanos { it }
                     if (springStart == 0L) springStart = now - period
                     val seconds = (now - springStart) / 1_000_000_000.0
-                    val t = ((now - springStart - period) / 450_000_000.0).coerceIn(0.0, 1.0)
+                    val t = ((now - springStart - period) / (FamilyMotion.commitDurationMs * 1_000_000.0)).coerceIn(0.0, 1.0)
                     easedTime = ((1.0 - cos(PI * t)) / 2.0).toFloat()
                     if (!atRest) {
-                        val decay = .75 * sqrt(200.0)
-                        val frequency = sqrt(200.0 - decay * decay)
+                        val decay = FamilyMotion.commitDamping * sqrt(FamilyMotion.commitStiffness)
+                        val frequency = sqrt(FamilyMotion.commitStiffness - decay * decay)
                         val envelope = -speed * exp(-decay * seconds)
                         val d = envelope * sin(frequency * seconds) / frequency
                         val v = envelope * cos(frequency * seconds) - decay * d
@@ -200,7 +193,7 @@ fun <K : Any> PageHost(
     val navigation = key(navigationGeneration) { updateTransition(current, label = "page") }
     // The outgoing parent owns its saved state until AnimatedContent finishes removing it.
     val peeking = !arrived && drag.value > 0f && navigation.currentState == current && !navigation.isRunning
-    val slide = with(density) { FamilyMotion.pageOffset.roundToPx() }
+    val slide = with(density) { FamilyMotion.activityOffset.roundToPx() }
     val margin = with(density) { 8.dp.toPx() }
     Box(modifier.fillMaxSize().background(Surfaces.page)) {
         CompositionLocalProvider(LocalPageEnter provides PageEnter.NONE) {
@@ -258,18 +251,23 @@ fun <K : Any> PageHost(
                         val forward = depth(targetState) > depth(initialState)
                         val sign = if (rtl) -1 else 1
                         if (still || depth(targetState) == depth(initialState)) EnterTransition.None togetherWith ExitTransition.None
-                        else if (forward) {
-                            (slideInHorizontally(tween(FamilyMotion.pageTravel, easing = FamilyMotion.decelerate)) { sign * slide } +
-                                fadeIn(tween(FamilyMotion.pageFadeIn, easing = LinearEasing))) togetherWith fadeOut(tween(FamilyMotion.pageFadeOut, easing = LinearEasing))
-                        } else {
-                            fadeIn(tween(FamilyMotion.backFadeIn, easing = LinearEasing)) togetherWith
-                                (slideOutHorizontally(tween(FamilyMotion.pageTravel, easing = FamilyMotion.decelerate)) { sign * slide } +
-                                    fadeOut(tween(FamilyMotion.pageFadeIn, easing = LinearEasing)))
+                        else {
+                            val distance = if (forward) sign * slide else -sign * slide
+                            val travel = tween<androidx.compose.ui.unit.IntOffset>(FamilyMotion.activityTravel, easing = FamilyMotion.activityEasing)
+                            val entering = slideInHorizontally(travel) { distance }
+                            val leaving = slideOutHorizontally(travel) { -distance }
+                            if (forward) {
+                                (entering + fadeIn(tween(FamilyMotion.activityFade, FamilyMotion.activityOpenFadeDelay, LinearEasing))) togetherWith leaving
+                            } else {
+                                (entering togetherWith (leaving + fadeOut(tween(FamilyMotion.activityFade, FamilyMotion.activityCloseFadeDelay, LinearEasing)))).apply {
+                                    targetContentZIndex = -1f
+                                }
+                            }
                         }
                     },
                 ) { shown ->
                     probe?.observe("page:" + (shown ?: "root")) { transition.layerValues(density.density) }
-                    pageFor(shown)
+                    Box(Modifier.fillMaxSize().background(Surfaces.page)) { pageFor(shown) }
                 }
             }
         }

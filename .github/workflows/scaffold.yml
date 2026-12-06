@@ -78,6 +78,7 @@ jobs:
           rc=0
           "$RUNNER_TEMP/gallery-tools/bin/python" .agents/skills/pixel-apk/scripts/flicker_scan.py film "$film" --json "$film/scan.json" || rc=$?
           if [ "$rc" -gt 1 ]; then exit "$rc"; fi
+          "$RUNNER_TEMP/gallery-tools/bin/python" tests/pixel_reference_sheets.py "$RUNNER_TEMP/sample/apps/lab/build/reports/lab/pixel-parts" .agents/skills/pixel-apk/references/google-spacing.json "$RUNNER_TEMP/pixel-reference-sheets"
           python3 tests/check_film_values.py "$film"
           python3 tests/compare_film_references.py "$film"
           "$RUNNER_TEMP/gallery-tools/bin/python" tests/compare_pill_outline.py "$film/tab-bar" docs/restyle/kit-motion/phone/clock-outline.json
@@ -89,6 +90,7 @@ jobs:
           path: |
             ${{ runner.temp }}/sample/apps/devices/build/reports/ui-previews/
             ${{ runner.temp }}/design-gallery.png
+            ${{ runner.temp }}/pixel-reference-sheets/
             ${{ runner.temp }}/sample/apps/counter/build/reports/
             ${{ runner.temp }}/sample/apps/lab/build/reports/lab/
             ${{ runner.temp }}/sample/family/build/reports/tests/

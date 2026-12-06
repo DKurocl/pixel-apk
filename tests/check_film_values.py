@@ -18,7 +18,10 @@ def inspect(root):
     assert tabs[0]["tab:Apps"]["selected"] == 0 and tabs[-1]["tab:Apps"]["selected"] == 1
     for name in ("page-forward", "page-back"):
         rows = states(name)
-        assert any(all(0 < row.get(key, {}).get("opacity", 0) < 1 for key in ("page:root", "page:Child")) for row in rows)
+        both = [r for r in rows if "page:root" in r and "page:Child" in r]
+        assert any(0 < r["page:Child"]["opacity"] < 1 for r in both)
+        assert all(r["page:root"]["opacity"] == 1 for r in both)
+        assert all(abs(abs(r["page:Child"]["offsetXdp"] - r["page:root"]["offsetXdp"]) - 96) <= 1 for r in both)
         assert any(abs(v["offsetXdp"]) > 1 for row in rows for k,v in row.items() if k.startswith("page:"))
     for name in ("predictive-back-cancel", "predictive-back-commit"):
         layers = [row["foreground"] for row in states(name)]

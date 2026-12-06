@@ -71,7 +71,7 @@ Not used: large titles under the bar, centred titles, bare back arrows, differen
   one calm move of its own, as Clock's do (a hand sweeps, a bell rings); nothing moves on letting go. Never one shared
   scale animation and never a cross-fade. Before a release, look at every frame of a new move at full size.
 - **Transitions.** Use a cut for tab content. The selected icon, ink and indicator supply the motion.
-  Use the shared `PageHost` for a page hierarchy. Its 48 dp forward entry is a kit choice. Predictive Back follows the measured Settings commit.
+  Use the shared `PageHost` for a page hierarchy. Regular page changes follow the Android Activity XML: both pages move together, 96 dp apart, with a fade on the top page. Predictive Back follows the measured Settings commit.
   On the reference Pixel, Settings moves both Activity surfaces on open. A full Back hold scales the closing page
   to about .85 and a committed gesture settles over about 450 ms. The generator includes the two physical gesture replays in the family tests. See the portable skill's `references/pixel-measurements.md` for the two layers and both edges.
 

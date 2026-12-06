@@ -8,6 +8,9 @@ the bottom bar (`FamilyNavBar`) with icons that morph (`MorphSymbol`, `MorphIcon
 (`SplashHandoff`), status cards (`HeroCard`, `StatTile`, `Status`) and hierarchical navigation
 (`PageHost`). The rules for using them are in `docs/FAMILY-STYLE.md`.
 
+On screens with a FAB, put `MessageBar(messages) { FamilyNavBar(...) }` in the scaffold's bottom
+bar slot so visible messages lift the action and reserve space above navigation.
+
 - Use it as is. If something is missing, add it here and to the Design Lab (`examples/design-lab`), then use it.
 - Icons: `tools/glyphs.txt` lists the static symbols; `python3 tools/symbols.py <outlined.ttf>` rebuilds
   the font and `Glyphs.kt`. `tools/morph_data.py` rebuilds `MorphGlyphData.kt` (the contours of the

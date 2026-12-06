@@ -72,6 +72,10 @@ class GalleryTest {
         compose.onNodeWithContentDescription("Add").performClick()
         compose.onNodeWithText("Count increased to 1").assertExists()
         capture("added", variant)
+        val action = compose.onNodeWithContentDescription("Add").fetchSemanticsNode().boundsInRoot
+        val message = compose.onNodeWithText("Count increased to 1").fetchSemanticsNode().boundsInRoot
+        org.junit.Assert.assertTrue("Snackbar covers the FAB", action.bottom <= message.top)
+        compose.mainClock.advanceTimeBy(6000)
         tab("Settings")
         compose.onNodeWithText("Enable counting").assertIsOn()
         capture("settings", variant)
@@ -97,7 +101,7 @@ class GalleryTest {
 @Composable
 private fun AdditionalStates() {
     val reveal = remember { RevealState(1f) }
-    val compact = rememberFabState().also { it.expanded = false }
+    val compact = remember { FabState().apply { expanded = false } }
     Column(Modifier.splashReveal(reveal)) {
         FamilyTopBar("Status", null, actions = { HeaderAction(Glyph.SETTINGS, "Settings", {}) })
         val bad = Status.bad()

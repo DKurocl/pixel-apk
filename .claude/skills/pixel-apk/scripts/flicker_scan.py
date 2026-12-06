@@ -24,7 +24,7 @@ def compare(frames, before, after, spec, noise):
         return float(np.abs(a - b).mean())
 
     def ink(frame):
-        return float((np.abs(frame - page).mean(axis=2) > 0.03).mean())
+        return float(np.abs(frame - page).mean())
 
     page = np.asarray(spec["page"], dtype="float32") / 255
     endpoints = distance(before, after)
@@ -76,7 +76,7 @@ def compare(frames, before, after, spec, noise):
             shift = max(abs(a-b) for a,b in zip(initial, box))
             if shift > 0.5:
                 fail("R8", index, time, shift)
-        rows.append(dict(index=index, t_ms=time, step=round(step, 6), progress=round(progress, 6), ink=round(share, 6)))
+        rows.append(dict(index=index, t_ms=time, step=step, progress=round(progress, 6), ink=round(share, 6)))
         older, previous, previous_step = previous, frame, step
     if len(rows) < 2:
         raise ValueError("At least two frames required")
@@ -84,7 +84,30 @@ def compare(frames, before, after, spec, noise):
         fail("R2", index, time, end)
     if spec["kind"] == "cut" and big_steps != 1:
         fail("R7", index, time, big_steps)
-    return dict(name=spec["name"], frames=rows, violations=issues)
+    active = [i for i, row in enumerate(rows) if row["step"] > noise]
+    if not spec.get("static", False) and max(row["step"] for row in rows) <= 4*noise:
+        fail("R0", 0, rows[0]["t_ms"], max(row["step"] for row in rows))
+    warnings = []
+    if active:
+        quiet_start = None
+        holds = spec.get("holds", [])
+        for i in range(active[0]+1, active[-1]+1):
+            row = rows[i]
+            if row["step"] <= noise:
+                if quiet_start is None: quiet_start = i
+                continue
+            if quiet_start is not None and i-quiet_start >= 2 and row["step"] > 4*noise:
+                if not any(a <= rows[quiet_start]["t_ms"] and rows[i-1]["t_ms"] <= b for a,b in holds):
+                    fail("R9", i, row["t_ms"], i-quiet_start)
+            quiet_start = None
+        if spec.get("video"):
+            nominal = float(np.median(np.diff([r["t_ms"] for r in rows])))
+            for i in range(active[0]+1,active[-1]+1):
+                gap=rows[i]["t_ms"]-rows[i-1]["t_ms"]
+                if gap > 2*nominal + 0.001:
+                    warnings.append(dict(rule="R9",frame=i,t_ms=rows[i]["t_ms"],gap_ms=gap))
+    for row in rows: row["step"]=round(row["step"],6)
+    return dict(name=spec["name"], frames=rows, violations=issues, warnings=warnings)
 
 
 def read_film(folder):
@@ -158,7 +181,7 @@ def read_video(args):
             return np.frombuffer(clip.read(size),dtype="uint8").reshape(height,width,3).astype("float32")/255
         before,after=read(0),read(len(times)-1)
         page=np.median(before[:,:max(1,width//30),:],axis=(0,1))*255
-        spec=dict(name=args.file.name,kind=args.kind,page=page,settle_ms=times[-1] if args.settle_ms is None else args.settle_ms)
+        spec=dict(video=True,name=args.file.name,kind=args.kind,page=page,settle_ms=times[-1] if args.settle_ms is None else args.settle_ms)
         report=compare(((t,read(i),{}) for i,t in enumerate(times)),before,after,spec,0.006)
         report["first_packet_index"]=lo
         return report
@@ -191,6 +214,8 @@ def main(argv=None):
             reports=[read_film(path) for path in folders]
         for report in reports:
             print(f"{report['name']}: {len(report['frames'])} frames, {len(report['violations'])} violations")
+            for warning in report["warnings"]:
+                print("R9 warning frame {frame} at {t_ms:.3f} ms: packet gap {gap_ms:.3f} ms".format(**warning))
             for issue in report["violations"]:
                 print("{rule} frame {frame} at {t_ms:.3f} ms ({value})".format(**issue))
             if args.command=="video":

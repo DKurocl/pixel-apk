@@ -35,6 +35,38 @@ class Controls(unittest.TestCase):
     def test_linear(self):
         self.verify(self.mix([i/10 for i in range(11)]))
 
+    def test_no_visible_change(self):
+        self.after=self.before.copy()
+        self.verify(self.mix([0,.5,1]),["R0"])
+        self.spec["static"]=True
+        self.verify(self.mix([0,.5,1]))
+
+    def test_low_contrast_card_crossfade(self):
+        self.before[:]=0
+        self.after[:]=0
+        self.before[:,:32]=.038
+        self.after[:,48:]=.038
+        self.verify(self.mix([0,.5,1]))
+        self.verify([self.before,self.np.zeros_like(self.before),self.after],["R4"])
+
+    def test_stall_and_declared_hold(self):
+        seq=self.mix([0,.2,.4,.4,.4,.8,1])
+        self.verify(seq,["R9"])
+        self.spec["holds"]=[[48,64]]
+        self.verify(seq)
+
+    def test_packet_gap_is_report_only(self):
+        self.spec.update(video=True, stable=[])
+        times = [0, 16, 32, 96, 112, 128]
+        frames = zip(times, self.mix([0, .2, .4, .6, .8, 1]), [{}] * len(times))
+        report = scan.compare(frames, self.before, self.after, self.spec, .006)
+        self.assertEqual([], report["violations"])
+        self.assertEqual([(3, 64)], [(row["frame"], row["gap_ms"]) for row in report["warnings"]])
+        print("R9 packet warning only:", report["warnings"])
+
+    def test_slow_tail(self):
+        self.verify(self.mix([0,.6,.9,.99,.994,.995,.997,1]))
+
     def test_pill_growth(self):
         self.before[:]=0
         self.after[:]=0

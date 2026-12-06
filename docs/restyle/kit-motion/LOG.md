@@ -1,5 +1,5 @@
 2026-12-06
-Next: 1.3b: use dark high-density cropped films and prove visibility, opacity and stall rules.
+Next: 1.2b: export actual component values beside each frame.
 
 # Kit motion
 
@@ -20,7 +20,7 @@ Next: 1.3b: use dark high-density cropped films and prove visibility, opacity an
 | 3.2 | implemented | Load.kt, FamilyMotion.kt and Buttons.kt implement the state contract. Existing FamilyButton callers compile in Design Lab. |
 | 3.3 | done | All nine failing controls verified in the CI 47666664065 artifact at e89768f. Temporary test variant removed; nine healthy regressions retained. |
 | 1.1b | implemented | ClockProbeTest measures 1/8 ms exact advances and rejects a custom frame clock assumption; 16 ms drawing confirmed. NavFilmTest and google-motion.md section 8 corrected. |
-| 1.3b | open | |
+| 1.3b | done | Fourteen dark xxhdpi films, raw results and controls below. R0 catches the faint bar chart. |
 | 1.2b | open | |
 | 1.4b | open | |
 | 2.1b | open | |
@@ -105,3 +105,33 @@ Each cell counts rule occurrences. The examples give up to three locations per r
 Design Lab contains deliberately contrasting Material controls and motion specifications. Its ordinary action buttons now use FamilyButton. Local exceptions name the purpose of each comparison so the complete generated counter and lab can be checked in strict mode.
 
 Part 2 finalized at 606bb89. [Check skill](https://github.com/DKurocl/pixel-apk/actions/runs/47666151449) and [Scaffold gallery](https://github.com/DKurocl/pixel-apk/actions/runs/47666151448) passed. The owner authorized running LabGalleryTest and uploading its PNGs in the existing scaffold workflow.
+
+## Dark high-density film review (1.3b)
+
+Measured on the local sample at density 3, with explicit dark content colour and fixed component regions. Whole pages contain three settings rows. The 14 film folders contain 11706376 bytes of PNGs. Raw findings stay visible in CI. Reviewed windows bind both time and magnitude. The previous light-theme R4 entries are retired.
+
+| Film | Frames | Largest normalized step | Raw rules |
+| --- | ---: | ---: | --- |
+| choice-change | 30 | 0.520792 | clean |
+| fab-collapse | 33 | 0.050251 | clean |
+| fab-expand | 33 | 0.024723 | R6, R9 |
+| number-tick | 30 | 0.161871 | R4, R9 |
+| page-back | 35 | 0.048986 | clean |
+| page-forward | 35 | 0.02121 | clean |
+| predictive-back-cancel | 35 | 0.024491 | clean |
+| predictive-back-commit | 35 | 0.037719 | clean |
+| snackbar-in | 30 | 0.138197 | clean |
+| snackbar-out | 30 | 0.188864 | clean |
+| switch-toggle | 28 | 0.251888 | clean |
+| symbol-gesture | 47 | 0.001589 | R0 |
+| tab-bar | 33 | 0.012976 | R9 |
+| tab-page | 7 | 0.730137 | clean |
+
+R0 correctly rejects the original bar_chart gesture even in its own box. The bars change height by too little per sampled frame. Its film cannot certify the gesture. R4 on rolling digits is real loss of ink as the two places roll together. R9 on its late tail marks a renewed pixel step. FAB expansion pauses before the clipped label appears, then its pixel distance briefly reverses. The bar has an ink cut followed by a wait before the pills. Page transitions show old and new text together; opacity-based R4 finds no blank in either direction. No movement value or threshold changed.
+
+| Control | Bad | Good |
+| --- | --- | --- |
+| R0 visibility | flat, R0 | declared static, clean |
+| R4 opacity | through page, R4 | 0.038 card crossfade, clean |
+| R9 stall | two frozen frames and restart, R9 | declared hold and slow tail, clean |
+| R9 packet cadence | internal 64 ms gap reported as warning | no violation in the continuous movement |

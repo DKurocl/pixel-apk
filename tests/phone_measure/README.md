@@ -1,0 +1,29 @@
+# Reproducing the phone measurements
+
+Use a local checkout and local copies of the original 1344 x 2992 recordings. Run these commands from this directory with Python, FFmpeg, ffprobe, NumPy, SciPy and OpenCV available. The scripts use 3 px/dp for the owner's recordings. The media stays outside the repository. Use a private scratch directory for numeric output.
+
+The decoder checks that each requested frame has exactly one presentation timestamp. `index_clips.py` uses the same 84 x 187 reduction, 0.30 mean absolute grey change and 0.6 s rest threshold as the private thumbnail review. Index timestamps come from ffprobe's display-ordered frame records. All intervals are in seconds.
+
+```sh
+python index_clips.py "$DEC5" "$MOVIES2" "$MOVIES3"
+python page_open_fit.py control
+python page_open_fit.py "$SETTINGS_DEC5" 6.09 6.72 6.13 6.56
+python pback.py "$SETTINGS_DEC5" 3.519 3.520 3.696 > "$OUT/b1-close.txt"
+python pcommit.py "$SETTINGS_DEC5" 4.048 3.520 4.046 > "$OUT/b1-enter.txt"
+python shellfit.py "$OUT/b1-close.txt" "$OUT/b1-enter.txt" free_e
+python pback.py "$SETTINGS_DEC5" 7.184 7.185 7.463 > "$OUT/b2-close.txt"
+python pcommit.py "$SETTINGS_DEC5" 7.80 7.185 7.756 > "$OUT/b2-enter.txt"
+python shellfit.py "$OUT/b2-close.txt" "$OUT/b2-enter.txt" free_e
+python holds.py "$SETTINGS_203119"
+python pixel_features.py bar "$CLOCK_122250"
+python pixel_features.py menu "$CALCULATOR_122025"
+python quantify.py switch "$SETTINGS_203244"
+python quantify.py ripple "$CLOCK_203212"
+python quantify.py splash "$CLOCK_203212"
+python launch_content.py "$CLOCK_203212"
+python quantify.py expand "$CLOCK_122250"
+python editor_shape.py "$CLOCK_122250"
+python snack_fit.py "$CLOCK_122250"
+```
+
+The affine registration tools and Shell curve helpers are adapted from the supplied Claude handover. For B2 the original reference time 7.948 can be substituted for 7.80 to reproduce the contaminated-reference sensitivity test. The source-time test renders independently in Scaffold gallery. From the repository root, run `python tests/compare_phone_back.py "$PREVIEW_FILM" docs/restyle/kit-motion/phone` on its downloaded preview to reproduce the comparison. Each candidate geometry comes from the measured layer properties in the rendered frames. The phone reference excludes failed and low-correlation fits per layer.

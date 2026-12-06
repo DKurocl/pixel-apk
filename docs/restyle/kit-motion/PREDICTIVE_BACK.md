@@ -15,7 +15,7 @@
 
 ## Час і геометрія Shell
 
-`computed`. У [CrossActivityBackAnimation, рядки 345-350](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/libs/WindowManager/Shell/src/com/android/wm/shell/back/CrossActivityBackAnimation.kt#345) ValueAnimator передає `animation.animatedFraction`. Його інтерполятор за замовчуванням є `new AccelerateDecelerateInterpolator()`. Getter повертає `mCurrentFraction`, а перед присвоєнням виконується `fraction = mInterpolator.getInterpolation(fraction)`. Для t у мс маємо u = (1 - cos(pi * clamp(t/450,0,1)))/2, P = EMPHASIZED(u). Непрозорість вихідної сторінки max(1 - 5u, 0) сягає нуля на 132.825 мс. На +80 мс вона становить 0.620. Тонування попередньої сторінки дорівнює 0.8(1-u) для темної теми та 0.2(1-u) для світлої. [ValueAnimator, 145-146](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/core/java/android/animation/ValueAnimator.java#145) · [Getter, 1651-1652](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/core/java/android/animation/ValueAnimator.java#1651) · [Присвоєння, 1677-1678](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/core/java/android/animation/ValueAnimator.java#1677)
+`computed`. У [CrossActivityBackAnimation, рядки 345-350](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/libs/WindowManager/Shell/src/com/android/wm/shell/back/CrossActivityBackAnimation.kt#345) ValueAnimator передає `animation.animatedFraction`. Його інтерполятор за замовчуванням є `new AccelerateDecelerateInterpolator()`. Getter повертає `mCurrentFraction`, а перед присвоєнням виконується `fraction = mInterpolator.getInterpolation(fraction)`. Для t у мс маємо u = (1 - cos(pi * clamp(t/450,0,1)))/2, P = EMPHASIZED(u). Непрозорість вихідної сторінки max(1 - 5u, 0) сягає нуля на 132.825 мс. На +80 мс вона становить 0.620, а центр B1 за правого жесту досягає +4.93 dp. На +100 мс це 0.415 та +13.44 dp (`computed`). На телефоні в B1 на +84.1 мс виміряно +6.10 dp, а в B2 на +99.9 мс +14.35 dp. Тонування попередньої сторінки дорівнює 0.8(1-u) для темної теми та 0.2(1-u) для світлої. [ValueAnimator, 145-146](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/core/java/android/animation/ValueAnimator.java#145) · [Getter, 1651-1652](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/core/java/android/animation/ValueAnimator.java#1651) · [Присвоєння, 1677-1678](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/core/java/android/animation/ValueAnimator.java#1677)
 
 `computed`. Прогрес геометрії q = BACK_GESTURE(callback.progress). Правий жест масштабує вихідну сторінку навколо центра, лівий зсуває її центр на q*(0.075W - 8 dp). Масштаб 1 - 0.15q. Після commit вихідна сторінка прямує до повного розміру з центром у x = leftAtRelease + 96 dp. Попередня сторінка починає зі зсуву -max(96 dp, 0.15 * initialWidth) і масштабу min(0.95, 1 - 2r/H)*(1 - 0.15q). Вона повертається до центра й повного розміру за P. Обидві сторінки додатково масштабуються навколо власного центра пружиною 200/0.75, з початковою швидкістю від Android VelocityTracker. За q < 0.1 нижня межа імпульсу 120. Відсікання при |d| < 0.75 і |v| < 46.875 дає кінцевий стрибок. [Геометрія](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/libs/WindowManager/Shell/src/com/android/wm/shell/back/DefaultCrossActivityBackAnimation.kt#71) · [Пружина і швидкість](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-17.0.0_r2/libs/WindowManager/Shell/src/com/android/wm/shell/back/CrossActivityBackAnimation.kt#329)
 
@@ -26,7 +26,7 @@
 | Жест | Відпускання у відео, с | q на відпусканні | Імпульс | Початковий масштаб попередньої | RMS масштабу / центра dp вихідної | RMS масштабу / центра dp попередньої | RMS яскравості |
 | --- | ---: | ---: | ---: | ---: | --- | --- | ---: |
 | B1, cosine | 3.5853 | .068 | 97 | .8917 | .0008 / .10 | .0011 / .14 | .012 |
-| B1, linear | 3.6197 | .223 | 56 | див. fit | .0049 / 4.54 | .0024 / 1.63 | .109 |
+| B1, linear | 3.6197 | .223 | 56 | .9018 | .0049 / 4.54 | .0024 / 1.63 | .109 |
 | B2, cosine | 7.2957 | .366 | 192 | .8824 | .0013 / .22 | .0013 / .11 | .022 |
 | B2, linear | 7.3367 | .686 | 57 | .8417 | .0008 / 3.60 | .0034 / 2.04 | .120 |
 
@@ -67,3 +67,18 @@
 | 7.746144 | 450.444 | низька кореляція | 1.0000 / -0.00 / 1.000 |
 
 Усі зареєстровані точки, кореляції й оцінені часові початки доступні в [B1 CSV](phone/b1.csv) та [B2 CSV](phone/b2.csv). [Покадрове порівняння з рендером](PHONE_BACK_FRAMES.md) містить інтерполяцію за PTS, похибку ширини і центра окремо для одного фіксованого початку та зсуву всього фільму на один кадр. Тест подає інверсію виміряної геометрії до callback, включно з q=.067/.367. Це реконструкція вводу, а не запис подій пальця. Розмір запасного радіуса тестового вікна і швидкість після дискретизації на 16 мс обмежують збіг масштабу. Модель яскравості відповідає підкладці під окремою вихідною сторінкою.
+
+## Перевірка повного утримання в Movies3
+
+`measured`. На записі 203119 при утриманні зліва у 23.40..24.20 с медіана масштабу .8511 та зсув центра +25.32 dp, кореляція .9991. При утриманні справа у 35.05..35.60 с відповідно .8509 та -0.10 dp, кореляція .9991. Очікування Shell для ширини 448 dp складають .85 і +25.6 / 0 dp (`computed`). Раніше позначене припущення про кінцевий масштаб тепер має вимірювання з обох країв. [Усі 12 перевірок і межі вимірювання](PHONE_CHECKS.md).
+
+Результат критерію 1 dp одночасно для ширини та зсуву центра в межах одного 16-мс кадру (телефон і Compose, `measured`):
+
+- b1 close: 15/19 within one frame and 1 dp in both width and centre at the same time.
+- b1 enter: 34/39 within one frame and 1 dp in both width and centre at the same time.
+- b2 close: 13/25 within one frame and 1 dp in both width and centre at the same time.
+- b2 enter: 23/40 within one frame and 1 dp in both width and centre at the same time.
+
+Найбільші розбіжності припадають на масштаб при відпусканні. У B1 діє програмна нижня межа імпульсу, у B2 відфільтрований і дискретизований вхід дає іншу оцінку швидкості. Для попередньої сторінки радіус фізичного екрана впливає на початковий масштаб; тестове вікно може повернути нуль для цього радіуса. Перевірка спочатку виявила повернення попередньої сторінки у стартову позицію в момент видалення дочірньої. Після виправлення параметри commit зберігаються до передачі сторінки.
+
+Яскравість у вузькій відкритій правій смузі B2 (7.295 с, x=1342..1343 px, y=760..899 px) має каналову медіану 4 рівні RGB проти 25 на нерухомому фоні о 7.80 с, з 10-м і 90-м перцентилями 3..6 та 21..31 (`measured`). Це сумісно із чорним scrim у гамма-кодованих рівнях (приблизно 5). Вимір лише двох стовпців у B1 змішаний із краєм сторінки, його не використано для оцінки scrim.

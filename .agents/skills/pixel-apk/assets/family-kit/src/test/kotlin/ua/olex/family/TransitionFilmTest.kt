@@ -29,7 +29,7 @@ import ua.olex.family.film.FilmSpec
 import ua.olex.family.film.film
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w360dp-h300dp-mdpi")
+@Config(sdk = [35], qualifiers = "w360dp-h300dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class TransitionFilmTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
@@ -38,9 +38,11 @@ class TransitionFilmTest {
     private fun scene(content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            FamilyTheme(dark = false) {
+            FamilyTheme(dark = true) {
                 pageColor = Surfaces.page.toArgb()
-                Box(Modifier.fillMaxSize().background(Surfaces.page)) { content() }
+                CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+                    Box(Modifier.fillMaxSize().background(Surfaces.page)) { content() }
+                }
             }
         }
         compose.mainClock.advanceTimeBy(800)
@@ -54,7 +56,7 @@ class TransitionFilmTest {
                     .background(if (selected == 0) Color.White else Color.DarkGray)) {
                     Text(if (selected == 0) "First page" else "Second page")
                 }
-                Box(Modifier.fillMaxWidth().testTag("bar")) {
+                Box(Modifier.width(180.dp).testTag("bar")) {
                     FamilyNavBar(listOf(NavItem("Home", "home"), NavItem("Apps", "apps")), selected, { selected = it })
                 }
             }
@@ -79,7 +81,9 @@ class TransitionFilmTest {
             PageHost(route, { null }, { if (it == null) 0 else 1 }, { route = null }) { key ->
                 Column(Modifier.fillMaxSize().background(Surfaces.page).padding(16.dp)) {
                     Text(key ?: "Home", style = MaterialTheme.typography.titleLarge)
-                    SwitchRow(RowPlace.Alone, key ?: "Root setting", null, key != null) {}
+                    SwitchRow(RowPlace.Alone, key ?: "Root setting", "Allow notifications", key != null) {}
+                    SwitchRow(RowPlace.Alone, if (key == null) "Sound" else "Vibration", "Use system settings", key == null) {}
+                    SwitchRow(RowPlace.Alone, if (key == null) "Appearance" else "Dark theme", null, key != null) {}
                 }
             }
         }
@@ -92,7 +96,7 @@ class TransitionFilmTest {
                 if (name.endsWith("cancel")) dispatcher.dispatchOnBackCancelled() else dispatcher.onBackPressed()
             }
         }
-        compose.film(FilmSpec(name, "move", 512, pageColor, overshoot = name.endsWith("cancel")), release) {
+        compose.film(FilmSpec(name, "move", 512, pageColor, overshoot = name.endsWith("cancel"), holds = if (predictive) listOf(32 to 112) else emptyList()), release) {
             compose.runOnUiThread {
                 if (predictive) dispatcher.dispatchOnBackStarted(BackEventCompat(0f, 80f, 0f, BackEventCompat.EDGE_LEFT))
                 else route = if (name == "page-forward") "Child" else null
@@ -110,13 +114,13 @@ class TransitionFilmTest {
         val state = FabState().apply { expanded = !expand }
         val dispatch = NestedScrollDispatcher()
         scene {
-            Box(Modifier.fillMaxSize().fabScroll(state)) {
+            Box(Modifier.size(144.dp, 92.dp).testTag("fab-area").background(Surfaces.page).fabScroll(state)) {
                 Box(Modifier.nestedScroll(remember { object : NestedScrollConnection {} }, dispatch)) {
                     FamilyFab("Add", Glyph.ADD, state, {})
                 }
             }
         }
-        compose.film(FilmSpec(if (expand) "fab-expand" else "fab-collapse", "move", 480, pageColor)) {
+        compose.film(FilmSpec(if (expand) "fab-expand" else "fab-collapse", "move", 480, pageColor, region = "fab-area")) {
             compose.runOnUiThread {
                 dispatch.dispatchPreScroll(Offset(0f, if (expand) 24f else -24f), NestedScrollSource.UserInput)
             }
@@ -129,8 +133,14 @@ class TransitionFilmTest {
 
     @Test fun switchToggle() {
         var on by mutableStateOf(false)
-        scene { SwitchRow(RowPlace.Alone, "Alarm", null, on) { on = it } }
-        compose.film(FilmSpec("switch-toggle", "move", 400, pageColor)) { click("Alarm") }
+        scene {
+            Box(Modifier.width(180.dp)) {
+                SwitchRow(RowPlace.Alone, "Alarm", null, on) { on = it }
+                // Transparent fixed crop over the trailing switch. It does not intercept input.
+                Spacer(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).size(60.dp, 44.dp).testTag("thumb"))
+            }
+        }
+        compose.film(FilmSpec("switch-toggle", "move", 400, pageColor, "thumb")) { click("Alarm") }
         check(on)
     }
 
@@ -138,8 +148,8 @@ class TransitionFilmTest {
         var active by mutableStateOf(false)
         val icon = MorphIcons.of(MorphIcons.moving.sorted().first())
         check(icon.onMs > 0)
-        scene { MorphSymbol(icon, active, size = 48.dp) }
-        compose.film(FilmSpec("symbol-gesture", "move", icon.onMs + 80, pageColor, overshoot = true)) {
+        scene { Box(Modifier.size(48.dp).testTag("symbol")) { MorphSymbol(icon, active, size = 48.dp) } }
+        compose.film(FilmSpec("symbol-gesture", "move", icon.onMs + 80, pageColor, "symbol", overshoot = true)) {
             compose.runOnUiThread { active = true }
         }
     }
@@ -148,6 +158,7 @@ class TransitionFilmTest {
         val messages = Messages()
         scene {
             Box(Modifier.fillMaxSize()) {
+                Spacer(Modifier.align(Alignment.BottomCenter).padding(bottom = 90.dp).fillMaxWidth().height(64.dp).testTag("message-area"))
                 FamilyFab("Add", Glyph.ADD, rememberFabState(), {}, Modifier.align(Alignment.BottomEnd))
                 MessageHost(messages, above = 90.dp, modifier = Modifier.align(Alignment.BottomCenter))
             }
@@ -156,7 +167,7 @@ class TransitionFilmTest {
             compose.runOnUiThread { messages.show("Saved") }
             compose.mainClock.advanceTimeBy(400)
         }
-        compose.film(FilmSpec(if (dismiss) "snackbar-out" else "snackbar-in", "move", 420, pageColor)) {
+        compose.film(FilmSpec(if (dismiss) "snackbar-out" else "snackbar-in", "move", 420, pageColor, "message-area")) {
             if (dismiss) {
                 val action = compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss))
                     .fetchSemanticsNode().config[SemanticsActions.Dismiss].action
@@ -170,15 +181,15 @@ class TransitionFilmTest {
 
     @Test fun choiceChange() {
         var option by mutableIntStateOf(0)
-        scene { ConnectedChoice(listOf("One", "Two"), option, { option = it }) }
-        compose.film(FilmSpec("choice-change", "move", 420, pageColor)) { click("Two") }
+        scene { ConnectedChoice(listOf("One", "Two"), option, { option = it }, Modifier.testTag("choices")) }
+        compose.film(FilmSpec("choice-change", "move", 420, pageColor, "choices")) { click("Two") }
         check(option == 1)
     }
 
     @Test fun numberTick() {
         var number by mutableStateOf("19")
-        scene { RollingNumber(number, MaterialTheme.typography.displayLarge) }
-        compose.film(FilmSpec("number-tick", "move", 420, pageColor, overshoot = true)) {
+        scene { Box(Modifier.size(84.dp, 72.dp).testTag("digits")) { RollingNumber(number, MaterialTheme.typography.displayLarge) } }
+        compose.film(FilmSpec("number-tick", "move", 420, pageColor, "digits", overshoot = true)) {
             compose.runOnUiThread { number = "20" }
         }
     }

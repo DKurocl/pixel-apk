@@ -1,5 +1,5 @@
 2026-12-06
-Next: Prove L1 to L7 frame by frame, including deliberately broken variants.
+Next: Read the temporary-fixture CI report, remove the test-only fixture and retain the production regressions.
 
 # Kit motion
 
@@ -18,7 +18,7 @@ Next: Prove L1 to L7 frame by frame, including deliberately broken variants.
 | 2.5 | implemented | Style sections 10 and 13 and the skill Checks list now route to both validators. |
 | 3.1 | implemented | Loading design below defines types, final bounds, timing ownership, cache, retry, transient errors and late fields. |
 | 3.2 | implemented | Load.kt, FamilyMotion.kt and Buttons.kt implement the state contract. Existing FamilyButton callers compile in Design Lab. |
-| 3.3 | open | |
+| 3.3 | controls submitted | Nine production tests pass and nine repetitions reject a temporary, deliberately broken screen in test sources. The CI report captures each failing assertion as LOAD_CONTROL. |
 | 3.4 | open | |
 | 3.5 | open | |
 | 3.6 | open | |

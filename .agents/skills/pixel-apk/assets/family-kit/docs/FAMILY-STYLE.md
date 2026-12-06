@@ -17,8 +17,8 @@ module; never write a second version of a row, a switch, a bar or an icon.
   controls on rows `surfaceContainerHigh`. Light: page `surfaceContainer`, rows `surfaceBright`,
   controls `surfaceContainerHighest`. Layers are told apart by tone only: no shadows, except a floating
   bar or card (3 to 4 dp).
-- **Shape and space**: page gutter 16 dp; rows in a group 2 dp apart; group outer corners 28 dp, inner
-  corners 4 dp; row minimum height 72 dp; covers 16 dp radius.
+- **Shape and space**: page gutter 16 dp; rows in a group 2 dp apart; Settings row group outer corners 20 dp, inner
+  corners 4 dp; standalone cards 28 dp; row minimum height 72 dp; covers 16 dp radius.
 - **Icons**: Material Symbols Outlined (the cut Google's own apps use: square line ends and corners), wght 400, FILL 0 at rest and FILL 1 when chosen or on.
 - **No idle animation.** Everything moves because the user did something; nothing loops. In Battery
   Saver decoration snaps (`LocalPowerSave`).

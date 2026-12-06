@@ -45,7 +45,7 @@ internal object FamilyMotion {
     // motion: MM-02 measured google-motion.md#8
     const val pillFade = 40
     // motion: MM-02 fit google-motion.md#8
-    val pillSpring = spring<Float>(dampingRatio = 1.2f, stiffness = 2200f)
+    val pillSpring = spring<Float>(dampingRatio = 1.2f, stiffness = 2300f)
     // motion: MM-04 platform https://android.googlesource.com/platform/frameworks/support/+/bacd394bc5be186756fbef533089f6bed368a526/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/MotionTokens.kt
     val accelerate = exit.compose
     // motion: MM-06 needs-measurement none

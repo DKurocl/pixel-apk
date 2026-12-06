@@ -88,7 +88,7 @@ special cases. Where they disagree, copy Settings, then Clock.
 
 Layout read from stills (newest apps):
 
-1. Every row is its own block: outer corners about 24 dp, inner about 4 dp, gap about 3 dp (Settings, Contacts, Clock, Messages).
+1. Every row is its own block: Settings row groups measure 20 dp outside, with 4 dp inner corners and 2 dp gaps. Independent Clock timer cards measure 28 dp. See google-spacing.md.
 2. Section title: small primary text above the group.
 3. Top bar: title about 22 sp regular (Clock tabs, Settings pages); back in a round tonal button. A root may put a search pill with the
    avatar there instead (Settings, Contacts, Messages). No 28 sp or larger titles.

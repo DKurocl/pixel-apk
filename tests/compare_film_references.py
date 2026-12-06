@@ -55,6 +55,7 @@ def width_table(label, clock, samples, kit_origin, clock_origin, ink):
     table(["Clock from ink ms", "Age ms", "Kit from ink ms", "Interpolated kit dp",
            "Clock dp", "Kit minus Clock dp", "Within 1 dp"], result)
     print(f"{label}: {sum(row[-1] for row in result)}/{len(result)} within 1 dp at matched age.")
+    return all(row[-1] for row in result)
 
 
 def bar(root):
@@ -70,7 +71,9 @@ def bar(root):
     # Ignore the instantaneous width change on selection, before the spring is armed.
     kit_motion_start = next(t0 for (t0, w0), (_, w1) in zip(samples, samples[1:]) if w1 > w0)
     width_table("First visible alignment", clock, samples, new_start, 26, ink)
-    width_table("Motion start alignment", clock, samples, kit_motion_start, 30, ink)
+    all_widths_match = width_table("Motion start alignment", clock, samples, kit_motion_start, 30, ink)
+    if not all_widths_match or abs((kit_motion_start - ink) - 30) > 1000 / 120:
+        raise AssertionError("Clock motion-start tolerance: 1 dp at every PTS and one phone frame at onset")
 
     # Keep the earlier discrete-frame joint tolerance as a separately identified diagnostic.
     comparisons = []

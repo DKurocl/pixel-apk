@@ -98,7 +98,7 @@ private fun NavTab(item: NavItem, selected: Boolean, onClick: () -> Unit, modifi
         if (selected) {
             // Measured frame by frame on Clock (120 Hz): the ink changes at once; about 28 ms later the new pill shows at about the icon's width
             // and full height, fades in over 40 ms while it grows sideways to 56 dp, done at about 170 ms (a least-squares fit gives a spring of
-            // stiffness 2200, damping 1.2, from 12 dp, 30 ms late).
+            // stiffness 2300, damping 1.2, from 12 dp, 30 ms late).
             // The effect starts a frame after the ink changes and an animation shows its first step a frame after it starts, so 12 ms here
             // lands the first visible pill at about +26 ms on a 120 Hz screen, as on Clock.
             if (alpha.value <= 0f) width.snapTo(0f)

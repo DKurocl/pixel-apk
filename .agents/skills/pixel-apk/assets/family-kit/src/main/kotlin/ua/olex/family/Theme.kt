@@ -117,6 +117,7 @@ object Surfaces {
 object UiTokens {
     val pageGutter = 16.dp
     val rowGap = 2.dp
+    val rowOuterCorner = 20.dp
     val outerCorner = 28.dp
     val innerCorner = 4.dp
     val rowMinHeight = 72.dp

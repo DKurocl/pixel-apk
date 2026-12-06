@@ -10,6 +10,32 @@ internal object FamilyMotion {
     const val minShow = 200L
     // motion: MM-15 choice none
     const val showAfter = 150L
+    // motion: MM-04 platform motion-sources.md#7
+    val activityOffset = 96.dp
+    // motion: MM-04 platform motion-sources.md#7
+    const val activityTravel = 450
+    // motion: MM-04 platform motion-sources.md#7
+    const val activityFade = 83
+    // motion: MM-04 platform motion-sources.md#7
+    const val activityOpenFadeDelay = 50
+    // motion: MM-05 platform motion-sources.md#9
+    const val activityCloseFadeDelay = 35
+    // motion: MM-06 platform motion-sources.md#14
+    val backGestureCurve by lazy { android.view.animation.PathInterpolator(.1f, .1f, 0f, 1f) }
+    // motion: MM-04 platform motion-sources.md#7
+    val positionCurve by lazy { android.view.animation.PathInterpolator(android.graphics.Path().apply {
+        moveTo(0f, 0f)
+        cubicTo(.05f, 0f, .133333f, .06f, .166666f, .4f)
+        cubicTo(.208333f, .82f, .25f, 1f, 1f, 1f)
+    }) }
+    // motion: MM-04 platform motion-sources.md#7
+    val activityEasing = androidx.compose.animation.core.Easing { fraction -> positionCurve.getInterpolation(fraction) }
+    // motion: MM-06 platform motion-sources.md#12
+    const val commitStiffness = 200.0
+    // motion: MM-06 platform motion-sources.md#12
+    const val commitDamping = .75
+    // motion: MM-06 platform motion-sources.md#32
+    const val commitDurationMs = 450
     // motion: MM-04 eye google-motion.md#6
     val pageOffset = 48.dp
     // motion: MM-04 eye google-motion.md#6

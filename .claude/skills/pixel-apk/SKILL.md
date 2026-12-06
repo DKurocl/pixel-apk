@@ -30,6 +30,10 @@ Use genuine M3E components through `:family`, dynamic color, accessible semantic
 
 Keep canonical repository copy in .agents/skills/pixel-apk. Use sync_skill_dirs.sh or .ps1 to create the Claude copy without clobbering existing files. Preserve root instructions and add one pointer line to AGENTS.md and CLAUDE.md. Repository export and ChatGPT installation are separate statuses.
 
+## Checks
+
+- After changing a transition, run the kit film tests and `scripts/flicker_scan.py film` to check individual frames, resting pictures and stable bounds. For phone recordings use the timestamped video mode in [flicker-check.md](references/flicker-check.md).
+
 ## Resources
 
 The archive includes a standalone QuickFocus reference project at examples/quickfocus. Its README covers the device checks and the manual promotion of a signed CI artifact into an Obtainium release. Treat it as uncompiled until CI produces evidence.

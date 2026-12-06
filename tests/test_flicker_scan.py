@@ -2,6 +2,10 @@
 from pathlib import Path
 import sys
 import unittest
+import json
+import shutil
+import subprocess
+import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/".agents/skills/pixel-apk/scripts"))
 import flicker_scan as scan
@@ -80,6 +84,23 @@ class Controls(unittest.TestCase):
 
     def test_tag_shift(self):
         self.verify(self.mix([0,.25,.5,.75,1]),["R8"],shift=2)
+
+
+class PhoneRecording(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "ffmpeg and ffprobe required")
+    def test_known_blink_packet(self):
+        with tempfile.TemporaryDirectory() as temp:
+            clip=Path(temp)/"blink.mkv"
+            report=Path(temp)/"scan.json"
+            # Nonuniform packet spacing after frame four exercises timestamp-based decoding.
+            subprocess.run(["ffmpeg","-nostdin","-v","error","-f","lavfi","-i",
+                            "color=black:s=96x64:r=25:d=0.4",
+                            "-vf","drawbox=x=10:y=10:w=62:h=36:color=white:t=fill:enable='eq(n,6)',setpts='PTS+if(gte(N,4),2,0)'",
+                            "-fps_mode","passthrough","-c:v","ffv1",str(clip)],check=True)
+            rc=scan.main(["video",str(clip),"--from","0","--to","0.6","--json",str(report)])
+            self.assertEqual(1,rc)
+            result=json.loads(report.read_text())[0]
+            self.assertEqual([(6,320)],[(i["frame"],round(i["t_ms"])) for i in result["violations"] if i["rule"]=="R3"])
 
 
 if __name__=="__main__":

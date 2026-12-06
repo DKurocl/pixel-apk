@@ -17,8 +17,11 @@ def main(report_path, findings_path):
     for film in films:
         for issue in film["violations"]:
             window = findings.get(film["name"], {}).get(issue["rule"])
+            # R9 measures the length of a stall in frames. A shorter stall at
+            # an already reviewed timestamp is an improvement; zero removes it.
+            low = 0 if issue["rule"] == "R9" else (window or {}).get("minimum", 0)
             allowed = (window and window["from_ms"] <= issue["t_ms"] <= window["to_ms"]
-                       and window.get("minimum", 0) <= issue["value"] <= window.get("maximum", 1))
+                       and low <= issue["value"] <= window.get("maximum", 1))
             print("REVIEWED" if allowed else "NEW", film["name"], issue)
             if not allowed: failed = True
     missing = set(findings) - {film["name"] for film in films}

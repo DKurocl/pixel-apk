@@ -68,3 +68,7 @@ For compressed or anti-aliased references, first measure repeat captures of the 
 ## Compare the gesture
 
 Clock ink, pill width, content motion and Shadow or scrim opacity are separate signals. For films use the [frame checks](flicker-check.md) and the [Pixel measurements](pixel-measurements.md). Read original timestamps, match the display configuration, and compare the two layers of a Back gesture separately. Keep the candidate's fitted values distinct from measurements of a target device. A passed screenshot comparison describes the chosen state and region. State coverage for dark mode, large text, committed gestures and cancelled gestures separately.
+
+## Generated app film and storage proof
+
+For a tabbed app, adapt GalleryTest.appTabFilm from the counter starter to the label of one real incoming tab. Run the app module's test and then scripts/app_bar.py on build/reports/app-tab-film. The capture records the app's cropped tab and virtual times. Report common label origin and first visible origin; retain missing widths when the capsule is transparent. The family test alone reads its pre-visibility spring. Distinguish an app-level result from an inherited component check. For a directory edit, PersistenceTest runs the actual MainActivity and verifies its normal storage again after recreation.

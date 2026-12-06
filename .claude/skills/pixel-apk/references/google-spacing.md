@@ -127,7 +127,9 @@ Measured PTS 0.903844 s.
 
 | Surface | Bounding edges (px) | Size (dp) | Clipping at scan boundary |
 | --- | --- | --- | --- |
-| dialog | unresolved at the three thresholds | | |
+| dialog | 216, 810, 1128, 2310 | 304.0 x 500.0 | none |
+
+Five vertical scans and three horizontal scans agree at each of the three colour thresholds. This outline includes the whole time picker.
 
 ## clock-fab
 
@@ -140,3 +142,7 @@ Measured PTS 2.773656 s.
 The Clock icon-only FAB corner at (1056, 2440) px measures 23.95, 24.00 and 24.10 dp at 40, 50 and 60 percent contrast. The half-contrast radial RMS is 0.208 px.
 
 The adjoining Settings rows have a measured vertical gap of (590 - 584) / 3 = 2 dp and horizontal gutters of 48 / 3 = 16 dp. Curves from the video are sufficient to distinguish 20 and 28 dp. Weight, tracking and layout baselines cannot be uniquely inferred from the surface contours.
+
+## Text roles
+
+Five public labels were fitted against the kit's bundled variable font. pixel-text.json records their crop coordinates, ink edges, inferred font size, weight, tracking, baseline and mask overlap. The fit does not expose a private label. On the Settings display row, the kit and phone title ink now have identical width and height. Summary width differs by 1 px. Both rested baselines match the fitted reference. The section title has only 0.55 mask overlap; it cannot certify a font weight. The Clock label remains 11 sp. Original colour values cannot be recovered within two levels from this lossy source.

@@ -114,6 +114,7 @@ def read_film(folder):
     np, Image = libraries()
     spec = json.loads((folder/"spec.json").read_text(encoding="utf8"))
     records = json.loads((folder/"frames.json").read_text(encoding="utf8"))
+    if isinstance(records, dict): records = records["frames"]
     if spec["kind"] not in ("cut", "move") or not math.isfinite(spec["settle_ms"]) or spec["settle_ms"] < 0:
         raise ValueError("Invalid film specification")
     if len(spec["page"]) != 3 or not all(0 <= v <= 255 for v in spec["page"]):

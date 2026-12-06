@@ -203,6 +203,7 @@ fun MorphSymbol(icon: MorphIcon, active: Boolean, modifier: Modifier = Modifier,
         time.animateTo(1f, tween(icon.onMs, easing = LinearEasing))
         handing.value = false
     }
+    LocalMotionProbe.current?.observe("symbol:" + icon.name) { mapOf("fill" to fill.value, "phase" to time.value) }
     val path = remember { Path() }
     val now = remember { FloatArray(n * 6) }
     val paint = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG) }

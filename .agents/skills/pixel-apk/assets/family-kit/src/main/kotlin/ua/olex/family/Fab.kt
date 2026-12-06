@@ -6,6 +6,10 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.testTag
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +47,14 @@ fun Modifier.fabScroll(state: FabState): Modifier = nestedScroll(object : Nested
 @Composable
 fun FamilyFab(label: String, glyph: Glyph, state: FabState, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val haptics = rememberHaptics()
-    ExtendedFloatingActionButton(text = { Text(label) }, icon = { Symbol(glyph) }, onClick = { haptics.tick(); onClick() }, expanded = state.expanded,
-        modifier = modifier.padding(16.dp).semantics { contentDescription = label })
+    val probe = LocalMotionProbe.current
+    ExtendedFloatingActionButton(text = {
+        if (probe == null) Text(label) else {
+            val ink = LocalContentColor.current.toArgb()
+            val paper = FloatingActionButtonDefaults.containerColor.toArgb()
+            probe.observe("fabLabelColors") { mapOf("ink" to ink, "paper" to paper) }
+            Text(label, Modifier.testTag("film-fab-label"))
+        }
+    }, icon = { Symbol(glyph) }, onClick = { haptics.tick(); onClick() }, expanded = state.expanded,
+        modifier = modifier.padding(16.dp).then(if (probe == null) Modifier else Modifier.testTag("film-fab")).semantics { contentDescription = label })
 }

@@ -32,6 +32,7 @@ class Messages {
 @Composable
 fun MessageHost(messages: Messages, above: Dp = 0.dp, modifier: Modifier = Modifier) {
     val state = remember { SnackbarHostState() }
+    LocalMotionProbe.current?.observe("message") { mapOf("present" to if (state.currentSnackbarData == null) 0 else 1) }
     LaunchedEffect(messages) {
         messages.queue.receiveAsFlow().collectLatest { text ->
             state.showSnackbar(text)

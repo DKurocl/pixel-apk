@@ -146,7 +146,7 @@ class TransitionFilmTest {
             }
         }
         val dispatcher = compose.activity.onBackPressedDispatcher
-        compose.film(FilmSpec(name, "move", 576, pageColor, collection = "phone-films"), probe, atTime = { time ->
+        compose.film(FilmSpec(name, "move", 576, pageColor, holds = listOf(64 to 192), collection = "phone-films"), probe, atTime = { time ->
             if (time == 32L) compose.runOnUiThread {
                 dispatcher.dispatchOnBackProgressed(BackEventCompat(224f, 500f, 1f, edge, time))
             }

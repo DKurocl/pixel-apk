@@ -134,3 +134,9 @@ container transform for cards (Clock grows an alarm card in place in about 300 m
 1. It is built from `:family` parts only.
 2. A design gallery render of it (light, dark, 200 % font) is looked at and attached to the report.
 3. Anything the kit does not have is added to the kit and the Lab first, then used.
+
+## Status and detail pages
+
+Use `HeroCard` for the current state and `StatTile` for a labelled reading. Use `Status.good()`,
+`Status.warn()` and `Status.bad()` for semantic status colours, with a visible description and the matching ink.
+Use `PageHost` for a hierarchy with predictive Back and saved state. Route keys must have stable, unique string forms.

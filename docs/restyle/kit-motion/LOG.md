@@ -1,5 +1,5 @@
 2026-12-06
-Next: Stop after Part 4. Await owner recordings and decisions.
+Next: Trace Android 17 application callback delivery and compare a PageHost proposal with MDC and Shell.
 
 # Kit motion
 
@@ -34,6 +34,8 @@ Next: Stop after Part 4. Await owner recordings and decisions.
 | 4.5 | done | Prioritized recording scenarios, 120 Hz dark originals, precise gestures and durations in KIT_MOTION.md. `6cb71fd`. [Check skill 47678582097](https://github.com/DKurocl/pixel-apk/actions/runs/47678582097) [Scaffold gallery 47678582102](https://github.com/DKurocl/pixel-apk/actions/runs/47678582102) |
 | 4.4b | done | All used R1 and R2 leads grouped by numbered first-party entries; unverified leads explicitly listed. `343cf4b`. [Check skill 47678566893](https://github.com/DKurocl/pixel-apk/actions/runs/47678566893) |
 | 4.5b | done | 12 independently calculated comparisons plus the three film questions and later physical trace. `6cb71fd`. [Check skill 47678582097](https://github.com/DKurocl/pixel-apk/actions/runs/47678582097) [Scaffold gallery 47678582102](https://github.com/DKurocl/pixel-apk/actions/runs/47678582102) |
+| 5.1 | implemented | Both bar alignments below; same-age interpolation over real kit frames. |
+| 5.2 | open | App callback evidence and PageHost proposal. |
 
 ## Baseline
 
@@ -366,3 +368,43 @@ The report includes the 12 R1 comparisons, the page double exposure, switch colo
 ## Small-gesture follow-up from the downloaded CI frames
 
 Measured on the original symbol-gesture PNGs of run 47677625647, density 3. Using the midpoint between background and full glyph contrast, split the first frame into three occupied column bands (24..47, 60..83, 96..119 px). The top row at rest is 54, 24, 78 px respectively. Its smallest y is 50, 19, 76 px. The tops move up 4, 5 and 2 px. R0 still flags the whole-icon mean. This proves that the sampled silhouette moves and illustrates why the full-region scan cannot certify the gesture's shape.
+
+## Bar alignment follow-up (5.1)
+
+Measured kit widths from the 16 ms film. Clock widths are the existing section 8 readings. Both tables use linear interpolation at equal age and compare full precision against 1 dp. Kit motion origin is the selected-width plateau before spring growth. Clock +30 ms is the fitted spring origin in Nav.kt; its first faint ink at +26 ms is a separate observation.
+
+First visible alignment: kit +48 ms, Clock +26 ms from ink.
+
+| Clock from ink ms | Age ms | Kit from ink ms | Interpolated kit dp | Clock dp | Kit minus Clock dp | Within 1 dp |
+| --- | --- | --- | --- | --- | --- | --- |
+| 66 | 40 | 88 | 40.878 | 32 | +8.878 | False |
+| 75 | 49 | 97 | 44.066 | 36 | +8.066 | False |
+| 84 | 58 | 106 | 46.323 | 41 | +5.323 | False |
+| 93 | 67 | 115 | 48.334 | 44 | +4.334 | False |
+| 101 | 75 | 123 | 49.685 | 46 | +3.685 | False |
+| 109 | 83 | 131 | 50.869 | 47 | +3.869 | False |
+| 118 | 92 | 140 | 51.889 | 49 | +2.889 | False |
+| 127 | 101 | 149 | 52.720 | 50 | +2.720 | False |
+| 143 | 117 | 165 | 53.807 | 53 | +0.807 | True |
+| 159 | 133 | 181 | 54.534 | 54 | +0.534 | True |
+| 185 | 159 | 207 | 55.247 | 55.7 | -0.453 | True |
+| 193 | 167 | 215 | 55.375 | 56 | -0.625 | True |
+First visible alignment: 4/12 within 1 dp at matched age.
+
+Motion start alignment: kit +32 ms, Clock +30 ms from ink.
+
+| Clock from ink ms | Age ms | Kit from ink ms | Interpolated kit dp | Clock dp | Kit minus Clock dp | Within 1 dp |
+| --- | --- | --- | --- | --- | --- | --- |
+| 66 | 36 | 68 | 31.732 | 32 | -0.268 | True |
+| 75 | 45 | 77 | 36.388 | 36 | +0.388 | True |
+| 84 | 54 | 86 | 40.143 | 41 | -0.857 | True |
+| 93 | 63 | 95 | 43.448 | 44 | -0.552 | True |
+| 101 | 71 | 103 | 45.570 | 46 | -0.430 | True |
+| 109 | 79 | 111 | 47.576 | 47 | +0.576 | True |
+| 118 | 88 | 120 | 49.178 | 49 | +0.178 | True |
+| 127 | 97 | 129 | 50.643 | 50 | +0.643 | True |
+| 143 | 113 | 145 | 52.417 | 53 | -0.583 | True |
+| 159 | 129 | 161 | 53.605 | 54 | -0.395 | True |
+| 185 | 155 | 187 | 54.738 | 55.7 | -0.962 | True |
+| 193 | 163 | 195 | 54.975 | 56 | -1.025 | False |
+Motion start alignment: 11/12 within 1 dp at matched age.

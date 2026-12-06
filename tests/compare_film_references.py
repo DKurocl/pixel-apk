@@ -35,6 +35,28 @@ def read(root, name):
     return json.loads((root / name / "frames.json").read_text(encoding="utf8"))["frames"]
 
 
+def interpolated_width(samples, time):
+    for (left, w0), (right, w1) in zip(samples, samples[1:]):
+        if left <= time <= right:
+            fraction = (time - left) / (right - left)
+            return w0 + fraction * (w1 - w0)
+    raise ValueError(f"Width comparison outside film at {time} ms")
+
+
+def width_table(label, clock, samples, kit_origin, clock_origin, ink):
+    print(f"{label}: kit +{kit_origin - ink} ms, Clock +{clock_origin} ms from ink.")
+    result = []
+    for time, width in clock:
+        age = time - clock_origin
+        sampled_at = kit_origin + age
+        value = interpolated_width(samples, sampled_at)
+        delta = value - width
+        result.append((time, age, sampled_at - ink, f"{value:.3f}", width, f"{delta:+.3f}", abs(delta) <= 1))
+    table(["Clock from ink ms", "Age ms", "Kit from ink ms", "Interpolated kit dp",
+           "Clock dp", "Kit minus Clock dp", "Within 1 dp"], result)
+    print(f"{label}: {sum(row[-1] for row in result)}/{len(result)} within 1 dp at matched age.")
+
+
 def bar(root):
     rows = [(f["t_ms"], f["values"]["tab:Home"], f["values"]["tab:Apps"]) for f in read(root,"tab-bar")]
     ink = next(t for t,_,new in rows if new["selected"])
@@ -44,6 +66,13 @@ def bar(root):
     table(["From ink ms","Old opacity","New width dp","New opacity"],
           [(t-ink, round(old["opacity"],3), round(new["widthDp"],2), round(new["opacity"],3)) for t,old,new in rows])
     clock = [(66,32),(75,36),(84,41),(93,44),(101,46),(109,47),(118,49),(127,50),(143,53),(159,54),(185,55.7),(193,56)]
+    samples = [(t, new["widthDp"]) for t, _, new in rows if t >= ink]
+    # Ignore the instantaneous width change on selection, before the spring is armed.
+    kit_motion_start = next(t0 for (t0, w0), (_, w1) in zip(samples, samples[1:]) if w1 > w0)
+    width_table("First visible alignment", clock, samples, new_start, 26, ink)
+    width_table("Motion start alignment", clock, samples, kit_motion_start, 30, ink)
+
+    # Keep the earlier discrete-frame joint tolerance as a separately identified diagnostic.
     comparisons = []
     for ct,cw in clock:
         age = ct-26
@@ -51,6 +80,7 @@ def bar(root):
         candidates = [(abs(new["widthDp"]-cw),abs((t-new_start)-age),t,new) for t,_,new in rows if abs((t-new_start)-age) <= 16]
         dw,dt,t,new = min(candidates,key=lambda c:c[:2])
         comparisons.append((ct,age,t-new_start,round(new["widthDp"],2),cw,round(new["widthDp"]-cw,2),dw<=1))
+    print("Historical first-visible comparison: best width within a 16 ms time window.")
     table(["Clock from ink","Clock age","Kit age","Kit dp","Clock dp","Delta dp","Within 16 ms and 1 dp"],comparisons)
     print("Aligned width samples inside the joint tolerance: %d/%d." % (sum(r[-1] for r in comparisons), len(comparisons)))
 

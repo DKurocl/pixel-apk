@@ -41,7 +41,7 @@ def compare(original, preview, name):
         mdc = geometry(1 - .1*q, 10*q, 1)
         shell = geometry(1 - .15*q, 19*q, 1)
         if phase == "commit":
-            f = min(1, age / 450)
+            f = (1 - math.cos(math.pi * min(1, age / 450))) / 2
             e = emphasized(f)
             shell = geometry(.85 + .15*e, 19 + 123*e, max(0, 1 - 5*f))
             mdc = "host"

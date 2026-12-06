@@ -1,86 +1,202 @@
 --- a/family/src/main/kotlin/ua/olex/family/PageHost.kt
 +++ b/family/src/main/kotlin/ua/olex/family/PageHost.kt
-@@ -1,5 +1,7 @@
+@@ -1,5 +1,14 @@
  package ua.olex.family
 
 +import android.graphics.Path
++import android.os.SystemClock
++import android.view.MotionEvent
++import android.view.RoundedCorner
++import android.view.VelocityTracker
 +import android.view.animation.PathInterpolator
++import androidx.compose.runtime.withFrameNanos
++import androidx.compose.ui.platform.LocalView
++import kotlin.math.*
  import androidx.activity.BackEventCompat
  import androidx.activity.compose.PredictiveBackHandler
  import androidx.compose.animation.AnimatedContent
-@@ -71,6 +73,13 @@
+@@ -71,6 +80,19 @@
      }
      val drag = remember { Animatable(0f) }
      val lift = remember { Animatable(0f) }
-+    val release = remember { Animatable(0f) }
 +    val gestureCurve = remember { PathInterpolator(.1f, .1f, 0f, 1f) }
-+    val commitCurve = remember { PathInterpolator(Path().apply {
++    val positionCurve = remember { PathInterpolator(Path().apply {
 +        moveTo(0f, 0f)
 +        cubicTo(.05f, 0f, .133333f, .06f, .166666f, .4f)
 +        cubicTo(.208333f, .82f, .25f, 1f, 1f, 1f)
 +    }) }
++    var easedTime by remember { mutableStateOf(0f) }
++    var flingScale by remember { mutableStateOf(1f) }
++    val insets = LocalView.current.rootWindowInsets
++    val radiusPx = listOf(RoundedCorner.POSITION_TOP_LEFT, RoundedCorner.POSITION_TOP_RIGHT,
++        RoundedCorner.POSITION_BOTTOM_LEFT, RoundedCorner.POSITION_BOTTOM_RIGHT)
++        .maxOf { insets?.getRoundedCorner(it)?.radius ?: 0 }.toFloat()
++    val scrim = if (LocalFamilyDark.current) .8f else .2f
      var fromRight by remember { mutableStateOf(false) }
      var committedFrom by remember { mutableStateOf<K?>(null) }
      var navigationGeneration by remember { mutableIntStateOf(0) }
-@@ -89,8 +98,8 @@
+@@ -81,16 +103,43 @@
+     val still = decorationOff
+     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+     PredictiveBackHandler(enabled = current != null) { events ->
++        val tracker = VelocityTracker.obtain()
++        var downTime = -1L
+         var startY = Float.NaN
+         try {
+             events.collect { e ->
+                 fromRight = e.swipeEdge == BackEventCompat.EDGE_RIGHT
+                 if (startY.isNaN()) startY = e.touchY
                  lift.snapTo(e.touchY - startY)
-                 drag.snapTo(if (still) 0f else e.progress)
-             }
+-                drag.snapTo(if (still) 0f else e.progress)
+-            }
 -            // Committed: finish the shrink and fade, then show the page before it without a slide of its own.
 -            if (!still && drag.value > 0f) drag.animateTo(1.35f, tween(FamilyMotion.backCommit, easing = FamilyMotion.accelerate))
-+            // Stop moving the outgoing page once the Shell fade would make it transparent.
-+            if (!still && drag.value > 0f) release.animateTo(1f, tween(90, easing = LinearEasing))
++                val pull = gestureCurve.getInterpolation(e.progress.coerceIn(0f, 1f))
++                val time = e.frameTimeMillis.takeIf { it > 0 } ?: SystemClock.uptimeMillis()
++                if (downTime < 0) downTime = time
++                val event = MotionEvent.obtain(downTime, time, MotionEvent.ACTION_MOVE, pull, 0f, 0)
++                tracker.addMovement(event)
++                event.recycle()
++                drag.snapTo(if (still) 0f else pull)
++            }
++            if (!still && drag.value > 0f) {
++                tracker.computeCurrentVelocity(1000)
++                val minimum = if (drag.value < .1f) 120f else 0f
++                val speed = (tracker.xVelocity * 30f).coerceIn(minimum, 1000f)
++                val start = withFrameNanos { it }
++                var atRest = false
++                do {
++                    val seconds = withFrameNanos { (it - start) / 1_000_000_000.0 }
++                    val t = (seconds / .450).coerceIn(0.0, 1.0)
++                    easedTime = ((1.0 - cos(PI * t)) / 2.0).toFloat()
++                    if (!atRest) {
++                        val decay = .75 * sqrt(200.0)
++                        val frequency = sqrt(200.0 - decay * decay)
++                        val envelope = -speed * exp(-decay * seconds)
++                        val d = envelope * sin(frequency * seconds) / frequency
++                        val v = envelope * cos(frequency * seconds) - decay * d
++                        atRest = abs(d) < .75 && abs(v) < 46.875
++                        flingScale = if (atRest) 1f else min(1f, (1.0 + d / 100.0).toFloat())
++                    }
++                } while (t < 1.0)
++            }
              // Start a settled transition at the destination. Reusing the old transition could
              // draw the outgoing child for one frame after the parent was already visible.
              committedFrom = current
-@@ -98,6 +107,7 @@
-             navigationGeneration++
-         } catch (c: CancellationException) {
-             kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
-+                release.snapTo(0f)
-                 launch { drag.animateTo(0f, FamilyMotion.backCancel) }
+@@ -102,6 +151,10 @@
                  launch { lift.animateTo(0f, FamilyMotion.backCancel) }
              }
-@@ -109,6 +119,7 @@
-         if (arrived) {
-             drag.snapTo(0f)
-             lift.snapTo(0f)
-+            release.snapTo(0f)
-             committedFrom = null
+             throw c
++        } finally {
++            tracker.recycle()
++            easedTime = 0f
++            flingScale = 1f
          }
      }
-@@ -124,21 +135,25 @@
+     val arrived = committedFrom != null && current != committedFrom
+@@ -122,28 +175,39 @@
+         CompositionLocalProvider(LocalPageEnter provides PageEnter.NONE) {
+             // Under the page being pulled away: the one Back leads to.
              if (peeking) Box(Modifier.fillMaxSize()) {
-                 probe?.observe("under:" + (backFrom(current) ?: "root")) {
-                     mapOf("opacity" to 1f, "offsetXdp" to 0f, "offsetYdp" to 0f, "scale" to 1f,
+-                probe?.observe("under:" + (backFrom(current) ?: "root")) {
+-                    mapOf("opacity" to 1f, "offsetXdp" to 0f, "offsetYdp" to 0f, "scale" to 1f,
 -                        "shadeOpacity" to 0.16f * (1f - drag.value.coerceIn(0f, 1f)))
-+                        "shadeOpacity" to 0.16f * (1f - gestureCurve.getInterpolation(drag.value.coerceIn(0f, 1f))) * (1f - release.value))
-                 }
-                 pageFor(backFrom(current))
+-                }
+-                pageFor(backFrom(current))
 -                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.16f * (1f - drag.value.coerceIn(0f, 1f)))))
-+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.16f * (1f - gestureCurve.getInterpolation(drag.value.coerceIn(0f, 1f))) * (1f - release.value))))
++                val under = if (probe == null) null else remember { mutableMapOf<String, Number>() }
++                probe?.observe("under:" + (backFrom(current) ?: "root")) { under!!.toMap() }
++                Box(Modifier.fillMaxSize().graphicsLayer {
++                    val travel = positionCurve.getInterpolation(easedTime)
++                    val initial = min(.95f, (1f - 2f * radiusPx / size.height).coerceAtLeast(0f))
++                    val startScale = initial * (1f - .15f * drag.value)
++                    scaleX = (startScale + (1f - startScale) * travel) * flingScale
++                    scaleY = scaleX
++                    translationX = -max(96.dp.toPx(), size.width * initial * .15f) * (1f - travel)
++                    under?.put("scale", scaleX)
++                    under?.put("offsetXdp", translationX / density.density)
++                    under?.put("shadeOpacity", scrim * (1f - easedTime))
++                    under?.put("opacity", 1f)
++                }) { pageFor(backFrom(current)) }
++                Box(Modifier.fillMaxSize().graphicsLayer { alpha = scrim * (1f - easedTime) }
++                    .background(Color.Black))
              }
              Box(Modifier.fillMaxSize().graphicsLayer {
-                 val p = if (arrived) 0f else drag.value.coerceAtLeast(0f)
+-                val p = if (arrived) 0f else drag.value.coerceAtLeast(0f)
 -                val pull = p.coerceAtMost(1f)
 -                val k = 1f - 0.1f * pull - (if (p > 1f) 0.2f * (p - 1f) else 0f)
 -                scaleX = k; scaleY = k
 -                // The scaled page leaves a gap at the edge it was pulled from, less the margin Android keeps.
 -                val room = (size.width * (1f - k) / 2f - margin).coerceAtLeast(0f)
 -                translationX = pull * room * (if (fromRight) -1f else 1f)
-+                val pull = gestureCurve.getInterpolation(p.coerceIn(0f, 1f))
-+                val fraction = if (arrived) 0f else release.value
-+                val travel = commitCurve.getInterpolation(fraction * (90f / 450f))
-+                val startScale = 1f - .10f * pull
-+                scaleX = startScale + (1f - startScale) * travel
-+                scaleY = scaleX
-+                val room = (size.width * .10f / 2f - margin).coerceAtLeast(0f)
-+                val startX = room * pull
-+                val endX = size.width * (1f - startScale) / 2f + startX + 96.dp.toPx()
-+                translationX = (startX + (endX - startX) * travel) * (if (fromRight) -1f else 1f)
-                 translationY = (lift.value / maxLift).coerceIn(-1f, 1f) * (size.height / 20f) * pull
+-                translationY = (lift.value / maxLift).coerceIn(-1f, 1f) * (size.height / 20f) * pull
 -                alpha = if (p > 1f) (1f - (p - 1f) / 0.35f).coerceIn(0f, 1f) else 1f
-+                alpha = 1f - fraction
++                val pull = if (arrived) 0f else drag.value.coerceIn(0f, 1f)
++                val travel = if (arrived) 0f else positionCurve.getInterpolation(easedTime)
++                val startScale = 1f - .15f * pull
++                scaleX = (startScale + (1f - startScale) * travel) * flingScale
++                scaleY = scaleX
++                val startX = if (fromRight) 0f else pull * (size.width * .075f - margin)
++                val targetX = startX + size.width * (1f - startScale) / 2f + 96.dp.toPx()
++                translationX = startX + (targetX - startX) * travel
++                translationY = (lift.value / maxLift).coerceIn(-1f, 1f) * (size.height / 20f) * pull * (1f - travel)
++                alpha = if (arrived) 1f else (1f - 5f * easedTime).coerceAtLeast(0f)
                  val corner = with(density) { (28.dp.toPx() * pull).toDp() }
                  shape = RoundedCornerShape(corner)
                  clip = pull > 0f
+                 if (layer != null) {
+-                    layer["progress"] = p
++                    layer["progress"] = pull
+                     layer["scale"] = scaleX
+                     layer["offsetXdp"] = translationX / density.density
+                     layer["offsetYdp"] = translationY / density.density
+--- a/family/src/test/kotlin/ua/olex/family/TransitionFilmTest.kt
++++ b/family/src/test/kotlin/ua/olex/family/TransitionFilmTest.kt
+@@ -75,8 +75,14 @@
+     @Test fun tabPage() = tabs("page")
+     @Test fun tabBar() = tabs("bar")
+
+-    private fun navigate(name: String) {
+-        val predictive = name.startsWith("predictive-")
++    @Test @Config(qualifiers = "w448dp-h997dp-mdpi")
++    fun pixelB1() = navigate("pixel-b1", floatArrayOf(0.000000f, 0.000000f, 0.000000f, 0.000000f, 0.000000f, 0.002362f, 0.029441f))
++    @Test @Config(qualifiers = "w448dp-h997dp-mdpi")
++    fun pixelB2() = navigate("pixel-b2", floatArrayOf(0.000000f, 0.000000f, 0.002626f, 0.015623f, 0.034371f, 0.056698f, 0.098612f))
++
++    private fun navigate(name: String, phone: FloatArray? = null) {
++        val predictive = phone != null || name.startsWith("predictive-")
++        val edge = if (phone != null) BackEventCompat.EDGE_RIGHT else BackEventCompat.EDGE_LEFT
+         var finger = 0f
+         var released = false
+         var route by mutableStateOf(if (name == "page-forward") null else "Child")
+@@ -93,22 +99,22 @@
+         }
+         val dispatcher = compose.activity.onBackPressedDispatcher
+         val release: (Long) -> Unit = { time ->
+-            if (predictive && time in 16L..304L) compose.runOnUiThread {
+-                finger = time / 304f
+-                dispatcher.dispatchOnBackProgressed(BackEventCompat(180f * finger, 80f, finger, BackEventCompat.EDGE_LEFT))
+-            }
+-            if (predictive && time == 384L) compose.runOnUiThread {
++            if (predictive && (if (phone != null) time in 16L..112L else time in 16L..304L)) compose.runOnUiThread {
++                finger = phone?.get((time / 16).toInt() - 1) ?: (time / 304f)
++                dispatcher.dispatchOnBackProgressed(BackEventCompat(180f * finger, 80f, finger, edge, time))
++            }
++            if (predictive && time == (if (phone != null) 112L else 384L)) compose.runOnUiThread {
+                 released = true
+                 if (name.endsWith("cancel")) dispatcher.dispatchOnBackCancelled() else dispatcher.onBackPressed()
+             }
+         }
+-        compose.film(FilmSpec(name, "move", if (predictive) 864 else 512, pageColor, overshoot = name.endsWith("cancel"), holds = if (predictive) listOf(320 to 400) else emptyList()), probe, release) {
++        compose.film(FilmSpec(name, "move", if (predictive) 864 else 512, pageColor, overshoot = name.endsWith("cancel"), holds = if (phone != null) emptyList() else if (predictive) listOf(320 to 400) else emptyList()), probe, release) {
+             compose.runOnUiThread {
+-                if (predictive) dispatcher.dispatchOnBackStarted(BackEventCompat(0f, 80f, 0f, BackEventCompat.EDGE_LEFT))
++                if (predictive) dispatcher.dispatchOnBackStarted(BackEventCompat(0f, 80f, 0f, edge))
+                 else route = if (name == "page-forward") "Child" else null
+             }
+         }
+-        check((route == null) == (name == "page-back" || name.endsWith("commit")))
++        check((route == null) == (name == "page-back" || (name.endsWith("commit") || phone != null)))
+     }
+
+     @Test fun pageForward() = navigate("page-forward")

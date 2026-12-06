@@ -16,3 +16,22 @@ the bottom bar (`FamilyNavBar`) with icons that morph (`MorphSymbol`, `MorphIcon
 - Tests: `MorphFilmTest` checks every icon gesture returns to rest and renders a film strip;
   `NavFilmTest` renders the bar mid-switch. Look at them after any change.
 - Existing apps: `python3 scripts/sync_family.py <repo>` copies this module over theirs.
+
+## Check an app from the pixel-apk checkout
+
+Each command compares the app's module, portable skill and published style guide.
+Use the script in this checkout so an old app copy cannot certify itself.
+
+```sh
+python .agents/skills/pixel-apk/scripts/check_family.py ../alerts
+python .agents/skills/pixel-apk/scripts/check_family.py ../battery
+python .agents/skills/pixel-apk/scripts/check_family.py ../files
+python .agents/skills/pixel-apk/scripts/check_family.py ../tools
+python .agents/skills/pixel-apk/scripts/check_family.py ../music
+python .agents/skills/pixel-apk/scripts/check_family.py ../vpn
+python .agents/skills/pixel-apk/scripts/check_family.py ../earbuds
+python .agents/skills/pixel-apk/scripts/check_family.py ../tv
+python .agents/skills/pixel-apk/scripts/check_family.py ../books
+```
+
+In the app's migration phase, use `sync_family.py` in place of `check_family.py` with the same path. Extra source files are listed before any writes. Move app-owned files to the app module or promote shared parts first. The checker ignores Android module build output and Python bytecode. Missing modules in the five migration candidates are expected until Phase C.

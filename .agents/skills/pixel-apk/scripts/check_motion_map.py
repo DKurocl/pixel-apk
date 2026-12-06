@@ -84,7 +84,10 @@ def validate(skill):
                 ref=CITE.fullmatch(source)
                 if not ref or not citation(*ref.groups()): errors.append(f"annotation-source: {where} {source}")
             elif label=="platform":
-                if not re.fullmatch(r"https?://[^\s]+",source): errors.append(f"annotation-source: {where} {source}")
+                ref = CITE.fullmatch(source)
+                linked_entry = ref and ref[1] == "motion-sources.md" and citation(*ref.groups())
+                if not linked_entry and not re.fullmatch(r"https?://[^\s]+",source):
+                    errors.append(f"annotation-source: {where} {source}")
             elif source!="none": errors.append(f"annotation-source: {where} {source}")
     return errors,gaps
 

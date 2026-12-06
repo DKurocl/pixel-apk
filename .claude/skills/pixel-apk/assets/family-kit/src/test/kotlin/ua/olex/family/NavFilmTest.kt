@@ -38,9 +38,9 @@ class NavFilmTest {
         fun grab() { frames += compose.onRoot().captureToImage().asAndroidBitmap() }
         grab()
         compose.onNodeWithText("Apps").performTouchInput { down(center) }
-        for (i in 0 until 3) { compose.mainClock.advanceTimeBy(40); grab() }
+        for (i in 0 until 3) { repeat(3) { compose.mainClock.advanceTimeByFrame() }; grab() }
         compose.onNodeWithText("Apps").performTouchInput { up() }
-        for (i in 0 until 8) { compose.mainClock.advanceTimeBy(50); grab() }
+        for (i in 0 until 8) { repeat(4) { compose.mainClock.advanceTimeByFrame() }; grab() }
         compose.mainClock.advanceTimeBy(600); grab()
         val w = frames[0].width; val h = frames[0].height
         val crop = 260

@@ -35,7 +35,14 @@ import kotlin.math.roundToInt
 @Config(sdk = [35], qualifiers = "w500dp-h140dp-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ClockProbeTest {
-    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    private val injected = object : androidx.compose.runtime.MonotonicFrameClock {
+        var requests = 0
+        override suspend fun <R> withFrameNanos(onFrame: (Long) -> R): R {
+            requests++
+            return onFrame(requests * 8_333_333L)
+        }
+    }
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>(effectContext = injected)
 
     @Test fun measureCaptureShift() {
         var trial by mutableIntStateOf(0)
@@ -53,7 +60,7 @@ class ClockProbeTest {
                 drawRect(Color.Magenta, size = Size(width * progress.value, size.height))
             }
         }
-        val table = mutableListOf("method,requested_ms,repeat,clock_step_ms,clock_capture_ms,pixel_step_ms")
+        val table = mutableListOf("method,exact,requested_ms,repeat,clock_step_ms,clock_capture_ms,pixel_step_ms")
         fun grab(method: String): Bitmap {
             if (method == "compose") return compose.onRoot().captureToImage().asAndroidBitmap()
             return compose.runOnUiThread {
@@ -68,21 +75,24 @@ class ClockProbeTest {
             assertTrue("Bar missing in calibration image", ink > 0 && width > 0)
             return (1000 * ink / width).roundToInt()
         }
-        for (method in listOf("compose", "decor")) for (step in listOf(0L, 8L, 16L, 33L)) {
+        for (method in listOf("compose", "decor")) for ((step, exact) in listOf(0L to false, 8L to false, 16L to false, 33L to false, 1L to true, 8L to true)) {
             compose.runOnUiThread { trial++ }
             compose.mainClock.advanceTimeBy(128)
+            compose.mainClock.advanceTimeByFrame()
             var previous = elapsed(grab(method))
             repeat(3) { index ->
                 val start = compose.mainClock.currentTime
-                if (step > 0) compose.mainClock.advanceTimeBy(step)
+                if (step > 0) compose.mainClock.advanceTimeBy(step, ignoreFrameDuration = exact)
                 val advanced = compose.mainClock.currentTime
                 val pixel = elapsed(grab(method))
-                val row = listOf(method, step, index, advanced - start, compose.mainClock.currentTime - advanced, pixel - previous).joinToString(",")
+                val row = listOf(method, exact, step, index, advanced - start, compose.mainClock.currentTime - advanced, pixel - previous).joinToString(",")
                 println("CLOCK_PROBE $row")
                 table += row
                 previous = pixel
             }
         }
+        println("CLOCK_PROBE 120Hz effectContext requests=" + injected.requests)
+        check(injected.requests == 0) { "Re-evaluate calibration: rule now accepts an external frame clock" }
         File("build/reports/film/calibration.csv").apply {
             parentFile.mkdirs()
             writeText(table.joinToString("\n", postfix = "\n"))

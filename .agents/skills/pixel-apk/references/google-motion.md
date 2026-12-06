@@ -153,14 +153,12 @@ Motion:
 
 The kit (`FamilyNavBar`) does exactly this: ink at once; the old pill waits, fades 40 ms, narrows a tenth; the new pill shows at +26,
 fades in 40 ms and opens on `spring(dampingRatio = 1.2f, stiffness = 2200f)` from 12 dp; Compose's `ripple()` (the platform
-RippleDrawable) clipped to the pill. In the kit's Robolectric film the opening curve has the same shape as Clock's, 10 to 20 ms apart
-at each width (the harness quantises to 16 ms frames).
+RippleDrawable) clipped to the pill. The virtual frame cadence needs to be accounted for when comparing the start and shape separately.
 
 How to check a bar against this (do it for every bar change):
 
 1. Render the bar at density 3 (`qualifiers = "w448dp-...-xxhdpi"`) with Clock's five labels and compare a still frame with the
    recording crop row by row: pill top and bottom, label cap top and baseline, every label's width. Within 1 to 4 px is the bar.
-2. For motion, never capture consecutive frames in Robolectric (each capture shifts the clock). Stack N bars, switch bar k at
-   k x 16 ms and capture once; read each bar's pill width.
+2. Consecutive captures with autoAdvance disabled add zero virtual time. The default advanceTimeBy rounds upward to whole 16 ms frames. Read the before image, advance by frame and capture again. [Measured calibration CSV in the Scaffold artifact](https://github.com/DKurocl/pixel-apk/actions/runs/47666664065).
 3. Images: google-motion/bar-icons-outlined-vs-rounded.jpg (Clock's icons are Outlined), google-motion/bar-label-fit.jpg (Clock's
    labels above, the kit's fitted label below).

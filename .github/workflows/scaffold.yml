@@ -4,10 +4,12 @@ on:
     paths:
       - '.agents/skills/pixel-apk/**'
       - '.github/workflows/scaffold.yml'
+      - 'tests/test_family_sync.py'
   pull_request:
     paths:
       - '.agents/skills/pixel-apk/**'
       - '.github/workflows/scaffold.yml'
+      - 'tests/test_family_sync.py'
 permissions:
   contents: read
 jobs:
@@ -18,6 +20,8 @@ jobs:
       JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2
     steps:
       - uses: actions/checkout@v5
+      - name: Exercise drift detection and repair in a temporary app
+        run: python3 tests/test_family_sync.py
       - uses: actions/setup-java@v5
         with:
           distribution: temurin

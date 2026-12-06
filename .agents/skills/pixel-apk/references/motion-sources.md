@@ -498,3 +498,17 @@ FamilyMotion.kt holds the instantiated springs, interpolators and durations for 
 Measured at 120 Hz using PTS and thresholded cumulative glyph change. Globe 2.5 to 97.5 percent spans 15..366 ms and 15..391 ms relative to label selection. Hourglass spans 24..367 ms on two visits. Stopwatch spans 34..494 ms with a 58 ms threshold sensitivity. The critical spring gives the smallest glyph-change residual for the hourglass and globe. The stopwatch fit is less discriminating. The starting 384, 368 and 496 ms animator durations ended visibly early on the kit glyphs. The render-fit durations are 432, 404 and 568 ms. They are inferred and assessed against the visible glyph motion, independently of the animation timer. Cumulative change cannot establish overshoot direction. Alarm and bedtime use the Material Symbol's fill change; the supplied visits do not establish an independent signed rotation for either.
 
 The five glyph masters come from Material Symbols Outlined, Apache-2.0, upstream material-design-icons commit 10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7. Run family-kit/tools/morph_data.py with the upstream font, destination ClockMorphData.kt, and --clock. Keep the matching .codepoints file beside the font. No Clock artwork enters this process.
+
+<a id="44"></a>
+
+## 44. Clock launch
+
+The recording 203212 gives 132.8 ms between the last full ring and contrast below two percent. The first reliable title has a vertical offset of 18.67 dp. The open Android Shell resource values are 133 ms icon fade, 83 ms reveal delay and 266 ms reveal duration (section 32). The kit uses those times and a 20 dp initial Y offset. Timing of the whole launch window relative to the icon is inferred. A Compose content film verifies the renderer at the View animator's sampled fractions. It does not measure the platform compositor or time-to-first-frame.
+
+With the 83 ms delay and 266 ms duration fixed, separate fits to title translation and contrast give (.185, 0, .179, .978) and (.057, .019, .841, 1). Alternating reliable phone PTS were held out for validation. Maximum held-out model residual before 60 Hz sampling: 0.70 dp and 0.050 contrast. The existing general page deceleration was much faster at the start. These fitted curves describe this observed launch and do not identify the private app implementation.
+
+<a id="45"></a>
+
+## 45. Back cancellation
+
+Measured from Settings 203119, the return from 1 to 90 percent takes 117, 125 and 125 ms. Observed maximum scale after returning was 1.00011. A critically damped unit-mass response with stiffness 1000 gives a 118 ms interval between those thresholds. It describes the visible return; the screen recording cannot separate finger reversal from release. Full left and right synthetic callbacks are filmed at 448 dp and use the captured window geometry. B1 and B2 commits retain their independent replay.

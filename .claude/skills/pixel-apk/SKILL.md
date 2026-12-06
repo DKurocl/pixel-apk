@@ -34,8 +34,13 @@ Keep canonical repository copy in .agents/skills/pixel-apk. Use sync_skill_dirs.
 
 - Run `LoadHostTest` after changing data presentation or busy actions. Its frame-stepped assertions cover first load, cache, refresh, retry, late fields and fixed bounds.
 
+- Before app work, `scripts/detect_env.py` identifies the available build path. On a toolchain change, `scripts/check_versions.py --network` checks the pinned versions.
+- When an app adopts the kit, `scripts/check_family.py <repo>` compares its module, guide and portable skill with this checkout. Run again after an authorised `scripts/sync_family.py <repo>`.
+- On a visual change, `GalleryTest` and `LabGalleryTest` render the counter and Lab samples. Review the PNGs. `scripts/gallery_sheet.py` builds the counter contact sheet.
+- For clock, navigation or icon changes run `ClockProbeTest`, `NavFilmTest`, `NavUnderlayTest` and `MorphFilmTest`. Read calibration and the resting, intermediate and final pictures.
 - After changing a transition, run the kit film tests and `scripts/flicker_scan.py film` to check individual frames, resting pictures and stable bounds. For phone recordings use the timestamped video mode in [flicker-check.md](references/flicker-check.md).
 
+- In the toolkit checkout `tests/test_flicker_scan.py`, `tests/test_motion_map.py` and `tests/test_motion_checks.py` exercise bad and good controls. After a film or scanner change, `tests/check_film_values.py` reads the exported properties, `tests/compare_film_references.py` prints reference differences and `tests/check_reviewed_films.py` validates the full inventory against previously reviewed windows.
 - After changing a token, part or motion test, run `scripts/check_motion_map.py` to verify names, source labels and anchors in the [motion map](references/motion-map.md).
 - Run `scripts/check_motion.py <repo>` on app changes for off-kit motion, layout and premature empty state. Use `--strict` on the generated sample. Owner apps run in report mode.
 

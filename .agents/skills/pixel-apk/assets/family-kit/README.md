@@ -6,7 +6,7 @@ One Android library: theme (`FamilyTheme`, Google Sans Flex, wallpaper colours, 
 the bottom bar (`FamilyNavBar`) with icons that morph (`MorphSymbol`, `MorphIcons`), the main action
 (`FamilyFab`), symbols (`Symbol`, `Glyph`), numbers (`RollingNumber`), haptics (`Haptics`), the start
 (`SplashHandoff`), status cards (`HeroCard`, `StatTile`, `StatGrid`, `Status`) and hierarchical navigation
-(`PageHost`). The rules for using them are in `docs/FAMILY-STYLE.md`.
+(`PageHost`). First load, refresh, failure and late fields use `LoadHost` and `LateText`. The rules for using them are in `docs/FAMILY-STYLE.md`.
 
 On screens with a FAB, put `MessageBar(messages) { FamilyNavBar(...) }` in the scaffold's bottom
 bar slot so visible messages lift the action and reserve space above navigation.
@@ -17,8 +17,8 @@ bar slot so visible messages lift the action and reserve space above navigation.
   icons that morph). Both read Google's Material Symbols Outlined variable font, the cut Google's own apps draw with.
 - A supported bottom-bar icon without an assigned gesture changes between its outline and filled states.
   Changes to assigned gestures require an owner decision.
-- Tests: `MorphFilmTest` checks every icon gesture returns to rest and renders a film strip;
-  `NavFilmTest` renders the bar mid-switch. Look at them after any change.
+- After a motion change run `ClockProbeTest`, `MorphFilmTest`, `NavFilmTest`, `NavUnderlayTest` and `TransitionFilmTest`. Inspect the screenshot sequence, numeric properties and raw findings under `build/reports/film`. The generated apps use the same test sources.
+- After a data-state change run `LoadHostTest` and the sample Design Lab's `LabGalleryTest`. Check the initial skeleton, retained content, retry, late field and busy action in light, dark and large type.
 - Existing apps: `python3 scripts/sync_family.py <repo>` copies this module over theirs.
 
 ## Check an app from the pixel-apk checkout

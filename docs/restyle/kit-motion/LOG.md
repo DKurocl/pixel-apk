@@ -1,5 +1,5 @@
 2026-12-06
-Next: 4.1: verify the Part 3 workflow, artifact, job and test timings; complete final proof on latest head.
+Next: 4.1: collect Part 3 artifact; 4.3: validate generated sample and publish the gaps.
 
 # Kit motion
 
@@ -28,7 +28,7 @@ Next: 4.1: verify the Part 3 workflow, artifact, job and test timings; complete 
 | 3.5 | done | Guide section 8 and SKILL document LoadHostTest; MOT-2 and MOT-4 fixtures require the shipped host. |
 | 3.6 | done | Seventeen films scanned. New cases and raw busy-button observation below. |
 | 4.1 | open | |
-| 4.2 | open | |
+| 4.2 | done | Read style, kit README and SKILL from the top. Corrected page evidence, ink, R0/R9, timing and check references. |
 | 4.3 | open | |
 | 4.4 | open | |
 | 4.5 | open | |
@@ -65,7 +65,7 @@ LateText takes a Pending, Known or Unavailable field. It reserves one text line 
 
 On the original PageHost, predictive-back-commit showed the parent, then the old child for one frame, then the parent again. The scanner caught R6 (measured frame 17 at 272 ms). The fix keeps gesture geometry until the new route is composed. The same film now passes. PageHost.kt is the one production file changed by item 1.4.
 
-Four films retain findings. Open scan.json and the numbered PNGs in the Scaffold gallery artifact. On the sparse page-forward and page-back scenes the overlap of two fades reduces the visible ink (R4). On tab-bar, the old pill fades before the new pill finishes growing (R4). On number-tick the spatial spring brings two small glyphs through different positions, which briefly moves the pixel-distance estimate backwards (R6). The frames were inspected. These are open comparison questions for a phone recording. The raw CLI exits 1 on them. The CI comparison in tests/check_reviewed_films.py rejects new films/rules, findings outside the reviewed time intervals, and worse severity. The bounded observations are in film-findings.json. Neither detector thresholds nor motion values changed.
+Historical light/mdpi baseline, superseded by the dark xxhdpi review below. Four films retained findings. Open scan.json and the numbered PNGs in the Scaffold gallery artifact. On the sparse page-forward and page-back scenes the overlap of two fades reduces the visible ink (R4). On tab-bar, the old pill fades before the new pill finishes growing (R4). On number-tick the spatial spring brings two small glyphs through different positions, which briefly moves the pixel-distance estimate backwards (R6). The frames were inspected. These are open comparison questions for a phone recording. The raw CLI exits 1 on them. The CI comparison in tests/check_reviewed_films.py rejects new films/rules, findings outside the reviewed time intervals, and worse severity. The bounded observations are in film-findings.json. Neither detector thresholds nor motion values changed.
 
 ## Seen in apps
 
@@ -73,7 +73,7 @@ Counts and locations appear in the read-only app scan below.
 
 ## Прогалини інструмента
 
-The starting kit has no calibrated transition capture, loading state machine or cross-reference from each motion constant to evidence.
+At the start, the kit had no calibrated transition capture, loading state machine or cross-reference from each motion constant to evidence.
 
 ## Questions for me
 
@@ -331,3 +331,7 @@ Inspected all 50 local Lab PNGs. First pass: in loading-*-failed-result the name
 ## Loading films
 
 All 17 films ran in the generated sample. Skeleton to content has a single filled-in-place cut and stable bounds. Refresh retains Cached until Updated arrives, and the spinner can still finish its minimum dwell. Both scans returned no violations. Busy button R9 at 432 ms flags 13 low-change frames preceding a large enabled-colour change. Each cropped PNG shows the arc moving in the icon slot through that interval. The button and label hold their bounds. The raw result stays visible, with only this interval reviewed. No new threshold and no animation retuning. CI verifies the full inventory of 17 so a missing film cannot silently pass.
+
+## Documentation review and CI evidence
+
+The guide now distinguishes the Clock recording, eye estimates of Settings and the 16 ms test harness. The brief summary routes page changes to PageHost. The kit README, skill Checks and scanner reference cover R0, opacity ink, R9, loading, reference comparisons and the exact film inventory. Calibration passed in runs 47675613990 and 47675614021; regional controls in 47676215954 and 47676215953; value export in 47676619535 and 47676619560; reference comparisons in 47676839585 and 47676839496; public-source checker controls in 47677082412 and 47677082446.

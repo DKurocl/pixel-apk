@@ -60,16 +60,17 @@ Not used: large titles under the bar, centred titles, bare back arrows, differen
 ## 5. Navigation
 
 - **Bottom bar** (`FamilyNavBar`), 3 to 5 destinations, full width or floating (`floating = true`) by
-  the app's choice, the same in every screen of the app. It is Clock's bar, measured every frame (the skill's
+  the app's choice, the same in every screen of the app. Its timing target is Clock's bar, measured every frame (the skill's
   `google-motion.md` section 8 has the numbers): 64 dp plus the inset; a 56 x 32 dp pill 6 dp from the top; 24 dp
   **Material Symbols Outlined** icons (never Rounded); an 11 sp Google Sans Flex label, no weight change. On a tap both
   tabs change ink in one frame and nothing vibrates; the old pill fades in about 40 ms keeping its width; the new one
   shows at the icon's width at +26 ms, fades in and grows sideways to 56 dp by about 190 ms; the platform ripple with its
   sparkle fills the pill's shape; no grey underlay; pills never slide; interruptible.
+  The harness draws every 16 ms. For the observed start and shape differences, see google-motion.md section 8.
 - **Tab icons** (`MorphSymbol`): the fill changes at once (one frame) both ways. Only an icon whose object acts then makes
   one calm move of its own, as Clock's do (a hand sweeps, a bell rings); nothing moves on letting go. Never one shared
   scale animation and never a cross-fade. Before a release, look at every frame of a new move at full size.
-- **Transitions** (measured, see the skill's `google-motion.md`): between tabs, none: the page changes at once and only the bar
+- **Transitions** (measured tab cut and eye-estimated page travel, see the skill's `google-motion.md` sections 1 and 6): between tabs, none: the page changes at once and only the bar
   moves; no haptic on a tab. Deeper into a hierarchy: the new page comes from 48 dp toward the end and fades in (travel nearly done
   in 100 ms) while the old one fades out in place in 80 ms; Back is the reverse, and Predictive Back finishes in 130 ms. Only a change
   of shape (the pill, a card growing in place) takes about 300 ms.
@@ -120,7 +121,7 @@ Keep late fields inside content and key the host by entity when the same screen 
 
 Every motion value has a source label and a row in `references/motion-map.md`. Reuse the part in that row.
 
-- Moves between places: the expressive default spatial spring. A press on an icon: it presses in,
+- Open and return through `PageHost`, using the shared-axis travel and fades in section 5. A press on an icon: it presses in,
   the fill and weight change (`Symbol`). Add or remove in a list: a stiff spring (differences were not
   noticed). Numbers roll digit by digit, tight (`RollingNumber`, spacing -2 %).
 - The start: the launcher icon plays its gesture, then the icon settles and the whole splash fades on the

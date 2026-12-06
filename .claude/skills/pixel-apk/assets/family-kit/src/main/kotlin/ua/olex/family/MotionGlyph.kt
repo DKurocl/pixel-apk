@@ -36,11 +36,17 @@ import kotlin.math.sin
  * shape is ever drawn. The house hops and lands, the lens looks around, the queue's lines
  * slide in and its note jumps, sparkles turn and twinkle, the heart beats, rain falls from the cloud.
  */
+// motion: MM-03 choice none
 enum class MotionGlyph(val contours: List<GlyphContour>, val durationMs: Int) {
+    // motion: MM-03 choice none
     HOME(MotionGlyphData.HOME, 560), QUEUE(MotionGlyphData.QUEUE, 640), SEARCH(MotionGlyphData.SEARCH, 620),
+    // motion: MM-03 choice none
     SMART(MotionGlyphData.SMART, 760), ENERGY(MotionGlyphData.ENERGY, 560), HAPPY(MotionGlyphData.HAPPY, 700),
+    // motion: MM-03 choice none
     RELAX(MotionGlyphData.RELAX, 820), PARTY(MotionGlyphData.PARTY, 760), WORKOUT(MotionGlyphData.WORKOUT, 720),
+    // motion: MM-03 choice none
     COMMUTE(MotionGlyphData.COMMUTE, 680), FAVOURITE(MotionGlyphData.FAVOURITE, 720), RAIN(MotionGlyphData.RAIN, 820),
+    // motion: MM-03 choice none
     FOCUS(MotionGlyphData.FOCUS, 760), SLEEP(MotionGlyphData.SLEEP, 760), NOTE(MotionGlyphData.NOTE, 600);
 
     companion object {
@@ -67,6 +73,7 @@ internal fun seg(t: Float, from: Float, to: Float) = ((t - from) / (to - from)).
 /** 0 at the ends, 1 in the middle: a there-and-back. */
 internal fun bump(t: Float, from: Float, to: Float) = sin(PI * seg(t, from, to)).toFloat()
 /** 0 to 1 with one soft overshoot, like a medium-bouncy spring. */
+// motion: MM-03 choice none
 internal fun springIn(p: Float): Float = if (p <= 0f) 0f else if (p >= 1f) 1f else (1f - exp(-5.2f * p) * cos(2f * PI.toFloat() * 1.1f * p))
 /** A swing that dies away: [cycles] there-and-backs, ending at rest. */
 internal fun wobble(p: Float, cycles: Float): Float = if (p <= 0f || p >= 1f) 0f else exp(-3.6f * p) * sin(2f * PI.toFloat() * cycles * p) * (1f - p)

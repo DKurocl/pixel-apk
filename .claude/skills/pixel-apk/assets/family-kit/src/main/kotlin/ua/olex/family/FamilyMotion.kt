@@ -6,40 +6,72 @@ import androidx.compose.ui.unit.dp
 
 /** Clock section 8 and Settings section 6 of references/google-motion.md. Times are milliseconds. */
 internal object FamilyMotion {
+    // motion: MM-04 eye google-motion.md#6
     val pageOffset = 48.dp
+    // motion: MM-04 eye google-motion.md#6
     const val pageTravel = 160
+    // motion: MM-04 eye google-motion.md#6
     const val pageFadeIn = 100
+    // motion: MM-04 eye google-motion.md#6
     const val pageFadeOut = 80
+    // motion: MM-05 eye google-motion.md#6
     const val backFadeIn = 120
+    // motion: MM-06 eye google-motion.md#6
     const val backCommit = 130
     private class Curve(x1: Float, y1: Float, x2: Float, y2: Float) {
+        // motion: MM-04 platform https://android.googlesource.com/platform/frameworks/support/+/bacd394bc5be186756fbef533089f6bed368a526/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/MotionTokens.kt
         val compose = CubicBezierEasing(x1, y1, x2, y2)
+        // motion: MM-04 platform https://android.googlesource.com/platform/frameworks/support/+/bacd394bc5be186756fbef533089f6bed368a526/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/MotionTokens.kt
         val platform by lazy { android.view.animation.PathInterpolator(x1, y1, x2, y2) }
     }
+    // motion: MM-04 platform https://android.googlesource.com/platform/frameworks/support/+/bacd394bc5be186756fbef533089f6bed368a526/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/MotionTokens.kt
     private val enter = Curve(0.05f, 0.7f, 0.1f, 1f)
+    // motion: MM-04 platform https://android.googlesource.com/platform/frameworks/support/+/bacd394bc5be186756fbef533089f6bed368a526/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/MotionTokens.kt
     private val exit = Curve(0.3f, 0f, 0.8f, 0.15f)
+    // motion: MM-04 platform https://android.googlesource.com/platform/frameworks/support/+/bacd394bc5be186756fbef533089f6bed368a526/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/MotionTokens.kt
     val decelerate = enter.compose
+    // motion: MM-04 platform https://android.googlesource.com/platform/frameworks/support/+/bacd394bc5be186756fbef533089f6bed368a526/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/MotionTokens.kt
     val platformDecelerate get() = enter.platform
+    // motion: MM-04 platform https://android.googlesource.com/platform/frameworks/support/+/bacd394bc5be186756fbef533089f6bed368a526/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/MotionTokens.kt
     val platformAccelerate get() = exit.platform
+    // motion: MM-02 fit google-motion.md#8
     const val pillEnterDelay = 12L
+    // motion: MM-02 fit google-motion.md#8
     const val pillExitDelay = 6L
+    // motion: MM-02 measured google-motion.md#8
     const val pillFade = 40
+    // motion: MM-02 fit google-motion.md#8
     val pillSpring = spring<Float>(dampingRatio = 1.2f, stiffness = 2200f)
+    // motion: MM-04 platform https://android.googlesource.com/platform/frameworks/support/+/bacd394bc5be186756fbef533089f6bed368a526/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/MotionTokens.kt
     val accelerate = exit.compose
+    // motion: MM-06 needs-measurement none
     val backCancel = spring<Float>(dampingRatio = 0.8f, stiffness = 500f)
 
     // Existing kit fits. The audit distinguishes these values from frame measurements.
+    // motion: MM-11 choice none
     val cardDown = spring<Float>(dampingRatio = 0.9f, stiffness = 1400f)
+    // motion: MM-11 choice none
     val cardUp = spring<Float>(dampingRatio = 0.66f, stiffness = 380f)
+    // motion: MM-03 choice none
     const val symbolPress = 90
+    // motion: MM-03 choice none
     val symbolRelease = spring<Float>(dampingRatio = 0.5f, stiffness = 700f)
+    // motion: MM-03 choice none
     const val symbolFill = 320
+    // motion: MM-03 choice none
     const val symbolUnfill = 200
+    // motion: MM-11 choice none
     val choiceOut = androidx.compose.animation.core.tween<Float>(90, easing = androidx.compose.animation.core.FastOutLinearInEasing)
+    // motion: MM-11 choice none
     val choiceIn = androidx.compose.animation.core.tween<Float>(210, delayMillis = 90, easing = androidx.compose.animation.core.LinearOutSlowInEasing)
+    // motion: MM-16 needs-measurement none
     const val splashIcon = 180L
+    // motion: MM-16 needs-measurement none
     const val splashFadeDelay = 40L
+    // motion: MM-16 needs-measurement none
     const val splashFade = 220L
+    // motion: MM-16 needs-measurement none
     const val revealDelay = 90L
+    // motion: MM-16 needs-measurement none
     const val reveal = 360L
 }

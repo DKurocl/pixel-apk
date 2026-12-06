@@ -338,8 +338,10 @@ fun PageScaffold(
                 val haptics = rememberHaptics()
                 LaunchedEffect(pulled) {
                     if (!pulled) return@LaunchedEffect
+                    // motion: MM-18 choice none
                     kotlinx.coroutines.delay(700)
                     var waited = 0
+                    // motion: MM-18 choice none
                     while (busyNow && waited < 8000) { kotlinx.coroutines.delay(100); waited += 100 }
                     pulled = false
                 }

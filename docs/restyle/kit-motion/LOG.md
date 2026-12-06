@@ -1,5 +1,5 @@
 2026-12-06
-Next: Prove packet-timestamp video scanning with a known blink and document the controls.
+Next: Check both Part 1 CI jobs and start the motion map from existing references.
 
 # Kit motion
 
@@ -9,8 +9,8 @@ Next: Prove packet-timestamp video scanning with a known blink and document the 
 | 1.2 | implemented | film/Film.kt and TransitionFilmTest.tabPage passed in the local sample. Raw frames, reference images and JSON are exported under build/reports/film. |
 | 1.3 | implemented | Eight bad controls produced exactly their expected rule sets. Four good controls and the first real film passed locally. CI runs the identical detector. |
 | 1.4 | implemented | TransitionFilmTest exported 14 real transitions. PageHost handoff corrected; four residual findings are listed below. |
-| 1.5 | open | |
-| 1.6 | open | |
+| 1.5 | implemented | Synthetic variable-frame-time lavfi recording: detector reports R3 on packet 6 at 320 ms. Recording commands and limitations are in flicker-check.md. |
+| 1.6 | not run | Optional PixelCopy instrumentation deferred to preserve the test budget. Calibrated JVM films and timestamped phone input are implemented. |
 | 2.1 | open | |
 | 2.2 | open | |
 | 2.3 | open | |

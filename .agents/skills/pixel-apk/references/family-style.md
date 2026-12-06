@@ -135,6 +135,7 @@ container transform for cards (Clock grows an alarm card in place in about 300 m
 1. It is built from `:family` parts only.
 2. A design gallery render of it (light, dark, 200 % font) is looked at and attached to the report.
 3. Anything the kit does not have is added to the kit and the Lab first, then used.
+4. Its transitions pass the flicker scan. Run the film and video commands in `references/flicker-check.md` and report any remaining findings.
 
 ## Status and detail pages
 

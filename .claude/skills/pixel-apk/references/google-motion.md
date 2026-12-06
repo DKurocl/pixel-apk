@@ -77,9 +77,9 @@ special cases. Where they disagree, copy Settings, then Clock.
 |---|---|---|
 | Tab change | Clock: the page is cut in one frame; the content may fill in about 30 ms later. Contacts (old): fade out about 120 ms, fade in about 200 ms. Copy Clock. | tab-fade-contacts-old.jpg |
 | Haptic on a tab | Not visible in video; the owner feels none in Google's apps. Give none. | |
-| Open a deeper page (Settings) | The tapped row shows its press for about 80 ms. Then the new page comes in from about 48 dp toward the end and fades in; its travel is nearly done in 60 to 100 ms. The page left only fades out in place, about 70 ms. Still about 160 ms after the tap. | page-open-settings.jpg |
-| Predictive Back (Settings) | While held: the page shrinks to about 90 %, rounds its corners and follows the finger, the edge arrow shows. On release the page before is there in about 130 ms (cross-fade). | predictive-back-settings.jpg |
-| Expand in place (Clock alarm) | Ripple from the touch point for about 80 ms, then the card grows into the full editor where it is in 150 to 200 ms, the bottom bar and FAB leave. About 300 ms in all. | expand-in-place-clock.jpg |
+| Open a deeper page (Settings) | Measured on seven opens: both pages move horizontally, with a 96 dp separation in the mixed frames. See [the two-layer measurements](pixel-measurements.md#2-settings-navigation). | page-open-settings.jpg |
+| Predictive Back (Settings) | At full hold the scale was .851 on either edge of this Pixel. The centre moved +25.32 dp from the left edge and -0.10 dp from the right. After release the previous page continues to settle for roughly 450 ms. [Phone measurements](pixel-measurements.md#2-settings-navigation) | predictive-back-settings.jpg |
+| Expand in place (Clock alarm) | The alarm card and its bottom editor show two distinct corner outlines as the editor rises. [Phone measurements](pixel-measurements.md#3-launch-press-and-controls) | expand-in-place-clock.jpg |
 | Menu (overflow) | Grows from the anchor's corner down and toward the start, items fade in as it opens, about 150 ms. | menu-from-anchor.jpg |
 | Dialog | Scrim and dialog fade in with a small scale, about 120 ms. | |
 | Snackbar | Fades in about 70 ms; the FAB lifts above it on a spring in about 100 ms. | |
@@ -145,7 +145,7 @@ Motion:
 |---|---|
 | 0 | Both tabs change ink in one frame: the new icon is filled and coloured, its label coloured; the old icon is outlined and grey. No haptic. |
 | +17 to +26 | The old pill starts to fade. It keeps its width (56, then 55, 54, 52 dp) and is gone at +58: about 40 ms, narrowing a tenth. |
-| +26 | The new pill shows: about the icon's width, full height, an upright capsule (corner radius = half its width while narrower than 32 dp), faint. |
+| +26 | The new pill shows: about the icon's width, faint and full height. A later high-contrast frame resolves the contour as the full pill scaled horizontally. See [the Pixel outline](pixel-measurements.md#1-clock-navigation). |
 | +26 to +66 | It fades in to full colour while it grows sideways. |
 | width | +66 32 dp, +75 36, +84 41, +93 44, +101 46, +109 47, +118 49, +127 50, +143 53, +159 54, +185 55.7, +193 56. No overshoot. |
 | +100 | The icon's own move starts (stopwatch hand, hourglass turn); see section 7. |

@@ -59,6 +59,12 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/gallery-tools"
           "$RUNNER_TEMP/gallery-tools/bin/pip" install Pillow
           "$RUNNER_TEMP/gallery-tools/bin/python" .agents/skills/pixel-apk/scripts/gallery_sheet.py "$RUNNER_TEMP/sample" "$RUNNER_TEMP/design-gallery.png"
+      - name: Check portable screen recipes and settled navigation
+        run: |
+          kit="$RUNNER_TEMP/sample/.agents/skills/pixel-apk"
+          python3 tests/test_screen_recipes.py "$kit"
+          "$RUNNER_TEMP/gallery-tools/bin/python" tests/test_compare_screen.py
+          "$RUNNER_TEMP/gallery-tools/bin/python" tests/check_gallery_navigation.py "$kit" "$RUNNER_TEMP/sample/apps/counter/build/reports/ui-previews"
       - name: Show frame clock calibration
         run: cat "$RUNNER_TEMP/sample/family/build/reports/film/calibration.csv"
       - name: Exercise flicker detector controls
@@ -73,6 +79,7 @@ jobs:
           if [ "$rc" -gt 1 ]; then exit "$rc"; fi
           python3 tests/check_film_values.py "$film"
           python3 tests/compare_film_references.py "$film"
+          "$RUNNER_TEMP/gallery-tools/bin/python" tests/compare_pill_outline.py "$film/tab-bar" docs/restyle/kit-motion/phone/clock-outline.json
           python3 tests/check_reviewed_films.py "$film/scan.json" docs/restyle/kit-motion/film-findings.json
       - uses: actions/upload-artifact@v4
         if: always()
@@ -96,9 +103,10 @@ jobs:
             cp "$film/$name/frames.json" "$report/kit/$name/"
           done
           patch="$GITHUB_WORKSPACE/docs/restyle/kit-motion/pagehost-back-preview.patch"
+          "$RUNNER_TEMP/gallery-tools/bin/python" "$GITHUB_WORKSPACE/tests/phone_measure/replay_input.py" "$GITHUB_WORKSPACE/docs/restyle/kit-motion/phone" --check-patch "$patch"
           git apply --check "$patch"
           git apply "$patch"
-          ./gradlew :family:testDebugUnitTest --tests ua.olex.family.TransitionFilmTest.predictiveCommit --tests ua.olex.family.TransitionFilmTest.predictiveCancel --tests ua.olex.family.TransitionFilmTest.pixelB1 --tests ua.olex.family.TransitionFilmTest.pixelB2 --max-workers=1
+          ./gradlew :family:testDebugUnitTest --tests ua.olex.family.TransitionFilmTest.predictiveCommit --tests ua.olex.family.TransitionFilmTest.predictiveCancel --tests ua.olex.family.TransitionFilmTest.pixelB1 --tests ua.olex.family.TransitionFilmTest.pixelB2 --tests ua.olex.family.TransitionFilmTest.pixelFullHoldLeft --tests ua.olex.family.TransitionFilmTest.pixelFullHoldRight --max-workers=1
           mkdir -p "$report/preview"
           cp -r "$film/predictive-back-commit" "$film/predictive-back-cancel" "$report/preview/"
           python3 "$GITHUB_WORKSPACE/docs/restyle/kit-motion/back_preview_table.py" "$report/kit" "$report/preview" > "$report/comparison.md"
@@ -106,6 +114,13 @@ jobs:
           cp -r "$film/pixel-b1" "$film/pixel-b2" "$report/preview/"
           python3 "$GITHUB_WORKSPACE/tests/compare_phone_back.py" "$report/preview" "$GITHUB_WORKSPACE/docs/restyle/kit-motion/phone" > "$report/phone-comparison.md"
           cat "$report/phone-comparison.md"
+          python3 - "$GITHUB_WORKSPACE/docs/restyle/kit-motion/PHONE_BACK_FRAMES.md" "$report/phone-comparison.md" <<'PY'
+          import sys
+          from pathlib import Path
+          checked_in, rendered = (Path(name).read_text(encoding="utf8") for name in sys.argv[1:])
+          if checked_in.split("\n\n", 1)[1].strip() != rendered.strip():
+              raise SystemExit("Rendered phone comparison differs from the published table")
+          PY
           rc=0
           "$RUNNER_TEMP/gallery-tools/bin/python" "$GITHUB_WORKSPACE/.agents/skills/pixel-apk/scripts/flicker_scan.py" film "$report/preview" --json "$report/scan.json" || rc=$?
           if [ "$rc" -gt 1 ]; then exit "$rc"; fi

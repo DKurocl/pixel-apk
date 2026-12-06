@@ -1,6 +1,15 @@
 package @PACKAGE@
 
 import android.graphics.Bitmap
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasText
+import kotlin.math.ceil
+import kotlin.math.floor
+import org.json.JSONArray
+import org.json.JSONObject
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
@@ -39,13 +48,37 @@ import java.io.File
 class GalleryTest {
     @get:Rule val compose = createComposeRule()
 
-    private fun capture(screen: String, variant: String) {
+    private fun capture(screen: String, variant: String, regions: Map<String, SemanticsNodeInteraction> = emptyMap()) {
         compose.waitForIdle()
         val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
         val folder = File("build/reports/ui-previews").apply { mkdirs() }
         folder.resolve("$screen-$variant.png").outputStream().use {
             check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
         }
+        if (regions.isNotEmpty()) {
+            val root = compose.onRoot().fetchSemanticsNode().boundsInRoot
+            val bounds = JSONObject()
+            regions.forEach { (name, node) ->
+                val box = node.fetchSemanticsNode().boundsInRoot
+                val x = floor(box.left - root.left).toInt()
+                val y = floor(box.top - root.top).toInt()
+                val right = ceil(box.right - root.left).toInt()
+                val bottom = ceil(box.bottom - root.top).toInt()
+                require(x in 0 until right && y in 0 until bottom && right <= bitmap.width && bottom <= bitmap.height)
+                bounds.put(name, JSONArray(listOf(x, y, right - x, bottom - y)))
+            }
+            val report = JSONObject().put("size_px", JSONArray(listOf(bitmap.width, bitmap.height)))
+                .put("density", compose.density.density.toDouble()).put("regions", bounds)
+            folder.resolve("$screen-$variant.regions.json").writeText(report.toString(2))
+        }
+    }
+
+    private fun captureWithNavigation(screen: String, variant: String) {
+        // This specimen is the settled state. Gesture timing belongs to the frame-stepped films.
+        compose.mainClock.advanceTimeBy(1000)
+        val nav = compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.SelectableGroup)
+            and hasAnyDescendant(hasText("Count")), useUnmergedTree = true)
+        capture(screen, variant, mapOf("bottom-bar" to nav))
     }
 
     private fun tab(label: String) {
@@ -78,15 +111,15 @@ class GalleryTest {
         compose.mainClock.advanceTimeBy(6000)
         tab("Settings")
         compose.onNodeWithText("Enable counting").assertIsOn()
-        capture("settings", variant)
+        captureWithNavigation("settings", variant)
         compose.onNodeWithText("Unit").performClick()
         compose.onNodeWithText("Sets").performClick().assertIsSelected()
         capture("choose-unit", variant)
         compose.onNodeWithContentDescription("Back").performClick()
         tab("History")
-        capture("history-total", variant)
+        captureWithNavigation("history-total", variant)
         compose.onNodeWithText("Entries").performClick()
-        capture("history-entries", variant)
+        captureWithNavigation("history-entries", variant)
         compose.runOnIdle { specimens = true }
         capture("component-states", variant)
     }

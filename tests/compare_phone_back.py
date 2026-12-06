@@ -1,5 +1,6 @@
 """Compare source-timed prototype geometry with registered Pixel frames at their actual PTS."""
 
+import argparse
 import csv
 import json
 import math
@@ -11,11 +12,6 @@ from pathlib import Path
 def sample(frames, t, key):
     times = [f["t_ms"] for f in frames]
     i = bisect_left(times, t)
-    if i == 0 or i == len(times):
-        return None
-    left, right = frames[i - 1 : i + 1]
-    if right["t_ms"] - left["t_ms"] > 16.01:
-        raise ValueError("Uncalibrated film gap")
 
     def values(f):
         v = f["values"]
@@ -31,6 +27,13 @@ def sample(frames, t, key):
             return None
         return a["scale"], a["offsetXdp"], 1 - a["shadeOpacity"]
 
+    if i < len(times) and times[i] == t:
+        return values(frames[i])
+    if i == 0 or i == len(times):
+        return None
+    left, right = frames[i - 1 : i + 1]
+    if right["t_ms"] - left["t_ms"] > 16.01:
+        raise ValueError("Uncalibrated film gap")
     a, b = values(left), values(right)
     if a is None or b is None:
         return None
@@ -45,6 +48,12 @@ def within_frame(frames, t, key, actual):
         {*limits, *(f["t_ms"] for f in frames if limits[0] < f["t_ms"] < limits[1])}
     )
     available = False
+    for point in points:
+        value = sample(frames, point, key)
+        if value is not None:
+            available = True
+            if abs(value[0] - actual[0]) * 448 <= 1 and abs(value[1] - actual[1]) <= 1:
+                return True
     for start, end in zip(points, points[1:]):
         a, b = sample(frames, start, key), sample(frames, end, key)
         if a is None or b is None:
@@ -66,6 +75,7 @@ def within_frame(frames, t, key, actual):
 
 
 def compare(root, phone):
+    all_matched = True
     for name in ("b1", "b2"):
         frames = json.loads((root / ("pixel-" + name) / "frames.json").read_text())[
             "frames"
@@ -116,8 +126,7 @@ def compare(root, phone):
                 phone_value = f"{actual[0]:.4f}/{actual[1]:.1f}/" + (gain or "-")
                 cols = []
                 match = within_frame(frames, release + age, key, actual)
-                if match is not None:
-                    joint.setdefault(label, []).append(match)
+                joint.setdefault(label, []).append(match)
                 for shift in (0, 16):
                     v = sample(frames, release + age + shift, key)
                     if v is None:
@@ -138,8 +147,12 @@ def compare(root, phone):
                     + " |"
                 )
         for layer, results in joint.items():
+            all_matched = all_matched and all(results)
             print(
-                f"\n{name} {layer}: {sum(results)}/{len(results)} within one frame and 1 dp in both width and centre at the same time."
+                f"\n{name} {layer}: {results.count(True)}/{len(results)} within one frame and 1 dp in both width and centre at the same time."
+            )
+            print(
+                f"\n{name} {layer}: {results.count(None)} phone points without a rendered sample in the window."
             )
         for (layer, shift), d in counts.items():
             passed = sum(max(abs(w), abs(x)) <= 1 for w, x in d)
@@ -148,7 +161,21 @@ def compare(root, phone):
                 f"\n{name} {layer}, fixed shift +{shift} ms: {passed}/{len(d)} inside 1 dp for both width and centre; width RMS {rms(0):.2f} dp, centre RMS {rms(1):.2f} dp."
             )
         print()
+        if joint.keys() != {"close", "enter"}:
+            raise ValueError(f"{name}: missing reliable phone reference layer")
+    return all_matched
 
 
 if __name__ == "__main__":
-    compare(Path(sys.argv[1]), Path(sys.argv[2]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("preview", type=Path)
+    parser.add_argument("phone", type=Path)
+    parser.add_argument(
+        "--require-match",
+        action="store_true",
+        help="Exit 1 if any reliable phone point misses the joint tolerance",
+    )
+    args = parser.parse_args()
+    matched = compare(args.preview, args.phone)
+    if args.require_match and not matched:
+        sys.exit(1)

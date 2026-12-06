@@ -1,5 +1,5 @@
 2026-12-06
-Next: Trace Android 17 application callback delivery and compare a PageHost proposal with MDC and Shell.
+Next: Owner review of the PageHost proposal and Pixel recording; both requested follow-ups are complete.
 
 # Kit motion
 
@@ -34,8 +34,8 @@ Next: Trace Android 17 application callback delivery and compare a PageHost prop
 | 4.5 | done | Prioritized recording scenarios, 120 Hz dark originals, precise gestures and durations in KIT_MOTION.md. `6cb71fd`. [Check skill 47678582097](https://github.com/DKurocl/pixel-apk/actions/runs/47678582097) [Scaffold gallery 47678582102](https://github.com/DKurocl/pixel-apk/actions/runs/47678582102) |
 | 4.4b | done | All used R1 and R2 leads grouped by numbered first-party entries; unverified leads explicitly listed. `343cf4b`. [Check skill 47678566893](https://github.com/DKurocl/pixel-apk/actions/runs/47678566893) |
 | 4.5b | done | 12 independently calculated comparisons plus the three film questions and later physical trace. `6cb71fd`. [Check skill 47678582097](https://github.com/DKurocl/pixel-apk/actions/runs/47678582097) [Scaffold gallery 47678582102](https://github.com/DKurocl/pixel-apk/actions/runs/47678582102) |
-| 5.1 | implemented | Both bar alignments below; same-age interpolation over real kit frames. |
-| 5.2 | open | App callback evidence and PageHost proposal. |
+| 5.1 | done | `51b1017`. Both 12-row tables verified in the CI log: first visible 4/12, motion start 11/12. [Check skill 47681653820](https://github.com/DKurocl/pixel-apk/actions/runs/47681653820) · [Scaffold gallery 47681653915](https://github.com/DKurocl/pixel-apk/actions/runs/47681653915) |
+| 5.2 | done | [Android 17 and pinned AndroidX with line quotes, prototype and scan](PREDICTIVE_BACK.md). Two local sample renders passed. [57 measured frames per gesture and reference models](BACK_PREVIEW_FRAMES.md). |
 
 ## Baseline
 
@@ -78,6 +78,8 @@ Counts and locations appear in the read-only app scan below.
 At the start, the kit had no calibrated transition capture, loading state machine or cross-reference from each motion constant to evidence.
 
 ## Questions for me
+
+Should the internal page follow the tested MDC drag and the visible portion of the Shell exit? At callback 0.211 the current scale/X are 0.979/0.0 dp and the candidate gives 0.937/6.3 dp. The proposed 90 ms fade replaces a 130 ms commit. The candidate has one measured frame of startup latency and an R9 on commit. [Source lines, films and tradeoffs](PREDICTIVE_BACK.md)
 
 Do the page fades, rolling digits and transfer of pill ink match the phone? Record the scenarios in the final report before changing these timings.
 
@@ -408,3 +410,16 @@ Motion start alignment: kit +32 ms, Clock +30 ms from ink.
 | 185 | 155 | 187 | 54.738 | 55.7 | -0.962 | True |
 | 193 | 163 | 195 | 54.975 | 56 | -1.025 | False |
 Motion start alignment: 11/12 within 1 dp at matched age.
+
+## Predictive Back follow-up (5.2)
+
+Application delivery on the Android 17 tag passes through BackProgressAnimator. The Shell cubic is a second operation on window geometry. Activity 1.13.0 with NavigationEvent 1.0.0 forwards delivered progress to Compose. The preview changes only a generated copy of PageHost. Scale/X/alpha are measured in kit and preview, computed in MDC and Shell.
+
+| Film moment | Kit | Preview | MDC | Shell |
+| --- | --- | --- | --- | --- |
+| Callback 0.211 | 0.979/0.0/1.00 | 0.937/6.3/1.00 | 0.937/6.3/1.00 | 0.906/11.9/1.00 |
+| Held | 0.900/10.0/1.00 | 0.900/10.0/1.00 | 0.900/10.0/1.00 | 0.850/19.0/1.00 |
+| Commit +80 ms | 0.890/11.9/0.85 | 0.923/36.5/0.29 | Host duration | 0.925/80.8/0.11 |
+| Commit +112 ms | 0.873/14.9/0.61 | 0.963/82.2/0.00 | Host duration | 0.966/113.8/0.00 |
+
+The pilot branch also reapplies the prototype only in the disposable CI sample after uploading the shipping-kit gallery. The separate artifact preserves candidate frames and the CI comparison. Local Robolectric completed both tests. PNG scan: commit R9 at 416 ms, cancel clean. The declared hold begins at 320 ms; the first sub-threshold change in that quiet run is at 288 ms. Source/transport timing and the rendered first-frame delay are documented separately. [Full tables](BACK_PREVIEW_FRAMES.md) · [Proposal and reproduction](PREDICTIVE_BACK.md)

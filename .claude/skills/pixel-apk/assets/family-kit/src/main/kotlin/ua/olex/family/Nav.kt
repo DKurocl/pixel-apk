@@ -5,6 +5,9 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -67,7 +70,7 @@ data class NavItem(val label: String, val icon: MorphIcon) {
 fun FamilyNavBar(items: List<NavItem>, selected: Int, onSelect: (Int) -> Unit, floating: Boolean = false) {
     val cs = MaterialTheme.colorScheme
     val tabs: @Composable () -> Unit = {
-        Row(Modifier.fillMaxWidth().height(64.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+        Row(Modifier.fillMaxWidth().selectableGroup().heightIn(min = 64.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.SpaceEvenly) {
             items.forEachIndexed { i, item -> NavTab(item, selected == i, { onSelect(i) }, Modifier.weight(1f)) }
         }
     }
@@ -81,27 +84,31 @@ private fun NavTab(item: NavItem, selected: Boolean, onClick: () -> Unit, modifi
     val cs = MaterialTheme.colorScheme
     // No haptic on a tab change: Google's bars give none.
     val clickNow by rememberUpdatedState(onClick)
-    val still = LocalPowerSave.current
+    val still = decorationOff
     val press = remember { MutableInteractionSource() }
     // The pill's width (0 = the icon's own width, 1 = 56 dp) and its opacity, each on its own clock.
     val width = remember { Animatable(if (selected) 1f else 0f) }
     val alpha = remember { Animatable(if (selected) 1f else 0f) }
-    LaunchedEffect(selected) {
+    var previous by remember { mutableStateOf(selected) }
+    LaunchedEffect(selected, still) {
+        val changed = previous != selected
+        previous = selected
         if (still) { width.snapTo(if (selected) 1f else 0f); alpha.snapTo(if (selected) 1f else 0f); return@LaunchedEffect }
+        if (!changed) return@LaunchedEffect
         if (selected) {
             // Measured frame by frame on Clock (120 Hz): the ink changes at once; about 28 ms later the new pill shows at about the icon's width
             // and full height, fades in over 40 ms while it grows sideways to 56 dp, done at about 170 ms (a least-squares fit gives a spring of
             // stiffness 2200, damping 1.2, from 12 dp, 30 ms late).
             // The effect starts a frame after the ink changes and an animation shows its first step a frame after it starts, so 12 ms here
             // lands the first visible pill at about +26 ms on a 120 Hz screen, as on Clock.
-            width.snapTo(0f); alpha.snapTo(0f)
-            delay(12)
-            launch { alpha.animateTo(1f, tween(40, easing = LinearEasing)) }
-            width.animateTo(1f, spring(dampingRatio = 1.2f, stiffness = 2200f))
+            if (alpha.value <= 0f) width.snapTo(0f)
+            delay(FamilyMotion.pillEnterDelay)
+            launch { alpha.animateTo(1f, tween(FamilyMotion.pillFade, easing = LinearEasing)) }
+            width.animateTo(1f, FamilyMotion.pillSpring)
         } else {
             // The old pill keeps its width for about 20 ms (6 ms here plus the effect's own frame), then fades in about 40 ms, narrowing only a tenth.
-            delay(6)
-            alpha.animateTo(0f, tween(40, easing = LinearEasing))
+            delay(FamilyMotion.pillExitDelay)
+            alpha.animateTo(0f, tween(FamilyMotion.pillFade, easing = LinearEasing))
             width.snapTo(0f)
         }
     }
@@ -129,11 +136,8 @@ private fun NavTab(item: NavItem, selected: Boolean, onClick: () -> Unit, modifi
         }
         // Measured on Clock: the pill 6 dp from the bar's top, the label's baseline 52.3 dp from it.
         Spacer(Modifier.height(2.7.dp))
-        // Five destinations fit only with a label that does not grow with the system font past one and a fifth.
-        val density = androidx.compose.ui.platform.LocalDensity.current
-        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, minOf(density.fontScale, 1.2f))) {
-            Text(item.label, style = navLabel(), color = if (selected) cs.onSecondaryContainer else cs.onSurfaceVariant, maxLines = 1)
-        }
+        Text(item.label, style = navLabel(), color = ink, maxLines = 2,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 

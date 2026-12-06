@@ -40,7 +40,8 @@ fun Modifier.splashReveal(state: RevealState): Modifier = graphicsLayer {
 object SplashHandoff {
     fun install(activity: Activity, reveal: RevealState) {
         activity.splashScreen.setOnExitAnimationListener { splash ->
-            if (!ValueAnimator.areAnimatorsEnabled()) { reveal.value = 1f; splash.remove(); return@setOnExitAnimationListener }
+            val saver = activity.getSystemService(android.os.PowerManager::class.java)?.isPowerSaveMode == true
+            if (saver || !ValueAnimator.areAnimatorsEnabled()) { reveal.value = 1f; splash.remove(); return@setOnExitAnimationListener }
             val end = splash.iconAnimationStart?.plus(splash.iconAnimationDuration ?: Duration.ZERO)
             val wait = end?.let { (it.toEpochMilli() - Instant.now().toEpochMilli()).coerceIn(0, 900) } ?: 0
             splash.postDelayed({ handOver(splash, reveal) }, wait)

@@ -88,8 +88,8 @@ def bar(root):
 def back(root, name):
     frames = read(root,name)
     print(name + ": measured kit foreground compared with public models. X measured from the centred unscaled position (dp), Y=0 for horizontal input.")
-    print("Guide fade: requires zero at/after 35% on exit; before that point the guide does not specify a per-frame alpha. MDC keeps the view opaque. Shell response below conditions on delivered progress or ideal zero-velocity release.")
-    print("Phase, raw input, then (scale/X/alpha). Guide and MDC target: .90 and 10 dp; Shell target: .85 and 19 dp on this 360 dp scene. Radius is kit dp; the guide supplies no fixed radius.")
+    print("Guide fade: requires zero at/after 35% on exit; before that point the guide does not specify a per-frame alpha. MDC keeps the view opaque. Shell response below conditions on delivered progress or ideal release without a fling term.")
+    print("Phase, injected callback input, then (scale/X/alpha). Guide and MDC target: .90 and 10 dp; Shell target: .85 and 19 dp on this 360 dp scene. Radius is kit dp; the guide supplies no fixed radius.")
     release = max(f["t_ms"] for f in frames if not f["values"]["gesture"]["released"])
     rows=[]
     for f in frames:
@@ -105,10 +105,12 @@ def back(root, name):
         eased=curve(p,[0,.1,0,1],[0,.1,1,1])
         scale,x,alpha=1-.15*eased,19*eased,1
         if phase=="commit":
-            linear=min(1,age/.450); easing=emphasized(linear)
+            elapsed=min(1,age/.450)
+            fraction=(1-math.cos(math.pi*elapsed))/2
+            easing=emphasized(fraction)
             scale=.85+.15*easing
             x=19+(142-19)*easing
-            alpha=max(0,1-linear*5)
+            alpha=max(0,1-fraction*5)
         layer=v["foreground"]; child="page:Child" in v
         model=lambda s,x,a:f"{s:.3f}/{x:.1f}/{a:.2f}"
         mdc=model(1-.10*eased,10*eased,1) if phase in ("drag","hold") else "release"

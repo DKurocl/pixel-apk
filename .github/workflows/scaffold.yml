@@ -98,11 +98,14 @@ jobs:
           patch="$GITHUB_WORKSPACE/docs/restyle/kit-motion/pagehost-back-preview.patch"
           git apply --check "$patch"
           git apply "$patch"
-          ./gradlew :family:testDebugUnitTest --tests ua.olex.family.TransitionFilmTest.predictiveCommit --tests ua.olex.family.TransitionFilmTest.predictiveCancel --max-workers=1
+          ./gradlew :family:testDebugUnitTest --tests ua.olex.family.TransitionFilmTest.predictiveCommit --tests ua.olex.family.TransitionFilmTest.predictiveCancel --tests ua.olex.family.TransitionFilmTest.pixelB1 --tests ua.olex.family.TransitionFilmTest.pixelB2 --max-workers=1
           mkdir -p "$report/preview"
           cp -r "$film/predictive-back-commit" "$film/predictive-back-cancel" "$report/preview/"
           python3 "$GITHUB_WORKSPACE/docs/restyle/kit-motion/back_preview_table.py" "$report/kit" "$report/preview" > "$report/comparison.md"
           cat "$report/comparison.md"
+          cp -r "$film/pixel-b1" "$film/pixel-b2" "$report/preview/"
+          python3 "$GITHUB_WORKSPACE/tests/compare_phone_back.py" "$report/preview" "$GITHUB_WORKSPACE/docs/restyle/kit-motion/phone" > "$report/phone-comparison.md"
+          cat "$report/phone-comparison.md"
           rc=0
           "$RUNNER_TEMP/gallery-tools/bin/python" "$GITHUB_WORKSPACE/.agents/skills/pixel-apk/scripts/flicker_scan.py" film "$report/preview" --json "$report/scan.json" || rc=$?
           if [ "$rc" -gt 1 ]; then exit "$rc"; fi

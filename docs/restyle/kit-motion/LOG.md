@@ -1,5 +1,5 @@
 2026-12-06
-Next: Owner review of the PageHost proposal and Pixel recording; both requested follow-ups are complete.
+Next: Finish all 12 phone checks and identify any recordings still needed.
 
 # Kit motion
 
@@ -36,6 +36,9 @@ Next: Owner review of the PageHost proposal and Pixel recording; both requested 
 | 4.5b | done | 12 independently calculated comparisons plus the three film questions and later physical trace. `6cb71fd`. [Check skill 47678582097](https://github.com/DKurocl/pixel-apk/actions/runs/47678582097) [Scaffold gallery 47678582102](https://github.com/DKurocl/pixel-apk/actions/runs/47678582102) |
 | 5.1 | done | `51b1017`. Both 12-row tables verified in the CI log: first visible 4/12, motion start 11/12. [Check skill 47681653820](https://github.com/DKurocl/pixel-apk/actions/runs/47681653820) · [Scaffold gallery 47681653915](https://github.com/DKurocl/pixel-apk/actions/runs/47681653915) |
 | 5.2 | done | [Android 17 and pinned AndroidX with line quotes, prototype and scan](PREDICTIVE_BACK.md). `e3f325c`. [Check skill 47682959388](https://github.com/DKurocl/pixel-apk/actions/runs/47682959388) · [Scaffold gallery 47682959419](https://github.com/DKurocl/pixel-apk/actions/runs/47682959419). Both preview tests ran. [57 measured frames per gesture and reference models](BACK_PREVIEW_FRAMES.md). |
+| 6.1 | done | [Corrected Shell model, B1/B2 phone fits](PREDICTIVE_BACK.md), [time-matched render](PHONE_BACK_FRAMES.md). Supersedes the linear Shell time in steps 1.4b and 5.2. |
+| 6.2 | in progress | Index and measure all supplied clips. |
+| 6.3 | in progress | Determine recording gaps after the full index. |
 
 ## Baseline
 

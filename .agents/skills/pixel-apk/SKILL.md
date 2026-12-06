@@ -30,6 +30,10 @@ Use genuine M3E components through `:family`, dynamic color, accessible semantic
 
 Keep canonical repository copy in .agents/skills/pixel-apk. Use sync_skill_dirs.sh or .ps1 to create the Claude copy without clobbering existing files. Preserve root instructions and add one pointer line to AGENTS.md and CLAUDE.md. Repository export and ChatGPT installation are separate statuses.
 
+## Designing a screen
+
+Run `python scripts/screen_recipe.py` to list screen types and `python scripts/screen_recipe.py settings` for the compiled Kotlin usage and the rules for that screen. The examples and guide resolve locally in a generated app. Use [screen-reference.md](references/screen-reference.md) to compare the gallery, a component and a measured gesture. `scripts/compare_screen.py` provides an exact RGB and layout check with numeric JSON output. The [Pixel measurements](references/pixel-measurements.md) give the observed targets for Clock and Settings.
+
 ## Checks
 
 - Run `LoadHostTest` after changing data presentation or busy actions. Its frame-stepped assertions cover first load, cache, refresh, retry, late fields and fixed bounds.

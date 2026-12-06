@@ -130,9 +130,12 @@ private fun NavTab(item: NavItem, selected: Boolean, onClick: () -> Unit, modifi
                 val a = alpha.value
                 if (a > 0.001f) {
                     val w = pillWidth(size.width, width.value, a, selected)
-                    // The corners stay round whatever the width: a narrow pill is an upright capsule.
-                    drawRoundRect(cs.secondaryContainer.copy(alpha = a), topLeft = Offset((size.width - w) / 2f, 0f), size = Size(w, size.height),
-                        cornerRadius = CornerRadius(minOf(w, size.height) / 2f))
+                    // Clock scales the full pill along X. Its intermediate corner radii are elliptical.
+                    val ry = size.height / 2f
+                    val rx = ry * (w / size.width)
+                    drawRoundRect(cs.secondaryContainer.copy(alpha = a),
+                        topLeft = Offset((size.width - w) / 2f, 0f), size = Size(w, size.height),
+                        cornerRadius = CornerRadius(rx, ry))
                 }
             }
             // The icon fills at once; a few then make one calm move of their own (see MorphIcons).

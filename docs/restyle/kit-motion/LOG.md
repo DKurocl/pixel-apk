@@ -1,5 +1,5 @@
 2026-12-06
-Next: All 12 phone checks completed. No repeat of the five recorded actions is needed. Review the prototype width residuals before adoption.
+Next: Use the shared Clock indicator, portable screen recipes and screenshot checks in new samples. Physical callback-event timing is unresolved for promoting the Back candidate.
 
 # Kit motion
 
@@ -39,6 +39,9 @@ Next: All 12 phone checks completed. No repeat of the five recorded actions is n
 | 6.1 | done | [Corrected Shell model, B1/B2 phone fits](PREDICTIVE_BACK.md), [time-matched render](PHONE_BACK_FRAMES.md). Supersedes the linear Shell time in steps 1.4b and 5.2. `3aa4516`, [Check skill](https://github.com/DKurocl/pixel-apk/actions/runs/47686633058), [Scaffold gallery](https://github.com/DKurocl/pixel-apk/actions/runs/47686633093). |
 | 6.2 | done | All 26 clips, 55,856 packets paired with frames, [numeric index](PHONE_INDEX.md) and [12 measured checks](PHONE_CHECKS.md). |
 | 6.3 | done | Movies3 includes both-edge holds, cancels, Clock launch and sustained tab press, and repeated Settings switches. [Recording decision](PHONE_CHECKS.md#чи-потрібно-ще-щось-записувати). |
+| 7.1 | done | [Portable screen recipes and screenshot comparison](../../../.agents/skills/pixel-apk/references/screen-reference.md), generated counter tested in four theme/font variants and checked against selected-tab controls. |
+| 7.2 | done | [Independent hold radius and calibrated Back replay](PREDICTIVE_BACK.md). Six tests of the proposed PageHost pass locally. B1 loses matched points. B2 width RMS falls on both layers. |
+| 7.3 | done | [Clock indicator outline](CLOCK_OUTLINE.md). Geometric change in the shared kit, with a numeric phone profile and a negative control against the old rendering. |
 
 ## Baseline
 

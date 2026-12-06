@@ -70,10 +70,11 @@ Not used: large titles under the bar, centred titles, bare back arrows, differen
 - **Tab icons** (`MorphSymbol`): the fill changes at once (one frame) both ways. Only an icon whose object acts then makes
   one calm move of its own, as Clock's do (a hand sweeps, a bell rings); nothing moves on letting go. Never one shared
   scale animation and never a cross-fade. Before a release, look at every frame of a new move at full size.
-- **Transitions** (measured tab cut and eye-estimated page travel, see the skill's `google-motion.md` sections 1 and 6): between tabs, none: the page changes at once and only the bar
-  moves; no haptic on a tab. Deeper into a hierarchy: the new page comes from 48 dp toward the end and fades in (travel nearly done
-  in 100 ms) while the old one fades out in place in 80 ms; Back is the reverse, and Predictive Back finishes in 130 ms. Only a change
-  of shape (the pill, a card growing in place) takes about 300 ms.
+- **Transitions.** Use a cut for tab content. The selected icon, ink and indicator supply the motion.
+  Use the shared `PageHost` for a page hierarchy. Its shipping 48 dp entry and 130 ms Back commit are kit choices.
+  On the reference Pixel, Settings moves both Activity surfaces on open. A full Back hold scales the closing page
+  to about .85 and a committed gesture settles over about 450 ms. The experimental patch and phone comparison live
+  in the toolkit. See the portable skill's `references/pixel-measurements.md` for the two layers and both edges.
 
 ## 6. Buttons and the main action
 

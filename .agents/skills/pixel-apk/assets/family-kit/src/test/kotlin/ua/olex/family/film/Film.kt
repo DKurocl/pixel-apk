@@ -21,7 +21,7 @@ internal data class FilmSpec(
 )
 
 /** Capture a settled reference, a sampled action and an independent final reference. */
-internal fun ComposeTestRule.film(spec: FilmSpec, trigger: () -> Unit) {
+internal fun ComposeTestRule.film(spec: FilmSpec, atTime: (Long) -> Unit = {}, trigger: () -> Unit) {
     require(spec.kind in listOf("cut", "move") && spec.settleMs > 0)
     require(!mainClock.autoAdvance)
     val folder = File("build/reports/film", spec.name).apply { mkdirs() }
@@ -52,6 +52,7 @@ internal fun ComposeTestRule.film(spec: FilmSpec, trigger: () -> Unit) {
     do {
         mainClock.advanceTimeByFrame()
         record()
+        atTime(mainClock.currentTime - origin)
     } while (mainClock.currentTime - origin < spec.settleMs + 32)
     mainClock.advanceTimeBy(160)
     capture("after.png")

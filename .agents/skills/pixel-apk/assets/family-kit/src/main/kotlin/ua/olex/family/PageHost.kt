@@ -20,13 +20,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -71,7 +72,8 @@ fun <K : Any> PageHost(
     val drag = remember { Animatable(0f) }
     val lift = remember { Animatable(0f) }
     var fromRight by remember { mutableStateOf(false) }
-    var skipSlide by remember { mutableStateOf(false) }
+    var committedFrom by remember { mutableStateOf<K?>(null) }
+    var navigationGeneration by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
     val still = decorationOff
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -86,9 +88,11 @@ fun <K : Any> PageHost(
             }
             // Committed: finish the shrink and fade, then show the page before it without a slide of its own.
             if (!still && drag.value > 0f) drag.animateTo(1.35f, tween(FamilyMotion.backCommit, easing = FamilyMotion.accelerate))
-            skipSlide = true
-            drag.snapTo(0f); lift.snapTo(0f)
+            // Start a settled transition at the destination. Reusing the old transition could
+            // draw the outgoing child for one frame after the parent was already visible.
+            committedFrom = current
             onBack()
+            navigationGeneration++
         } catch (c: CancellationException) {
             kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                 launch { drag.animateTo(0f, FamilyMotion.backCancel) }
@@ -97,10 +101,17 @@ fun <K : Any> PageHost(
             throw c
         }
     }
-    LaunchedEffect(current) { if (skipSlide) { withFrameNanos { }; skipSlide = false } }
-    val navigation = updateTransition(current, label = "page")
+    val arrived = committedFrom != null && current != committedFrom
+    LaunchedEffect(arrived) {
+        if (arrived) {
+            drag.snapTo(0f)
+            lift.snapTo(0f)
+            committedFrom = null
+        }
+    }
+    val navigation = key(navigationGeneration) { updateTransition(current, label = "page") }
     // The outgoing parent owns its saved state until AnimatedContent finishes removing it.
-    val peeking = drag.value > 0f && navigation.currentState == current && !navigation.isRunning
+    val peeking = !arrived && drag.value > 0f && navigation.currentState == current && !navigation.isRunning
     val slide = with(density) { FamilyMotion.pageOffset.roundToPx() }
     val margin = with(density) { 8.dp.toPx() }
     val maxLift = with(density) { 40.dp.toPx() }
@@ -112,7 +123,7 @@ fun <K : Any> PageHost(
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.16f * (1f - drag.value.coerceIn(0f, 1f)))))
             }
             Box(Modifier.fillMaxSize().graphicsLayer {
-                val p = drag.value.coerceAtLeast(0f)
+                val p = if (arrived) 0f else drag.value.coerceAtLeast(0f)
                 val pull = p.coerceAtMost(1f)
                 val k = 1f - 0.1f * pull - (if (p > 1f) 0.2f * (p - 1f) else 0f)
                 scaleX = k; scaleY = k
@@ -129,7 +140,7 @@ fun <K : Any> PageHost(
                     transitionSpec = {
                         val forward = depth(targetState) > depth(initialState)
                         val sign = if (rtl) -1 else 1
-                        if (still || skipSlide || depth(targetState) == depth(initialState)) EnterTransition.None togetherWith ExitTransition.None
+                        if (still || depth(targetState) == depth(initialState)) EnterTransition.None togetherWith ExitTransition.None
                         else if (forward) {
                             (slideInHorizontally(tween(FamilyMotion.pageTravel, easing = FamilyMotion.decelerate)) { sign * slide } +
                                 fadeIn(tween(FamilyMotion.pageFadeIn, easing = LinearEasing))) togetherWith fadeOut(tween(FamilyMotion.pageFadeOut, easing = LinearEasing))

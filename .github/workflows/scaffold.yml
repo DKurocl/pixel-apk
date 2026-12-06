@@ -59,7 +59,11 @@ jobs:
           "$RUNNER_TEMP/gallery-tools/bin/python" tests/test_flicker_scan.py
       - name: Scan exported transition films
         run: |
-          "$RUNNER_TEMP/gallery-tools/bin/python" .agents/skills/pixel-apk/scripts/flicker_scan.py film "$RUNNER_TEMP/sample/family/build/reports/film" --json "$RUNNER_TEMP/sample/family/build/reports/film/scan.json"
+          film="$RUNNER_TEMP/sample/family/build/reports/film"
+          rc=0
+          "$RUNNER_TEMP/gallery-tools/bin/python" .agents/skills/pixel-apk/scripts/flicker_scan.py film "$film" --json "$film/scan.json" || rc=$?
+          if [ "$rc" -gt 1 ]; then exit "$rc"; fi
+          python3 tests/check_reviewed_films.py "$film/scan.json" docs/restyle/kit-motion/film-findings.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

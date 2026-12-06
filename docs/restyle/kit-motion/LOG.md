@@ -1,5 +1,5 @@
 2026-12-06
-Next: Capture every kit transition, inspect measured violations, and add the video control.
+Next: Prove packet-timestamp video scanning with a known blink and document the controls.
 
 # Kit motion
 
@@ -8,7 +8,7 @@ Next: Capture every kit transition, inspect measured violations, and add the vid
 | 1.1 | implemented | ClockProbeTest and FILM_CALIBRATION.md. Local Windows SDK sample passed. CI comparison pending. |
 | 1.2 | implemented | film/Film.kt and TransitionFilmTest.tabPage passed in the local sample. Raw frames, reference images and JSON are exported under build/reports/film. |
 | 1.3 | implemented | Eight bad controls produced exactly their expected rule sets. Four good controls and the first real film passed locally. CI runs the identical detector. |
-| 1.4 | open | |
+| 1.4 | implemented | TransitionFilmTest exported 14 real transitions. PageHost handoff corrected; four residual findings are listed below. |
 | 1.5 | open | |
 | 1.6 | open | |
 | 2.1 | open | |
@@ -40,7 +40,9 @@ Pending calibration and control runs.
 
 ## Findings in kit parts
 
-No findings recorded at baseline.
+On the original PageHost, predictive-back-commit showed the parent, then the old child for one frame, then the parent again. The scanner caught R6 (measured frame 17 at 272 ms). The fix keeps gesture geometry until the new route is composed. The same film now passes. PageHost.kt is the one production file changed by item 1.4.
+
+Four films retain findings. Open scan.json and the numbered PNGs in the Scaffold gallery artifact. On the sparse page-forward and page-back scenes the overlap of two fades reduces the visible ink (R4). On tab-bar, the old pill fades before the new pill finishes growing (R4). On number-tick the spatial spring brings two small glyphs through different positions, which briefly moves the pixel-distance estimate backwards (R6). The frames were inspected. These are open comparison questions for a phone recording. The raw CLI exits 1 on them. The CI comparison in tests/check_reviewed_films.py rejects new films/rules, findings outside the reviewed time intervals, and worse severity. The bounded observations are in film-findings.json. Neither detector thresholds nor motion values changed.
 
 ## Seen in apps
 
@@ -52,4 +54,4 @@ The starting kit has no calibrated transition capture, loading state machine or 
 
 ## Questions for me
 
-None at baseline.
+Do the page fades, rolling digits and transfer of pill ink match the phone? Record the scenarios in the final report before changing these timings.

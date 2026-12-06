@@ -1,0 +1,57 @@
+name: Scaffold gallery
+on:
+  push:
+    paths:
+      - '.agents/skills/pixel-apk/**'
+      - '.github/workflows/scaffold.yml'
+  pull_request:
+    paths:
+      - '.agents/skills/pixel-apk/**'
+      - '.github/workflows/scaffold.yml'
+permissions:
+  contents: read
+jobs:
+  scaffold:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: ""
+      - name: Install pinned Android SDK
+        run: sdkmanager 'platforms;android-37.1' 'build-tools;37.0.0'
+      - name: Generate the counter and Design Lab
+        run: |
+          kit=.agents/skills/pixel-apk
+          python3 "$kit/scripts/new_app.py" --root "$RUNNER_TEMP/sample" --name counter --title Counter --package ua.olex.counter
+          python3 "$kit/scripts/check_family.py" "$RUNNER_TEMP/sample"
+          python3 "$kit/scripts/new_app.py" --root "$RUNNER_TEMP/sample" --name lab --title "Design Lab" --package ua.olex.lab
+          mv "$RUNNER_TEMP/sample/apps/lab/src" "$RUNNER_TEMP/lab-template-src"
+          cp -r "$kit/examples/design-lab/src" "$RUNNER_TEMP/sample/apps/lab/src"
+      - name: Compile the apps and render counter and family tests
+        run: |
+          cd "$RUNNER_TEMP/sample"
+          ./gradlew :apps:counter:assembleDebug :apps:lab:assembleDebug :family:testDebugUnitTest :apps:counter:testDebugUnitTest --continue --max-workers=1
+      - name: Make the contact sheet
+        run: |
+          python3 -m venv "$RUNNER_TEMP/gallery-tools"
+          "$RUNNER_TEMP/gallery-tools/bin/pip" install Pillow
+          "$RUNNER_TEMP/gallery-tools/bin/python" .agents/skills/pixel-apk/scripts/gallery_sheet.py "$RUNNER_TEMP/sample" "$RUNNER_TEMP/design-gallery.png"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scaffold-gallery
+          path: |
+            ${{ runner.temp }}/design-gallery.png
+            ${{ runner.temp }}/sample/apps/counter/build/reports/
+            ${{ runner.temp }}/sample/family/build/reports/tests/

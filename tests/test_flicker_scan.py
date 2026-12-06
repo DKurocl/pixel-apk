@@ -1,0 +1,86 @@
+"""Positive and negative controls go through the production detector."""
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/".agents/skills/pixel-apk/scripts"))
+import flicker_scan as scan
+
+
+class Controls(unittest.TestCase):
+    def setUp(self):
+        self.np, _ = scan.libraries()
+        self.before = self.np.empty((24, 80, 3), dtype="float32")
+        self.after = self.before.copy()
+        self.before[:] = (0.8, 0.2, 0.2)
+        self.after[:] = (0.2, 0.8, 0.2)
+        self.before[:, :8] = 0
+        self.after[:, :8] = 0
+        self.spec = dict(name="control", kind="move", page=[0,0,0], settle_ms=180, stable=["anchor"])
+
+    def mix(self, positions):
+        return [self.before*(1-t)+self.after*t for t in positions]
+
+    def verify(self, frames, expected=(), shift=None):
+        observations = [(i*16,frame,{"anchor":[3 if shift==i else 0,0,10,10]}) for i,frame in enumerate(frames)]
+        found = scan.compare(observations,self.before,self.after,self.spec,0.002)["violations"]
+        rules=sorted({issue["rule"] for issue in found})
+        print(self._testMethodName, "observed", rules, "expected", sorted(expected))
+        self.assertEqual(sorted(expected),rules)
+
+    def test_linear(self):
+        self.verify(self.mix([i/10 for i in range(11)]))
+
+    def test_pill_growth(self):
+        self.before[:]=0
+        self.after[:]=0
+        self.before[7:17,35:45]=1
+        self.after[7:17,15:65]=1
+        frames=[]
+        for w in range(0,21,2):
+            frame=self.before.copy()
+            frame[7:17,35-w:45+w]=1
+            frames.append(frame)
+        self.verify(frames)
+
+    def test_clean_cut(self):
+        self.spec["kind"]="cut"
+        self.verify(self.mix([0,0,1,1]))
+
+    def test_spring(self):
+        self.spec["overshoot"]=True
+        self.verify(self.mix([0,.38,.73,.96,1.08,1.04,1.01,1]))
+
+    def test_mid_fade_blink(self):
+        self.verify(self.mix([0,.16,.32,.46,0,.48,.68,.84,1]),["R3","R6"])
+
+    def test_blank(self):
+        frames=self.mix([0,.2,.45,.49,.51,.55,.8,1])
+        frames[4]=self.np.zeros_like(self.before)
+        self.verify(frames,["R3","R4"])
+
+    def test_ghost(self):
+        self.spec["settle_ms"]=64
+        self.verify(self.mix([0,.25,.6,.87,.9,1,1]),["R5"])
+
+    def test_wrong_end(self):
+        frames=self.mix([0,.2,.4,.6,.72,1])
+        frames[-1]=self.np.roll(self.after,8,axis=1)
+        self.verify(frames,["R2"])
+
+    def test_wrong_start(self):
+        self.verify(self.mix([.1,.2,.4,.6,.8,1]),["R1"])
+
+    def test_cut_intermediate(self):
+        self.spec["kind"]="cut"
+        self.verify(self.mix([0,0,.5,1,1]),["R7"])
+
+    def test_reversal(self):
+        self.verify(self.mix([0,.3,.55,.5,.42,.35,.45,.64,.84,1]),["R6"])
+
+    def test_tag_shift(self):
+        self.verify(self.mix([0,.25,.5,.75,1]),["R8"],shift=2)
+
+
+if __name__=="__main__":
+    unittest.main(verbosity=2)

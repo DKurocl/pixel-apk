@@ -7,14 +7,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.unit.Density
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -29,16 +28,14 @@ class GalleryTest {
     private val data = mutableStateListOf<Device>().apply { addAll(sampleDevices) }
 
     private fun start(dark: Boolean = false, scale: Float = 1f): StateRestorationTester {
+        RuntimeEnvironment.setFontScale(scale)
         val restore = StateRestorationTester(compose)
         restore.setContent {
-            val density = LocalDensity.current
-            CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
-                FamilyTheme(dark = dark) {
+            FamilyTheme(dark = dark) {
                     DeviceDirectory("Devices", data, { id, label ->
                         val index = data.indexOfFirst { it.id == id }
                         data[index] = data[index].copy(label = label)
                     })
-                }
             }
         }
         return restore
@@ -121,6 +118,18 @@ class GalleryTest {
         back()
         field().assertTextContains("speaker")
         check(kotlin.math.abs(row.fetchSemanticsNode().boundsInRoot.top - before) <= compose.density.density)
+    }
+
+    @Config(qualifiers = "w320dp-h850dp-xxhdpi")
+    @Test fun largeFontReachesDialogWindow() {
+        start(dark = true, scale = 2f)
+        compose.onNodeWithText("Desk speaker").performClick()
+        compose.onNodeWithText("Rename").performClick()
+        compose.onNodeWithText("Rename device").assertIsDisplayed()
+        val height = compose.onNodeWithText("Rename device").fetchSemanticsNode().boundsInRoot.height
+        // A 2x headline must be taller than the normal 32 dp line at this density.
+        check(height > 40 * compose.density.density)
+        shot("rename-dialog-dark-200", compose.onNode(isDialog()))
     }
 
     @Test fun emptyDirectoryAndMissingSelectionRecover() {

@@ -21,6 +21,12 @@ Baseline `c6f3023`. [код] Findings compare the canonical implementation with 
 | 200% font | Android supports nonlinear font scaling up to 200% and recommends testing the largest size. [Android font scaling](https://developer.android.com/about/versions/14/features#non-linear-font-scaling) | **High, fixed.** NavTab forced the system scale down to 120%. Labels now inherit the configured scale and the bar can grow. The generator captures both light and dark at 100% and 200%. Pixel font rendering and five long destination names need measurement. |
 | Transient messages | The family uses a Snackbar above the bar. Its public Messages contract says the latest message replaces a visible one. [Google parity](../../.agents/skills/pixel-apk/references/google-parity.md) | **Medium, fixed.** Sequential collection waited for the current Snackbar before reading new text. A conflated channel and collectLatest deliver the newest message and cancel the previous display. |
 
+## Gallery review
+
+[медіа] The first counter gallery showed the Snackbar covering part of the Add button. The corrected scaffold places MessageBar in the bottom bar slot. The FAB clears the Snackbar in all four configurations, with a bounds assertion in GalleryTest. Reviewed eight states in both themes at 100% and 200%. [First gallery](https://github.com/DKurocl/pixel-apk/actions/runs/47645209013/artifacts/15985243741), [corrected gallery](https://github.com/DKurocl/pixel-apk/actions/runs/47645927899/artifacts/15986376116).
+
+[медіа] On the 896 x 1900 px xhdpi Robolectric renders, the full-width dark bar measured 128 px high at default size and 145 px at 200%. The visible ink of the Count label grew from 16 to 33 px. The top of the indicator stayed 12 px below the bar edge. Measurements use the left edge to find the bar surface, the selected tab centreline for the pill top, and the first tab label's foreground pixels below the pill (red channel above 140). [Original PNGs](https://github.com/DKurocl/pixel-apk/actions/runs/47645927899/artifacts/15986376116).
+
 ## What to record on the Pixel
 
 Status for each item below is `needs measurement`.

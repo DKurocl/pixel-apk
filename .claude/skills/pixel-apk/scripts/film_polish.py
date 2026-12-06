@@ -35,9 +35,28 @@ def glyphs(png,boxes):
     if not mask.any():raise ValueError(f"Missing text ink: {png}")
     return mask
 
+def window_reports(folder):
+    files = sorted(folder.glob("*/frames.json"))
+    for file in files:
+        frames = json.loads(file.read_text())
+        times = [r["t_ms"] for r in frames]
+        if len(times) < 3 or any(b <= a for a, b in zip(times, times[1:])):
+            raise ValueError(f"Invalid window film clock: {file}")
+        digests = []
+        for row in frames:
+            if row["window"]:
+                with Image.open(file.parent / row["file"]) as im:
+                    digests.append(sha256(im.convert("RGBA").tobytes()).digest())
+            else:
+                digests.append(None)
+        yield {"film": file.parent.name, "duplicate_ms": exact_stalls(digests,times,[]),
+               "visible_window_states": len(set(digests)-{None})}
+
+
 def inspect(root,clock):
     reports=[]
-    for folder in sorted([*root.glob("*/spec.json"),*clock.glob("*/spec.json")]):
+    phone = root.parent / "phone-films"
+    for folder in sorted([*root.glob("*/spec.json"),*clock.glob("*/spec.json"),*phone.glob("*/spec.json")]):
         folder=folder.parent
         spec=json.loads((folder/"spec.json").read_text())
         record=json.loads((folder/"frames.json").read_text())
@@ -71,6 +90,11 @@ def inspect(root,clock):
         reports.append(report)
     if {v["film"] for v in reports if "coupled_one_frame" in v}!={"alarm","language","hourglass_empty","timer","bedtime"}:raise ValueError("Clock selection films missing")
     if {v["film"] for v in reports if "text_overlap" in v}!={"page-forward","page-back"}:raise ValueError("Missing two-page text coverage")
+    reports.extend(window_reports(root.parent / "window-films"))
+    names = {r["film"] for r in reports}
+    required = {"launch-content","hold-left","hold-right","switch-off","tab-hold","menu","dialog","editor"}
+    if not required.issubset(names):
+        raise ValueError(f"Missing phone/window films: {sorted(required-names)}")
     return reports
 
 def cli(args):

@@ -34,6 +34,9 @@ Keep canonical repository copy in .agents/skills/pixel-apk. Use sync_skill_dirs.
 
 - After changing a transition, run the kit film tests and `scripts/flicker_scan.py film` to check individual frames, resting pictures and stable bounds. For phone recordings use the timestamped video mode in [flicker-check.md](references/flicker-check.md).
 
+- After changing a token, part or motion test, run `scripts/check_motion_map.py` to verify names, source labels and anchors in the [motion map](references/motion-map.md).
+- Run `scripts/check_motion.py <repo>` on app changes for off-kit motion, layout and premature empty state. Use `--strict` on the generated sample. Owner apps run in report mode.
+
 ## Resources
 
 The archive includes a standalone QuickFocus reference project at examples/quickfocus. Its README covers the device checks and the manual promotion of a signed CI artifact into an Obtainium release. Treat it as uncompiled until CI produces evidence.

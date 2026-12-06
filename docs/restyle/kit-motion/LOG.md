@@ -1,5 +1,5 @@
 2026-12-06
-Next: Document the map and rule gates in both copies of the family style guide and the portable skill.
+Next: Verify Part 2 CI and document the loading, refreshing, failure, late-field and busy-button contracts.
 
 # Kit motion
 
@@ -15,7 +15,7 @@ Next: Document the map and rule gates in both copies of the family style guide a
 | 2.2 | implemented | tests/test_motion_map.py isolates malformed tables, IDs, declaration and method lookup, sources, labels and gaps. |
 | 2.3 | implemented | All FamilyMotion declarations have source labels. Canonical checker clean. Only comment lines changed in Kotlin. Material cubic controls matched AndroidX MotionTokens. |
 | 2.4 | implemented | Strict complete sample clean. Controls for all five rules pass locally. Four app branches and three examples per rule are recorded below. |
-| 2.5 | open | |
+| 2.5 | implemented | Style sections 10 and 13 and the skill Checks list now route to both validators. |
 | 3.1 | open | |
 | 3.2 | open | |
 | 3.3 | open | |

@@ -111,6 +111,8 @@ Not used: large titles under the bar, centred titles, bare back arrows, differen
 
 ## 10. Motion
 
+Every motion value has a source label and a row in `references/motion-map.md`. Reuse the part in that row.
+
 - Moves between places: the expressive default spatial spring. A press on an icon: it presses in,
   the fill and weight change (`Symbol`). Add or remove in a list: a stiff spring (differences were not
   noticed). Numbers roll digit by digit, tight (`RollingNumber`, spacing -2 %).
@@ -136,6 +138,7 @@ container transform for cards (Clock grows an alarm card in place in about 300 m
 2. A design gallery render of it (light, dark, 200 % font) is looked at and attached to the report.
 3. Anything the kit does not have is added to the kit and the Lab first, then used.
 4. Its transitions pass the flicker scan. Run the film and video commands in `references/flicker-check.md` and report any remaining findings.
+5. Its motion values come from the kit. `check_motion.py` reports no findings and `check_motion_map.py` validates `references/motion-map.md`.
 
 ## Status and detail pages
 

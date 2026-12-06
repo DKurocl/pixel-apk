@@ -16,6 +16,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.semantics.SemanticsActions
@@ -89,6 +91,33 @@ class TransitionFilmTest {
     @Test fun alarmFill() = clockTab("alarm")
     @Test fun bedtimeFill() = clockTab("bedtime")
 
+    @Test fun launchContent() {
+        val reveal = RevealState()
+        scene {
+            Box(Modifier.fillMaxSize().splashReveal(reveal)) {
+                Text("Clock", Modifier.padding(16.dp), style = MaterialTheme.typography.titleLarge)
+            }
+        }
+        compose.film(FilmSpec("launch-content", "move", 416, pageColor, collection = "phone-films"), probe, atTime = { ms ->
+            val age = ((ms + 16 - FamilyMotion.revealDelay).toFloat() / FamilyMotion.reveal).coerceIn(0f, 1f)
+            compose.runOnUiThread { reveal.value = age }
+        }) {}
+    }
+
+    @Test fun clockTabPress() {
+        scene {
+            Box(Modifier.width(180.dp).testTag("pressed-bar")) {
+                FamilyNavBar(listOf(NavItem("First", "home"), NavItem("Next", "language")), 0, {})
+            }
+        }
+        val bar = compose.onNodeWithTag("pressed-bar")
+        compose.film(FilmSpec("tab-hold", "move", 944, pageColor, region = "pressed-bar", collection = "phone-films"), probe, atTime = { time ->
+            if (time == 496L) bar.performTouchInput { up() }
+        }) {
+            bar.performTouchInput { down(Offset(width * .75f, 66f)) }
+        }
+    }
+
     @Test fun tabPage() = tabs("page")
     @Test fun tabBar() = tabs("bar")
 
@@ -102,6 +131,35 @@ class TransitionFilmTest {
 
     @Test @Config(qualifiers = "w448dp-h997dp-mdpi")
     fun pixelFullHoldRight() = checkFullHold(BackEventCompat.EDGE_RIGHT, .8509f, -.10f, -1f)
+
+    @Test @Config(qualifiers = "w448dp-h997dp-mdpi")
+    fun fullLeftCancelFilm() = fullCancelFilm(BackEventCompat.EDGE_LEFT, "hold-left")
+
+    @Test @Config(qualifiers = "w448dp-h997dp-mdpi")
+    fun fullRightCancelFilm() = fullCancelFilm(BackEventCompat.EDGE_RIGHT, "hold-right")
+
+    private fun fullCancelFilm(edge: Int, name: String) {
+        var popped = false
+        scene {
+            CompositionLocalProvider(LocalPageWindowRadius provides 49.25.dp) {
+                PageHost("Child", { null }, { 1 }, { popped = true }) { Text(it ?: "Root") }
+            }
+        }
+        val dispatcher = compose.activity.onBackPressedDispatcher
+        compose.film(FilmSpec(name, "move", 576, pageColor, collection = "phone-films"), probe, atTime = { time ->
+            if (time == 32L) compose.runOnUiThread {
+                dispatcher.dispatchOnBackProgressed(BackEventCompat(224f, 500f, 1f, edge, time))
+            }
+            if (time == 192L) compose.runOnUiThread { dispatcher.dispatchOnBackCancelled() }
+        }) {
+            compose.runOnUiThread {
+                val event = BackEventCompat(0f, 500f, 0f, edge, 1L)
+                dispatcher.dispatchOnBackStarted(event)
+                dispatcher.dispatchOnBackProgressed(event)
+            }
+        }
+        check(!popped)
+    }
 
     private fun checkFullHold(edge: Int, measuredScale: Float, measuredX: Float, direction: Float) {
         var popped = false
@@ -222,8 +280,11 @@ class TransitionFilmTest {
     @Test fun fabCollapse() = fab(false)
     @Test fun fabExpand() = fab(true)
 
-    @Test fun switchToggle() {
-        var on by mutableStateOf(false)
+    @Test fun switchToggle() = toggle(false)
+    @Test fun switchOff() = toggle(true)
+
+    private fun toggle(initial: Boolean) {
+        var on by mutableStateOf(initial)
         scene {
             Box(Modifier.width(180.dp)) {
                 SwitchRow(RowPlace.Alone, "Alarm", null, on) { on = it }
@@ -231,8 +292,9 @@ class TransitionFilmTest {
                 Spacer(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).size(60.dp, 44.dp).testTag("thumb"))
             }
         }
-        compose.film(FilmSpec("switch-toggle", "move", 400, pageColor, "thumb"), probe) { click("Alarm") }
-        check(on)
+        val name = if (initial) "switch-off" else "switch-toggle"
+        compose.film(FilmSpec(name, "move", 400, pageColor, "thumb", collection = if (initial) "phone-films" else "film"), probe) { click("Alarm") }
+        check(on != initial)
     }
 
     @Test fun symbolGesture() {

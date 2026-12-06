@@ -82,6 +82,9 @@ jobs:
           "$RUNNER_TEMP/gallery-tools/bin/python" tests/test_polish_films.py
           icons="$RUNNER_TEMP/sample/family/build/reports/clock-films"
           "$RUNNER_TEMP/gallery-tools/bin/python" tests/compare_clock_icons.py "$icons" docs/restyle/kit-polish/icon-traces "$film/phone-tables"
+          reports="$RUNNER_TEMP/sample/family/build/reports"
+          "$RUNNER_TEMP/gallery-tools/bin/python" tests/compare_phone_motion.py "$reports" docs/restyle/kit-motion/phone "$film/phone-tables"
+          "$RUNNER_TEMP/gallery-tools/bin/python" tests/compare_phone_windows.py "$reports" docs/restyle/kit-motion/phone "$film/phone-tables"
           rc=0
           "$RUNNER_TEMP/gallery-tools/bin/python" .agents/skills/pixel-apk/scripts/flicker_scan.py polish "$film" "$icons" --json "$film/polish.json" || rc=$?
           if [ "$rc" -gt 1 ]; then exit "$rc"; fi
@@ -103,6 +106,8 @@ jobs:
             ${{ runner.temp }}/sample/family/build/reports/tests/
             ${{ runner.temp }}/sample/family/build/reports/film/
             ${{ runner.temp }}/sample/family/build/reports/clock-films/
+            ${{ runner.temp }}/sample/family/build/reports/window-films/
+            ${{ runner.temp }}/sample/family/build/reports/phone-films/
 
       - name: Compare the generated directory to the Contacts phone contour
         run: |

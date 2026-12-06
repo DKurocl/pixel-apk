@@ -154,8 +154,8 @@ private fun DeviceDetail(device: Device, back: () -> Unit, save: (String) -> Uni
     }
     if (editing) {
         val requester = remember { FocusRequester() }
-        AlertDialog(onDismissRequest = { editing = false }, title = { Text("Rename device") },
-            text = { OutlinedTextField(draft, { draft = it }, Modifier.fillMaxWidth().focusRequester(requester),
+        FamilyDialog(title = "Rename device", onDismiss = { editing = false },
+            content = { OutlinedTextField(draft, { draft = it }, Modifier.fillMaxWidth().focusRequester(requester),
                 label = { Text("Device name") }, singleLine = true) },
             confirmButton = { FamilyButton("Save", {
                 save(draft.trim())

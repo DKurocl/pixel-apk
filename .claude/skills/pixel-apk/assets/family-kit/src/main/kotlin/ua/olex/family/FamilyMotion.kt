@@ -74,8 +74,8 @@ internal object FamilyMotion {
     val pillSpring = spring<Float>(dampingRatio = 1.2f, stiffness = 2300f)
     // motion: MM-04 platform https://android.googlesource.com/platform/frameworks/support/+/bacd394bc5be186756fbef533089f6bed368a526/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/MotionTokens.kt
     val accelerate = exit.compose
-    // motion: MM-06 needs-measurement none
-    val backCancel = spring<Float>(dampingRatio = 0.8f, stiffness = 500f)
+    // motion: MM-06 fit motion-sources.md#45
+    val backCancel = spring<Float>(dampingRatio = 1f, stiffness = 1000f)
 
     // Existing kit fits. The audit distinguishes these values from frame measurements.
     // motion: MM-11 platform motion-sources.md#1
@@ -94,16 +94,16 @@ internal object FamilyMotion {
     val choiceOut = androidx.compose.animation.core.tween<Float>(90, easing = androidx.compose.animation.core.FastOutLinearInEasing)
     // motion: MM-11 choice none
     val choiceIn = androidx.compose.animation.core.tween<Float>(210, delayMillis = 90, easing = androidx.compose.animation.core.LinearOutSlowInEasing)
-    // motion: MM-16 needs-measurement none
-    const val splashIcon = 180L
-    // motion: MM-16 needs-measurement none
-    const val splashFadeDelay = 40L
-    // motion: MM-16 needs-measurement none
-    const val splashFade = 220L
-    // motion: MM-16 needs-measurement none
-    const val revealDelay = 90L
-    // motion: MM-16 needs-measurement none
-    const val reveal = 360L
+    // motion: MM-16 platform motion-sources.md#32
+    const val splashIcon = 133L
+    // motion: MM-16 fit motion-sources.md#44
+    const val splashFadeDelay = 0L
+    // motion: MM-16 fit motion-sources.md#44
+    const val splashFade = 133L
+    // motion: MM-16 platform motion-sources.md#32
+    const val revealDelay = 83L
+    // motion: MM-16 platform motion-sources.md#32
+    const val reveal = 266L
     // motion: MM-03 choice none
     const val morphEnter = 380
     // motion: MM-03 choice none
@@ -176,7 +176,12 @@ internal object FamilyMotion {
     const val stopwatchDuration = 568
     // motion: MM-03 fit motion-sources.md#43
     fun clockProgress(t: Float): Float {
+        // motion: MM-03 fit motion-sources.md#43
         val u = t.coerceIn(0f, 1f) * 6f
         return ((1f - (1f + u) * kotlin.math.exp(-u)) / (1f - 7f * kotlin.math.exp(-6f))).coerceIn(0f, 1f)
     }
+    // motion: MM-16 fit motion-sources.md#44
+    val launchPosition = CubicBezierEasing(.185f, 0f, .179f, .978f)
+    // motion: MM-16 fit motion-sources.md#44
+    val launchAlpha = CubicBezierEasing(.057f, .019f, .841f, 1f)
 }

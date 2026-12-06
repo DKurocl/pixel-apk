@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.dp
 import java.time.Duration
 import java.time.Instant
 
@@ -19,24 +20,14 @@ class RevealState(start: Float = 0f) {
     var value by mutableFloatStateOf(start)
 }
 
-/** Brings the page in as the splash leaves: it grows from 94 % to full size while it fades in (fade through). */
+/** Fade and raise the page from the 20 dp offset seen on the Pixel Clock launch. */
 fun Modifier.splashReveal(state: RevealState): Modifier = graphicsLayer {
-    val t = state.value
-    alpha = (t * 1.4f).coerceAtMost(1f)
-    val s = 0.94f + 0.06f * t
-    scaleX = s; scaleY = s
+    val t = state.value.coerceIn(0f, 1f)
+    alpha = FamilyMotion.launchAlpha.transform(t)
+    translationY = 20.dp.toPx() * (1f - FamilyMotion.launchPosition.transform(t))
 }
 
-/**
- * From the splash into the app, the same in every app of the family: Android shows the app's splash
- * icon and plays its gesture to the end; then the icon grows by 12 % as it fades (it passes through
- * the screen towards the reader) and the splash fades a beat later, both as ViewPropertyAnimators on
- * the RenderThread so they keep the screen's full rate while the main thread builds the page; the
- * page grows in under them from 94 % from 90 ms over 360 ms. Nothing flies sideways and no plate lingers.
- *
- * Call [install] in onCreate before setContent with the [RevealState] that the root wraps with
- * [splashReveal]. Without the splash (a warm start) [RevealState] is simply set to 1.
- */
+/** Hand over the native launch window after its icon motion. A warm launch starts settled. */
 object SplashHandoff {
     fun install(activity: Activity, reveal: RevealState) {
         activity.splashScreen.setOnExitAnimationListener { splash ->
@@ -52,10 +43,10 @@ object SplashHandoff {
         val accelerate = FamilyMotion.platformAccelerate
         val decelerate = FamilyMotion.platformDecelerate
         reveal.value = 0f
-        splash.iconView?.animate()?.scaleX(1.12f)?.scaleY(1.12f)?.alpha(0f)?.setDuration(FamilyMotion.splashIcon)?.setInterpolator(accelerate)?.start()
+        splash.iconView?.animate()?.alpha(0f)?.setDuration(FamilyMotion.splashIcon)?.setInterpolator(accelerate)?.start()
         splash.animate().alpha(0f).setStartDelay(FamilyMotion.splashFadeDelay).setDuration(FamilyMotion.splashFade).setInterpolator(decelerate).withEndAction { splash.remove() }.start()
         ValueAnimator.ofFloat(0f, 1f).apply {
-            startDelay = FamilyMotion.revealDelay; duration = FamilyMotion.reveal; interpolator = decelerate
+            startDelay = FamilyMotion.revealDelay; duration = FamilyMotion.reveal; interpolator = android.view.animation.LinearInterpolator()
             addUpdateListener { reveal.value = it.animatedValue as Float }
             addListener(object : AnimatorListenerAdapter() { override fun onAnimationEnd(animation: Animator) { reveal.value = 1f } })
             start()

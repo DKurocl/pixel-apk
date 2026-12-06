@@ -91,7 +91,7 @@ internal fun ComposeTestRule.film(spec: FilmSpec, probe: FilmProbe, atTime: (Lon
             check(boxes.length() > 0)
             values.put("textBounds", boxes)
         }
-        if (spec.name == "switch-toggle") {
+        if (spec.name == "switch-toggle" || spec.name == "switch-off") {
             val box = onNodeWithTag("film-switch-thumb", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
             values.put("thumb", JSONObject().put("centerXdp", (box.center.x / density.density).toDouble()))
         }

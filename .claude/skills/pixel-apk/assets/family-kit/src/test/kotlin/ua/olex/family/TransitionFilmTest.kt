@@ -77,8 +77,11 @@ class TransitionFilmTest {
 
     private fun navigate(name: String) {
         val predictive = name.startsWith("predictive-")
+        var finger = 0f
+        var released = false
         var route by mutableStateOf(if (name == "page-forward") null else "Child")
         scene {
+            if (predictive) probe.observe("gesture") { mapOf("input" to finger, "released" to if (released) 1 else 0) }
             PageHost(route, { null }, { if (it == null) 0 else 1 }, { route = null }) { key ->
                 Column(Modifier.fillMaxSize().background(Surfaces.page).padding(16.dp)) {
                     Text(key ?: "Home", style = MaterialTheme.typography.titleLarge)
@@ -90,14 +93,16 @@ class TransitionFilmTest {
         }
         val dispatcher = compose.activity.onBackPressedDispatcher
         val release: (Long) -> Unit = { time ->
-            if (predictive && time == 32L) compose.runOnUiThread {
-                dispatcher.dispatchOnBackProgressed(BackEventCompat(20f, 80f, 0.3f, BackEventCompat.EDGE_LEFT))
+            if (predictive && time in 16L..304L) compose.runOnUiThread {
+                finger = time / 304f
+                dispatcher.dispatchOnBackProgressed(BackEventCompat(180f * finger, 80f, finger, BackEventCompat.EDGE_LEFT))
             }
-            if (predictive && time == 112L) compose.runOnUiThread {
+            if (predictive && time == 384L) compose.runOnUiThread {
+                released = true
                 if (name.endsWith("cancel")) dispatcher.dispatchOnBackCancelled() else dispatcher.onBackPressed()
             }
         }
-        compose.film(FilmSpec(name, "move", 512, pageColor, overshoot = name.endsWith("cancel"), holds = if (predictive) listOf(32 to 112) else emptyList()), probe, release) {
+        compose.film(FilmSpec(name, "move", if (predictive) 864 else 512, pageColor, overshoot = name.endsWith("cancel"), holds = if (predictive) listOf(320 to 400) else emptyList()), probe, release) {
             compose.runOnUiThread {
                 if (predictive) dispatcher.dispatchOnBackStarted(BackEventCompat(0f, 80f, 0f, BackEventCompat.EDGE_LEFT))
                 else route = if (name == "page-forward") "Child" else null

@@ -1,5 +1,5 @@
 2026-12-06
-Next: 1.4b: compare Clock and platform Back at each frame.
+Next: 2.1b: verify source entries and add the public-source checker control.
 
 # Kit motion
 
@@ -22,7 +22,7 @@ Next: 1.4b: compare Clock and platform Back at each frame.
 | 1.1b | implemented | ClockProbeTest measures 1/8 ms exact advances and rejects a custom frame clock assumption; 16 ms drawing confirmed. NavFilmTest and google-motion.md section 8 corrected. |
 | 1.3b | done | Fourteen dark xxhdpi films, raw results and controls below. R0 catches the faint bar chart. |
 | 1.2b | done | Actual bar, page, Back and FAB values exported and validated by check_film_values.py; pixel-derived label opacity is documented. |
-| 1.4b | open | |
+| 1.4b | done | Real ramp, hold, release and tables below. Four of twelve Clock widths inside joint tolerance. |
 | 2.1b | open | |
 | 3.4 | open | |
 | 3.5 | open | |
@@ -139,3 +139,183 @@ R0 correctly rejects the original bar_chart gesture even in its own box. The bar
 ## Frame property export (1.2b)
 
 Each frames.json contains separate settled before and after snapshots plus aligned frame values, following AOSP Motion Test's time-indexed feature pattern (no dependency). Tab widths use the drawing formula; invisible pills retain a latent width and zero opacity. Page values come from Compose's active enter/exit alpha and IntOffset, with the foreground graphics layer recorded independently in dp. The under-page shade is separate. FAB width is measured layout width. The Material label's private alpha is inaccessible: labelOpacity is effective visible opacity projected from actual glyph pixels against the component's text and container colours; a completely clipped label is zero. No extra layer is drawn. The switch thumb centre is its actual layout coordinate. MorphSymbol phase, selected choice, rolling digit transform and message presence are exported where the kit owns them. A null composition local installs no observers in apps.
+
+## Frame differences (1.4b)
+
+Measured at 16 ms per film frame. Kit arms are recorded; Shell and MDC columns are source-derived reference models. The guide defines a fade threshold, not its exact trajectory. The constant-height swipe has zero Y translation. Shell commit excludes an additional velocity-dependent fling; cancel assumes release from rest. These are comparisons of contracts, not Settings measurements.
+
+Clock and kit. Ink is time zero. First old fade: kit +48 ms, Clock +17 to +26. First new visible: kit +48 ms, Clock +26.
+| From ink ms | Old opacity | New width dp | New opacity |
+| --- | --- | --- | --- |
+| -32 | 1 | 11.09 | 0 |
+| -16 | 1 | 11.09 | 0 |
+| 0 | 1 | 12.32 | 0 |
+| 16 | 1 | 12.32 | 0 |
+| 32 | 1 | 12.32 | 0 |
+| 48 | 0.6 | 19.35 | 0.4 |
+| 64 | 0.2 | 29.66 | 0.8 |
+| 80 | 0 | 37.94 | 1 |
+| 96 | 0 | 43.82 | 1 |
+| 112 | 0 | 47.83 | 1 |
+| 128 | 0 | 50.53 | 1 |
+| 144 | 0 | 52.34 | 1 |
+| 160 | 0 | 53.55 | 1 |
+| 176 | 0 | 54.36 | 1 |
+| 192 | 0 | 54.91 | 1 |
+| 208 | 0 | 55.27 | 1 |
+| 224 | 0 | 55.51 | 1 |
+| 240 | 0 | 56 | 1 |
+| 256 | 0 | 56 | 1 |
+| 272 | 0 | 56 | 1 |
+| 288 | 0 | 56 | 1 |
+| 304 | 0 | 56 | 1 |
+| 320 | 0 | 56 | 1 |
+| 336 | 0 | 56 | 1 |
+| 352 | 0 | 56 | 1 |
+| 368 | 0 | 56 | 1 |
+| 384 | 0 | 56 | 1 |
+| 400 | 0 | 56 | 1 |
+| 416 | 0 | 56 | 1 |
+| 432 | 0 | 56 | 1 |
+| 448 | 0 | 56 | 1 |
+| 464 | 0 | 56 | 1 |
+| 480 | 0 | 56 | 1 |
+| Clock from ink | Clock age | Kit age | Kit dp | Clock dp | Delta dp | Within 16 ms and 1 dp |
+| --- | --- | --- | --- | --- | --- | --- |
+| 66 | 40 | 32 | 37.94 | 32 | 5.94 | False |
+| 75 | 49 | 48 | 43.82 | 36 | 7.82 | False |
+| 84 | 58 | 48 | 43.82 | 41 | 2.82 | False |
+| 93 | 67 | 64 | 47.83 | 44 | 3.83 | False |
+| 101 | 75 | 64 | 47.83 | 46 | 1.83 | False |
+| 109 | 83 | 80 | 50.53 | 47 | 3.53 | False |
+| 118 | 92 | 80 | 50.53 | 49 | 1.53 | False |
+| 127 | 101 | 96 | 52.34 | 50 | 2.34 | False |
+| 143 | 117 | 112 | 53.55 | 53 | 0.55 | True |
+| 159 | 133 | 128 | 54.36 | 54 | 0.36 | True |
+| 185 | 159 | 160 | 55.27 | 55.7 | -0.43 | True |
+| 193 | 167 | 176 | 55.51 | 56 | -0.49 | True |
+Aligned width samples inside the joint tolerance: 4/12.
+predictive-back-commit: measured kit foreground compared with public models. X measured from the centred unscaled position (dp), Y=0 for horizontal input.
+Guide fade: requires zero at/after 35% on exit; before that point the guide does not specify a per-frame alpha. MDC keeps the view opaque. Shell response below conditions on delivered progress or ideal zero-velocity release.
+Phase, raw input, then (scale/X/alpha). Guide and MDC target: .90 and 10 dp; Shell target: .85 and 19 dp on this 360 dp scene. Radius is kit dp; the guide supplies no fixed radius.
+| ms | Phase | Input | Kit | Corner | MDC | Guide exit alpha | Shell | Kit minus Shell |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | drag | 0 | 1.000/0.0/1.00 | 0 | 1.000/0.0/1.00 | unspecified | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
+| 16 | drag | 0 | 1.000/0.0/1.00 | 0 | 1.000/0.0/1.00 | unspecified | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
+| 32 | drag | 0.053 | 0.995/0.0/1.00 | 1.5 | 0.983/1.7/1.00 | unspecified | 0.974/3.3/1.00 | 0.021/-3.3/0.00 |
+| 48 | drag | 0.105 | 0.989/0.0/1.00 | 2.9 | 0.961/3.9/1.00 | unspecified | 0.942/7.4/1.00 | 0.048/-7.4/0.00 |
+| 64 | drag | 0.158 | 0.984/0.0/1.00 | 4.4 | 0.947/5.3/1.00 | unspecified | 0.921/10.0/1.00 | 0.063/-10.0/0.00 |
+| 80 | drag | 0.211 | 0.979/0.0/1.00 | 5.9 | 0.937/6.3/1.00 | unspecified | 0.906/11.9/1.00 | 0.073/-11.9/0.00 |
+| 96 | drag | 0.263 | 0.974/0.0/1.00 | 7.4 | 0.930/7.0/1.00 | unspecified | 0.895/13.3/1.00 | 0.079/-13.3/0.00 |
+| 112 | drag | 0.316 | 0.968/0.0/1.00 | 8.8 | 0.924/7.6/1.00 | unspecified | 0.886/14.4/1.00 | 0.082/-14.4/0.00 |
+| 128 | drag | 0.368 | 0.963/0.0/1.00 | 10.3 | 0.919/8.1/1.00 | 0 | 0.879/15.4/1.00 | 0.084/-15.4/0.00 |
+| 144 | drag | 0.421 | 0.958/0.0/1.00 | 11.8 | 0.915/8.5/1.00 | 0 | 0.873/16.1/1.00 | 0.085/-16.1/0.00 |
+| 160 | drag | 0.474 | 0.953/0.2/1.00 | 13.3 | 0.912/8.8/1.00 | 0 | 0.868/16.7/1.00 | 0.085/-16.5/0.00 |
+| 176 | drag | 0.526 | 0.947/0.8/1.00 | 14.7 | 0.909/9.1/1.00 | 0 | 0.864/17.2/1.00 | 0.084/-16.5/0.00 |
+| 192 | drag | 0.579 | 0.942/1.4/1.00 | 16.2 | 0.907/9.3/1.00 | 0 | 0.860/17.7/1.00 | 0.082/-16.3/0.00 |
+| 208 | drag | 0.632 | 0.937/2.1/1.00 | 17.7 | 0.905/9.5/1.00 | 0 | 0.858/18.0/1.00 | 0.079/-15.9/0.00 |
+| 224 | drag | 0.684 | 0.932/3.0/1.00 | 19.2 | 0.904/9.6/1.00 | 0 | 0.855/18.3/1.00 | 0.076/-15.4/0.00 |
+| 240 | drag | 0.737 | 0.926/3.9/1.00 | 20.6 | 0.902/9.8/1.00 | 0 | 0.854/18.5/1.00 | 0.073/-14.7/0.00 |
+| 256 | drag | 0.789 | 0.921/4.9/1.00 | 22.1 | 0.902/9.8/1.00 | 0 | 0.852/18.7/1.00 | 0.069/-13.8/0.00 |
+| 272 | drag | 0.842 | 0.916/6.0/1.00 | 23.6 | 0.901/9.9/1.00 | 0 | 0.851/18.8/1.00 | 0.065/-12.8/0.00 |
+| 288 | drag | 0.895 | 0.911/7.3/1.00 | 25.1 | 0.900/10.0/1.00 | 0 | 0.851/18.9/1.00 | 0.060/-11.7/0.00 |
+| 304 | drag | 0.947 | 0.905/8.6/1.00 | 26.5 | 0.900/10.0/1.00 | 0 | 0.850/19.0/1.00 | 0.055/-10.4/0.00 |
+| 320 | hold | 1 | 0.900/10.0/1.00 | 28 | 0.900/10.0/1.00 | 0 | 0.850/19.0/1.00 | 0.050/-9.0/0.00 |
+| 336 | hold | 1 | 0.900/10.0/1.00 | 28 | 0.900/10.0/1.00 | 0 | 0.850/19.0/1.00 | 0.050/-9.0/0.00 |
+| 352 | hold | 1 | 0.900/10.0/1.00 | 28 | 0.900/10.0/1.00 | 0 | 0.850/19.0/1.00 | 0.050/-9.0/0.00 |
+| 368 | hold | 1 | 0.900/10.0/1.00 | 28 | 0.900/10.0/1.00 | 0 | 0.850/19.0/1.00 | 0.050/-9.0/0.00 |
+| 384 | hold | 1 | 0.900/10.0/1.00 | 28 | 0.900/10.0/1.00 | 0 | 0.850/19.0/1.00 | 0.050/-9.0/0.00 |
+| 400 | commit | 1 | 0.900/10.0/1.00 | 28 | release | release | 0.852/20.3/0.82 | 0.048/-10.3/0.18 |
+| 416 | commit | 1 | 0.899/10.1/0.99 | 28 | release | release | 0.857/24.3/0.64 | 0.043/-14.2/0.35 |
+| 432 | commit | 1 | 0.898/10.4/0.97 | 28 | release | release | 0.866/32.4/0.47 | 0.031/-22.0/0.50 |
+| 448 | commit | 1 | 0.894/11.0/0.92 | 28 | release | release | 0.885/47.5/0.29 | 0.010/-36.5/0.63 |
+| 464 | commit | 1 | 0.890/11.9/0.85 | 28 | release | release | 0.925/80.8/0.11 | -0.036/-68.9/0.74 |
+| 480 | commit | 1 | 0.883/13.1/0.75 | 28 | release | release | 0.953/103.3/0.00 | -0.070/-90.2/0.75 |
+| 496 | commit | 1 | 0.873/14.9/0.61 | 28 | release | release | 0.966/113.8/0.00 | -0.093/-98.9/0.61 |
+| 512 | commit | 1 | 0.858/17.5/0.40 | 28 | release | release | 0.973/120.2/0.00 | -0.115/-102.7/0.40 |
+| 528 | commit | 1 | 0.834/21.8/0.06 | 28 | release | release | 0.979/124.7/0.00 | -0.145/-102.9/0.06 |
+| 544 | commit | 1 | 0.830/22.6/0.00 | 28 | release | release | 0.983/128.1/0.00 | -0.153/-105.5/0.00 |
+| 560 | commit | 1 | removed | - | release | release | 0.986/130.7/0.00 | removed |
+| 576 | commit | 1 | removed | - | release | release | 0.989/132.8/0.00 | removed |
+| 592 | commit | 1 | removed | - | release | release | 0.991/134.4/0.00 | removed |
+| 608 | commit | 1 | removed | - | release | release | 0.992/135.8/0.00 | removed |
+| 624 | commit | 1 | removed | - | release | release | 0.994/137.0/0.00 | removed |
+| 640 | commit | 1 | removed | - | release | release | 0.995/138.0/0.00 | removed |
+| 656 | commit | 1 | removed | - | release | release | 0.996/138.8/0.00 | removed |
+| 672 | commit | 1 | removed | - | release | release | 0.997/139.5/0.00 | removed |
+| 688 | commit | 1 | removed | - | release | release | 0.998/140.0/0.00 | removed |
+| 704 | commit | 1 | removed | - | release | release | 0.998/140.5/0.00 | removed |
+| 720 | commit | 1 | removed | - | release | release | 0.999/140.9/0.00 | removed |
+| 736 | commit | 1 | removed | - | release | release | 0.999/141.2/0.00 | removed |
+| 752 | commit | 1 | removed | - | release | release | 0.999/141.5/0.00 | removed |
+| 768 | commit | 1 | removed | - | release | release | 1.000/141.7/0.00 | removed |
+| 784 | commit | 1 | removed | - | release | release | 1.000/141.8/0.00 | removed |
+| 800 | commit | 1 | removed | - | release | release | 1.000/141.9/0.00 | removed |
+| 816 | commit | 1 | removed | - | release | release | 1.000/142.0/0.00 | removed |
+| 832 | commit | 1 | removed | - | release | release | 1.000/142.0/0.00 | removed |
+| 848 | commit | 1 | removed | - | release | release | 1.000/142.0/0.00 | removed |
+| 864 | commit | 1 | removed | - | release | release | 1.000/142.0/0.00 | removed |
+| 880 | commit | 1 | removed | - | release | release | 1.000/142.0/0.00 | removed |
+| 896 | commit | 1 | removed | - | release | release | 1.000/142.0/0.00 | removed |
+predictive-back-cancel: measured kit foreground compared with public models. X measured from the centred unscaled position (dp), Y=0 for horizontal input.
+Guide fade: requires zero at/after 35% on exit; before that point the guide does not specify a per-frame alpha. MDC keeps the view opaque. Shell response below conditions on delivered progress or ideal zero-velocity release.
+Phase, raw input, then (scale/X/alpha). Guide and MDC target: .90 and 10 dp; Shell target: .85 and 19 dp on this 360 dp scene. Radius is kit dp; the guide supplies no fixed radius.
+| ms | Phase | Input | Kit | Corner | MDC | Guide exit alpha | Shell | Kit minus Shell |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | drag | 0 | 1.000/0.0/1.00 | 0 | 1.000/0.0/1.00 | unspecified | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
+| 16 | drag | 0 | 1.000/0.0/1.00 | 0 | 1.000/0.0/1.00 | unspecified | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
+| 32 | drag | 0.053 | 0.995/0.0/1.00 | 1.5 | 0.983/1.7/1.00 | unspecified | 0.974/3.3/1.00 | 0.021/-3.3/0.00 |
+| 48 | drag | 0.105 | 0.989/0.0/1.00 | 2.9 | 0.961/3.9/1.00 | unspecified | 0.942/7.4/1.00 | 0.048/-7.4/0.00 |
+| 64 | drag | 0.158 | 0.984/0.0/1.00 | 4.4 | 0.947/5.3/1.00 | unspecified | 0.921/10.0/1.00 | 0.063/-10.0/0.00 |
+| 80 | drag | 0.211 | 0.979/0.0/1.00 | 5.9 | 0.937/6.3/1.00 | unspecified | 0.906/11.9/1.00 | 0.073/-11.9/0.00 |
+| 96 | drag | 0.263 | 0.974/0.0/1.00 | 7.4 | 0.930/7.0/1.00 | unspecified | 0.895/13.3/1.00 | 0.079/-13.3/0.00 |
+| 112 | drag | 0.316 | 0.968/0.0/1.00 | 8.8 | 0.924/7.6/1.00 | unspecified | 0.886/14.4/1.00 | 0.082/-14.4/0.00 |
+| 128 | drag | 0.368 | 0.963/0.0/1.00 | 10.3 | 0.919/8.1/1.00 | 0 | 0.879/15.4/1.00 | 0.084/-15.4/0.00 |
+| 144 | drag | 0.421 | 0.958/0.0/1.00 | 11.8 | 0.915/8.5/1.00 | 0 | 0.873/16.1/1.00 | 0.085/-16.1/0.00 |
+| 160 | drag | 0.474 | 0.953/0.2/1.00 | 13.3 | 0.912/8.8/1.00 | 0 | 0.868/16.7/1.00 | 0.085/-16.5/0.00 |
+| 176 | drag | 0.526 | 0.947/0.8/1.00 | 14.7 | 0.909/9.1/1.00 | 0 | 0.864/17.2/1.00 | 0.084/-16.5/0.00 |
+| 192 | drag | 0.579 | 0.942/1.4/1.00 | 16.2 | 0.907/9.3/1.00 | 0 | 0.860/17.7/1.00 | 0.082/-16.3/0.00 |
+| 208 | drag | 0.632 | 0.937/2.1/1.00 | 17.7 | 0.905/9.5/1.00 | 0 | 0.858/18.0/1.00 | 0.079/-15.9/0.00 |
+| 224 | drag | 0.684 | 0.932/3.0/1.00 | 19.2 | 0.904/9.6/1.00 | 0 | 0.855/18.3/1.00 | 0.076/-15.4/0.00 |
+| 240 | drag | 0.737 | 0.926/3.9/1.00 | 20.6 | 0.902/9.8/1.00 | 0 | 0.854/18.5/1.00 | 0.073/-14.7/0.00 |
+| 256 | drag | 0.789 | 0.921/4.9/1.00 | 22.1 | 0.902/9.8/1.00 | 0 | 0.852/18.7/1.00 | 0.069/-13.8/0.00 |
+| 272 | drag | 0.842 | 0.916/6.0/1.00 | 23.6 | 0.901/9.9/1.00 | 0 | 0.851/18.8/1.00 | 0.065/-12.8/0.00 |
+| 288 | drag | 0.895 | 0.911/7.3/1.00 | 25.1 | 0.900/10.0/1.00 | 0 | 0.851/18.9/1.00 | 0.060/-11.7/0.00 |
+| 304 | drag | 0.947 | 0.905/8.6/1.00 | 26.5 | 0.900/10.0/1.00 | 0 | 0.850/19.0/1.00 | 0.055/-10.4/0.00 |
+| 320 | hold | 1 | 0.900/10.0/1.00 | 28 | 0.900/10.0/1.00 | 0 | 0.850/19.0/1.00 | 0.050/-9.0/0.00 |
+| 336 | hold | 1 | 0.900/10.0/1.00 | 28 | 0.900/10.0/1.00 | 0 | 0.850/19.0/1.00 | 0.050/-9.0/0.00 |
+| 352 | hold | 1 | 0.900/10.0/1.00 | 28 | 0.900/10.0/1.00 | 0 | 0.850/19.0/1.00 | 0.050/-9.0/0.00 |
+| 368 | hold | 1 | 0.900/10.0/1.00 | 28 | 0.900/10.0/1.00 | 0 | 0.850/19.0/1.00 | 0.050/-9.0/0.00 |
+| 384 | hold | 1 | 0.900/10.0/1.00 | 28 | 0.900/10.0/1.00 | 0 | 0.850/19.0/1.00 | 0.050/-9.0/0.00 |
+| 400 | cancel | 1 | 0.900/10.0/1.00 | 28 | release | release | 0.851/18.9/1.00 | 0.049/-8.9/0.00 |
+| 416 | cancel | 1 | 0.905/8.6/1.00 | 26.5 | release | release | 0.857/18.1/1.00 | 0.048/-9.6/0.00 |
+| 432 | cancel | 1 | 0.917/5.7/1.00 | 23.1 | release | release | 0.870/16.4/1.00 | 0.047/-10.7/0.00 |
+| 448 | cancel | 1 | 0.932/2.9/1.00 | 19.0 | release | release | 0.890/14.0/1.00 | 0.042/-11.1/0.00 |
+| 464 | cancel | 1 | 0.947/0.8/1.00 | 14.8 | release | release | 0.913/11.1/1.00 | 0.034/-10.2/0.00 |
+| 480 | cancel | 1 | 0.961/0.0/1.00 | 11.0 | release | release | 0.937/7.9/1.00 | 0.023/-7.9/0.00 |
+| 496 | cancel | 1 | 0.972/0.0/1.00 | 7.8 | release | release | 0.962/4.8/1.00 | 0.010/-4.8/0.00 |
+| 512 | cancel | 1 | 0.981/0.0/1.00 | 5.3 | release | release | 0.982/2.3/1.00 | -0.001/-2.3/0.00 |
+| 528 | cancel | 1 | 0.988/0.0/1.00 | 3.3 | release | release | 0.992/1.0/1.00 | -0.004/-1.0/0.00 |
+| 544 | cancel | 1 | 0.993/0.0/1.00 | 1.9 | release | release | 0.997/0.4/1.00 | -0.003/-0.4/0.00 |
+| 560 | cancel | 1 | 0.997/0.0/1.00 | 0.9 | release | release | 0.998/0.2/1.00 | -0.002/-0.2/0.00 |
+| 576 | cancel | 1 | 0.999/0.0/1.00 | 0.3 | release | release | 0.999/0.1/1.00 | -0.000/-0.1/0.00 |
+| 592 | cancel | 1 | 1.000/0.0/1.00 | 0 | release | release | 1.000/0.1/1.00 | 0.000/-0.1/0.00 |
+| 608 | cancel | 1 | 1.000/0.0/1.00 | 0 | release | release | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
+| 624 | cancel | 1 | 1.000/0.0/1.00 | 0 | release | release | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
+| 640 | cancel | 1 | 1.000/0.0/1.00 | 0 | release | release | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
+| 656 | cancel | 1 | 1.000/0.0/1.00 | 0 | release | release | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
+| 672 | cancel | 1 | 1.000/0.0/1.00 | 0 | release | release | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
+| 688 | cancel | 1 | 1.000/0.0/1.00 | 0 | release | release | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
+| 704 | cancel | 1 | 1.000/0.0/1.00 | 0 | release | release | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
+| 720 | cancel | 1 | 1.000/0.0/1.00 | 0 | release | release | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
+| 736 | cancel | 1 | 1.000/0.0/1.00 | 0 | release | release | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
+| 752 | cancel | 1 | 1.000/0.0/1.00 | 0 | release | release | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
+| 768 | cancel | 1 | 1.000/0.0/1.00 | 0 | release | release | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
+| 784 | cancel | 1 | 1.000/0.0/1.00 | 0 | release | release | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
+| 800 | cancel | 1 | 1.000/0.0/1.00 | 0 | release | release | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
+| 816 | cancel | 1 | 1.000/0.0/1.00 | 0 | release | release | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
+| 832 | cancel | 1 | 1.000/0.0/1.00 | 0 | release | release | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
+| 848 | cancel | 1 | 1.000/0.0/1.00 | 0 | release | release | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
+| 864 | cancel | 1 | 1.000/0.0/1.00 | 0 | release | release | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
+| 880 | cancel | 1 | 1.000/0.0/1.00 | 0 | release | release | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |
+| 896 | cancel | 1 | 1.000/0.0/1.00 | 0 | release | release | 1.000/0.0/1.00 | 0.000/-0.0/0.00 |

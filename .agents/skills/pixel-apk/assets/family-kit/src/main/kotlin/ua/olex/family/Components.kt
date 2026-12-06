@@ -359,8 +359,8 @@ fun ChoiceContent(index: Int, modifier: Modifier = Modifier, content: @Composabl
     val slide = MaterialTheme.motionScheme.defaultSpatialSpec<androidx.compose.ui.unit.IntOffset>()
     val size = MaterialTheme.motionScheme.defaultSpatialSpec<androidx.compose.ui.unit.IntSize>()
     // Material's shared axis timing: the old view is gone in 90 ms, then the new one fades in, so the two never show over each other.
-    val fadeIn = androidx.compose.animation.core.tween<Float>(210, delayMillis = 90, easing = androidx.compose.animation.core.LinearOutSlowInEasing)
-    val fadeOut = androidx.compose.animation.core.tween<Float>(90, easing = androidx.compose.animation.core.FastOutLinearInEasing)
+    val fadeIn = FamilyMotion.choiceIn
+    val fadeOut = FamilyMotion.choiceOut
     androidx.compose.animation.AnimatedContent(index, modifier, label = "Choice content", transitionSpec = {
         if (still) androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None
         else {
@@ -466,7 +466,7 @@ fun Modifier.cardPress(depth: Float = 0.96f): Modifier {
     if (decorationOff) return this
     var down by remember { mutableStateOf(false) }
     val scale by androidx.compose.animation.core.animateFloatAsState(if (down) depth else 1f,
-        if (down) androidx.compose.animation.core.spring(dampingRatio = 0.9f, stiffness = 1400f) else androidx.compose.animation.core.spring(dampingRatio = 0.66f, stiffness = 380f), label = "card press")
+        if (down) FamilyMotion.cardDown else FamilyMotion.cardUp, label = "card press")
     return this.pointerInput(Unit) {
         awaitEachGesture { awaitFirstDown(requireUnconsumed = false); down = true; try { waitForUpOrCancellation() } finally { down = false } }
     }.graphicsLayer { scaleX = scale; scaleY = scale }

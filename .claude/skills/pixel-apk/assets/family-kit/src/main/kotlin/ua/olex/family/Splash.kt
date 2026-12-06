@@ -4,7 +4,7 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.app.Activity
-import android.view.animation.PathInterpolator
+
 import android.window.SplashScreenView
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -49,12 +49,13 @@ object SplashHandoff {
     }
 
     private fun handOver(splash: SplashScreenView, reveal: RevealState) {
-        val accelerate = PathInterpolator(0.3f, 0f, 0.8f, 0.15f)
-        val decelerate = PathInterpolator(0.05f, 0.7f, 0.1f, 1f)
-        splash.iconView?.animate()?.scaleX(1.12f)?.scaleY(1.12f)?.alpha(0f)?.setDuration(180)?.setInterpolator(accelerate)?.start()
-        splash.animate().alpha(0f).setStartDelay(40).setDuration(220).setInterpolator(decelerate).withEndAction { splash.remove() }.start()
+        val accelerate = FamilyMotion.platformAccelerate
+        val decelerate = FamilyMotion.platformDecelerate
+        reveal.value = 0f
+        splash.iconView?.animate()?.scaleX(1.12f)?.scaleY(1.12f)?.alpha(0f)?.setDuration(FamilyMotion.splashIcon)?.setInterpolator(accelerate)?.start()
+        splash.animate().alpha(0f).setStartDelay(FamilyMotion.splashFadeDelay).setDuration(FamilyMotion.splashFade).setInterpolator(decelerate).withEndAction { splash.remove() }.start()
         ValueAnimator.ofFloat(0f, 1f).apply {
-            startDelay = 90; duration = 360; interpolator = decelerate
+            startDelay = FamilyMotion.revealDelay; duration = FamilyMotion.reveal; interpolator = decelerate
             addUpdateListener { reveal.value = it.animatedValue as Float }
             addListener(object : AnimatorListenerAdapter() { override fun onAnimationEnd(animation: Animator) { reveal.value = 1f } })
             start()

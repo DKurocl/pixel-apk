@@ -6,9 +6,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -35,7 +33,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -87,14 +84,14 @@ fun <K : Any> PageHost(
                 drag.snapTo(if (still) 0f else e.progress)
             }
             // Committed: finish the shrink and fade, then show the page before it without a slide of its own.
-            if (!still) drag.animateTo(1.35f, tween(FamilyMotion.backCommit, easing = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)))
+            if (!still) drag.animateTo(1.35f, tween(FamilyMotion.backCommit, easing = FamilyMotion.accelerate))
             skipSlide = true
             onBack()
             drag.snapTo(0f); lift.snapTo(0f)
         } catch (c: CancellationException) {
-            coroutineScope {
-                launch { drag.animateTo(0f, spring(dampingRatio = 0.8f, stiffness = 500f)) }
-                launch { lift.animateTo(0f, spring(dampingRatio = 0.8f, stiffness = 500f)) }
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                launch { drag.animateTo(0f, FamilyMotion.backCancel) }
+                launch { lift.animateTo(0f, FamilyMotion.backCancel) }
             }
             throw c
         }

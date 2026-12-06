@@ -1,5 +1,5 @@
 2026-12-06
-Next: 3.5: update loading guidance, map and rules.
+Next: 3.6: capture first load, refresh and busy button transitions.
 
 # Kit motion
 
@@ -25,7 +25,7 @@ Next: 3.5: update loading guidance, map and rules.
 | 1.4b | done | Real ramp, hold, release and tables below. Four of twelve Clock widths inside joint tolerance. |
 | 2.1b | done | 41 checked source entries, 21 mapped situations, new missing-entry control. Both workflows requested. |
 | 3.4 | done | Six live cases, 39 stage images plus 11 existing screens reviewed; defect list and fixes below. |
-| 3.5 | open | |
+| 3.5 | done | Guide section 8 and SKILL document LoadHostTest; MOT-2 and MOT-4 fixtures require the shipped host. |
 | 3.6 | open | |
 | 4.1 | open | |
 | 4.2 | open | |

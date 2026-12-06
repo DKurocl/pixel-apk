@@ -25,6 +25,14 @@ class MotionRules(unittest.TestCase):
                 self.assertEqual([],list(check.scan_text("// family-allow: "+rule+" reference comparison\n"+bad)))
                 self.assertEqual(found,[r for _,r,_ in check.scan_text("// family-allow: "+rule+"\n"+bad)])
                 print(rule,"bad",found,"good []")
+    def test_arriving_data_uses_the_shipped_host(self):
+        for bad in ("Crossfade(state)", "val items = source.collectAsState(emptyList())"):
+            messages = [message for _, _, message in check.scan_text(bad)]
+            self.assertEqual(1, len(messages))
+            self.assertIn("LoadHost", messages[0])
+            self.assertNotIn("planned", messages[0])
+        self.assertEqual([], list(check.scan_text("LoadHost(state, messages, slot, skeleton, empty, content)")))
+
     def test_nested_multiline_state(self):
         for text in ("f.stateIn(scope, SharingStarted.WhileSubscribed(5_000),\n null)",
                      "mutableStateOf<List<String>>(emptyList())","f.collectAsState(emptyList())",

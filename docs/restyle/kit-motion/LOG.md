@@ -1,5 +1,5 @@
 2026-12-06
-Next: Exercise R1 to R8 against synthetic controls and the tab-page film.
+Next: Capture every kit transition, inspect measured violations, and add the video control.
 
 # Kit motion
 
@@ -7,7 +7,7 @@ Next: Exercise R1 to R8 against synthetic controls and the tab-page film.
 | --- | --- | --- |
 | 1.1 | implemented | ClockProbeTest and FILM_CALIBRATION.md. Local Windows SDK sample passed. CI comparison pending. |
 | 1.2 | implemented | film/Film.kt and TransitionFilmTest.tabPage passed in the local sample. Raw frames, reference images and JSON are exported under build/reports/film. |
-| 1.3 | open | |
+| 1.3 | implemented | Eight bad controls produced exactly their expected rule sets. Four good controls and the first real film passed locally. CI runs the identical detector. |
 | 1.4 | open | |
 | 1.5 | open | |
 | 1.6 | open | |

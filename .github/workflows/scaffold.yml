@@ -53,6 +53,13 @@ jobs:
           "$RUNNER_TEMP/gallery-tools/bin/python" .agents/skills/pixel-apk/scripts/gallery_sheet.py "$RUNNER_TEMP/sample" "$RUNNER_TEMP/design-gallery.png"
       - name: Show frame clock calibration
         run: cat "$RUNNER_TEMP/sample/family/build/reports/film/calibration.csv"
+      - name: Exercise flicker detector controls
+        run: |
+          "$RUNNER_TEMP/gallery-tools/bin/pip" install numpy
+          "$RUNNER_TEMP/gallery-tools/bin/python" tests/test_flicker_scan.py
+      - name: Scan exported transition films
+        run: |
+          "$RUNNER_TEMP/gallery-tools/bin/python" .agents/skills/pixel-apk/scripts/flicker_scan.py film "$RUNNER_TEMP/sample/family/build/reports/film" --json "$RUNNER_TEMP/sample/family/build/reports/film/scan.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -38,4 +38,4 @@ python tests/compare_pill_outline.py "$KIT_FILM/tab-bar" docs/restyle/kit-motion
 python tests/compare_phone_back.py "$PREVIEW_FILM" docs/restyle/kit-motion/phone --require-match
 ```
 
-The optional strict Back check returns 1 if any reliable width and centre pair misses its joint tolerance. The pilot job publishes the complete numerical comparison even on a partial match.
+Scaffold gallery requires all 123 registered layer samples. The strict comparison fails on a missing sample or any width/centre pair outside 1 dp at every common time within one 16 ms film frame. Each row reports the best time offset, both signed errors and the verdict. The artifact upload also runs on failure.

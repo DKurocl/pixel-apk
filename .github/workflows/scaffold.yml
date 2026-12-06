@@ -112,8 +112,8 @@ jobs:
           python3 "$GITHUB_WORKSPACE/docs/restyle/kit-motion/back_preview_table.py" "$report/kit" "$report/preview" > "$report/comparison.md"
           cat "$report/comparison.md"
           cp -r "$film/pixel-b1" "$film/pixel-b2" "$report/preview/"
-          python3 "$GITHUB_WORKSPACE/tests/compare_phone_back.py" "$report/preview" "$GITHUB_WORKSPACE/docs/restyle/kit-motion/phone" > "$report/phone-comparison.md"
-          cat "$report/phone-comparison.md"
+          set -o pipefail
+          python3 "$GITHUB_WORKSPACE/tests/compare_phone_back.py" "$report/preview" "$GITHUB_WORKSPACE/docs/restyle/kit-motion/phone" --require-match | tee "$report/phone-comparison.md"
           python3 - "$GITHUB_WORKSPACE/docs/restyle/kit-motion/PHONE_BACK_FRAMES.md" "$report/phone-comparison.md" <<'PY'
           import sys
           from pathlib import Path
@@ -125,7 +125,7 @@ jobs:
           "$RUNNER_TEMP/gallery-tools/bin/python" "$GITHUB_WORKSPACE/.agents/skills/pixel-apk/scripts/flicker_scan.py" film "$report/preview" --json "$report/scan.json" || rc=$?
           if [ "$rc" -gt 1 ]; then exit "$rc"; fi
       - uses: actions/upload-artifact@v4
-        if: success() && github.ref == 'refs/heads/restyle/kit-motion'
+        if: always() && github.ref == 'refs/heads/restyle/kit-motion'
         with:
           name: pagehost-back-preview
           path: ${{ runner.temp }}/pagehost-back-preview/

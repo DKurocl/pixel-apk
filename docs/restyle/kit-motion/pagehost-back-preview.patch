@@ -1,13 +1,11 @@
 --- a/family/src/main/kotlin/ua/olex/family/PageHost.kt
 +++ b/family/src/main/kotlin/ua/olex/family/PageHost.kt
-@@ -1,5 +1,16 @@
+@@ -1,5 +1,14 @@
  package ua.olex.family
 
 +import android.graphics.Path
 +import android.os.SystemClock
-+import android.view.MotionEvent
 +import android.view.RoundedCorner
-+import android.view.VelocityTracker
 +import android.view.animation.PathInterpolator
 +import androidx.compose.runtime.staticCompositionLocalOf
 +import androidx.compose.ui.unit.Dp
@@ -17,12 +15,26 @@
  import androidx.activity.BackEventCompat
  import androidx.activity.compose.PredictiveBackHandler
  import androidx.compose.animation.AnimatedContent
-@@ -38,6 +49,16 @@
+@@ -29,14 +38,29 @@
+ import androidx.compose.runtime.key
+ import androidx.compose.runtime.mutableIntStateOf
+ import androidx.compose.ui.Modifier
++import androidx.compose.ui.geometry.Offset
++import androidx.compose.ui.input.pointer.util.VelocityTracker
+ import androidx.compose.ui.graphics.Color
+ import androidx.compose.ui.graphics.graphicsLayer
+ import androidx.compose.ui.platform.LocalDensity
+ import androidx.compose.ui.platform.LocalLayoutDirection
+ import androidx.compose.ui.unit.LayoutDirection
+ import androidx.compose.ui.unit.dp
++import kotlinx.coroutines.coroutineScope
++import kotlinx.coroutines.isActive
  import kotlinx.coroutines.launch
  import kotlin.coroutines.cancellation.CancellationException
-
++
 +// A capture can supply the device window geometry when running in a rectangular test window.
 +internal val LocalPageWindowRadius = staticCompositionLocalOf<Dp?> { null }
++internal val LocalPageRefreshRate = staticCompositionLocalOf<Float?> { null }
 +
 +private fun verticalBackOffset(delta: Float, height: Float, pull: Float, margin: Float): Float {
 +    if (height <= 0f) return 0f
@@ -30,11 +42,10 @@
 +    val decelerated = fraction * (2f - fraction)
 +    return sign(delta) * max(0f, height * .075f * pull - margin) * decelerated
 +}
-+
+
  /**
   * Where every owner app moves between places, as Google's apps do (one answer, built once).
-  *
-@@ -46,9 +67,8 @@
+@@ -46,9 +70,8 @@
   *
   * - Pages move on the shared axis (X): the page you leave fades in place while the next one slides in from
   *   the end and fades in; going back is the same in reverse.
@@ -46,7 +57,7 @@
   * - Each place keeps its own saved state (scroll, open sections) while it is out of sight, so Back returns to it as it was left.
   *
   * Pages drawn here get [LocalBackHost] true (this host handles Back) and [LocalPageEnter] none (the host moves them). The root gets
-@@ -71,6 +91,22 @@
+@@ -71,6 +94,24 @@
      }
      val drag = remember { Animatable(0f) }
      val lift = remember { Animatable(0f) }
@@ -59,7 +70,9 @@
 +    var easedTime by remember { mutableStateOf(0f) }
 +    var launchSpeed by remember { mutableStateOf(0f) }
 +    var flingScale by remember { mutableStateOf(1f) }
-+    val insets = LocalView.current.rootWindowInsets
++    val view = LocalView.current
++    val captureRefreshRate = LocalPageRefreshRate.current
++    val insets = view.rootWindowInsets
 +    val captureRadius = LocalPageWindowRadius.current
 +    val pixels = LocalDensity.current
 +    val radiusPx = captureRadius?.let { with(pixels) { it.toPx() } } ?: listOf(RoundedCorner.POSITION_TOP_LEFT, RoundedCorner.POSITION_TOP_RIGHT,
@@ -69,41 +82,56 @@
      var fromRight by remember { mutableStateOf(false) }
      var committedFrom by remember { mutableStateOf<K?>(null) }
      var navigationGeneration by remember { mutableIntStateOf(0) }
-@@ -81,16 +117,45 @@
+@@ -81,16 +122,56 @@
      val still = decorationOff
      val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
      PredictiveBackHandler(enabled = current != null) { events ->
-+        val tracker = VelocityTracker.obtain()
++        val tracker = VelocityTracker()
 +        launchSpeed = 0f
-+        var downTime = -1L
++        var lastVsync = 0L
          var startY = Float.NaN
          try {
-             events.collect { e ->
-                 fromRight = e.swipeEdge == BackEventCompat.EDGE_RIGHT
-                 if (startY.isNaN()) startY = e.touchY
-                 lift.snapTo(e.touchY - startY)
+-            events.collect { e ->
+-                fromRight = e.swipeEdge == BackEventCompat.EDGE_RIGHT
+-                if (startY.isNaN()) startY = e.touchY
+-                lift.snapTo(e.touchY - startY)
 -                drag.snapTo(if (still) 0f else e.progress)
 -            }
 -            // Committed: finish the shrink and fade, then show the page before it without a slide of its own.
 -            if (!still && drag.value > 0f) drag.animateTo(1.35f, tween(FamilyMotion.backCommit, easing = FamilyMotion.accelerate))
-+                val pull = gestureCurve.getInterpolation(e.progress.coerceIn(0f, 1f))
-+                val time = e.frameTimeMillis.takeIf { it > 0 } ?: SystemClock.uptimeMillis()
-+                if (downTime < 0) downTime = time
-+                val event = MotionEvent.obtain(downTime, time, MotionEvent.ACTION_MOVE, pull, 0f, 0)
-+                tracker.addMovement(event)
-+                event.recycle()
-+                drag.snapTo(if (still) 0f else pull)
++            coroutineScope {
++                val clock = launch {
++                    while (isActive) withFrameNanos { lastVsync = it }
++                }
++                try {
++                    events.collect { e ->
++                        fromRight = e.swipeEdge == BackEventCompat.EDGE_RIGHT
++                        if (startY.isNaN()) startY = e.touchY
++                        lift.snapTo(e.touchY - startY)
++                        val pull = gestureCurve.getInterpolation(e.progress.coerceIn(0f, 1f))
++                        val time = e.frameTimeMillis.takeIf { it > 0 } ?: SystemClock.uptimeMillis()
++                        tracker.addPosition(time, Offset(pull, 0f))
++                        drag.snapTo(if (still) 0f else pull)
++                    }
++                } finally {
++                    clock.cancel()
++                }
 +            }
 +            if (!still && drag.value > 0f) {
-+                tracker.computeCurrentVelocity(1000)
 +                val minimum = if (drag.value < .1f) 120f else 0f
-+                val speed = (tracker.xVelocity * 30f).coerceIn(minimum, 1000f)
++                val speed = (tracker.calculateVelocity().x * 30f).coerceIn(minimum, 1000f)
 +                launchSpeed = speed
-+                val start = withFrameNanos { it }
++                // Shell primes SpringAnimation at the previous vsync; ValueAnimator
++                // starts on the following display pulse. They share the frame clock.
++                val hz = (captureRefreshRate ?: view.display?.refreshRate)?.takeIf { it > 0f } ?: 60f
++                val period = (1_000_000_000.0 / hz).roundToLong()
++                var springStart = lastVsync
 +                var atRest = false
 +                do {
-+                    val seconds = withFrameNanos { (it - start) / 1_000_000_000.0 }
-+                    val t = (seconds / .450).coerceIn(0.0, 1.0)
++                    val now = withFrameNanos { it }
++                    if (springStart == 0L) springStart = now - period
++                    val seconds = (now - springStart) / 1_000_000_000.0
++                    val t = ((now - springStart - period) / 450_000_000.0).coerceIn(0.0, 1.0)
 +                    easedTime = ((1.0 - cos(PI * t)) / 2.0).toFloat()
 +                    if (!atRest) {
 +                        val decay = .75 * sqrt(200.0)
@@ -119,7 +147,7 @@
              // Start a settled transition at the destination. Reusing the old transition could
              // draw the outgoing child for one frame after the parent was already visible.
              committedFrom = current
-@@ -98,10 +163,14 @@
+@@ -98,6 +179,8 @@
              navigationGeneration++
          } catch (c: CancellationException) {
              kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
@@ -128,13 +156,7 @@
                  launch { drag.animateTo(0f, FamilyMotion.backCancel) }
                  launch { lift.animateTo(0f, FamilyMotion.backCancel) }
              }
-             throw c
-+        } finally {
-+            tracker.recycle()
-         }
-     }
-     val arrived = committedFrom != null && current != committedFrom
-@@ -109,6 +178,8 @@
+@@ -109,6 +192,8 @@
          if (arrived) {
              drag.snapTo(0f)
              lift.snapTo(0f)
@@ -143,7 +165,7 @@
              committedFrom = null
          }
      }
-@@ -117,33 +188,49 @@
+@@ -117,33 +202,49 @@
      val peeking = !arrived && drag.value > 0f && navigation.currentState == current && !navigation.isRunning
      val slide = with(density) { FamilyMotion.pageOffset.roundToPx() }
      val margin = with(density) { 8.dp.toPx() }
@@ -221,16 +243,16 @@
  import androidx.compose.ui.test.onNodeWithText
  import androidx.compose.ui.semantics.SemanticsActions
  import androidx.compose.ui.unit.dp
-@@ -75,40 +76,105 @@
+@@ -75,40 +76,108 @@
      @Test fun tabPage() = tabs("page")
      @Test fun tabBar() = tabs("bar")
 
 -    private fun navigate(name: String) {
 -        val predictive = name.startsWith("predictive-")
 +    @Test @Config(qualifiers = "w448dp-h997dp-mdpi")
-+    fun pixelB1() = navigate("pixel-b1", listOf(96L to 0.000000f, 104L to 0.009801f, 112L to 0.029441f))
++    fun pixelB1() = navigate("pixel-b1", listOf(80L to 0.000000f, 87L to 0.000000f, 96L to 0.001880f, 104L to 0.009801f))
 +    @Test @Config(qualifiers = "w448dp-h997dp-mdpi")
-+    fun pixelB2() = navigate("pixel-b2", listOf(45L to 0.000000f, 53L to 0.005572f, 62L to 0.012634f, 70L to 0.022477f, 79L to 0.032258f, 87L to 0.043430f, 95L to 0.055396f, 103L to 0.067940f, 111L to 0.096771f, 112L to 0.098612f))
++    fun pixelB2() = navigate("pixel-b2", listOf(29L to 0.000000f, 37L to 0.000000f, 46L to 0.000652f, 54L to 0.005572f, 62L to 0.012634f, 71L to 0.022477f, 79L to 0.032258f, 87L to 0.043430f, 96L to 0.055396f, 104L to 0.067940f))
 +
 +    @Test @Config(qualifiers = "w448dp-h997dp-mdpi")
 +    fun pixelFullHoldLeft() = checkFullHold(BackEventCompat.EDGE_LEFT, .8511f, 25.32f, 1f)
@@ -293,7 +315,10 @@
 -                    SwitchRow(RowPlace.Alone, key ?: "Root setting", "Allow notifications", key != null) {}
 -                    SwitchRow(RowPlace.Alone, if (key == null) "Sound" else "Vibration", "Use system settings", key == null) {}
 -                    SwitchRow(RowPlace.Alone, if (key == null) "Appearance" else "Dark theme", null, key != null) {}
-+            CompositionLocalProvider(LocalPageWindowRadius provides (if (phone != null) 49.25.dp else null)) {
++            CompositionLocalProvider(
++                LocalPageWindowRadius provides (if (phone != null) 49.25.dp else null),
++                LocalPageRefreshRate provides (if (phone != null) 120f else null),
++            ) {
 +                PageHost(route, { null }, { if (it == null) 0 else 1 }, { route = null }) { key ->
 +                    Column(Modifier.fillMaxSize().background(Surfaces.page).padding(16.dp)) {
 +                        Text(key ?: "Home", style = MaterialTheme.typography.titleLarge)

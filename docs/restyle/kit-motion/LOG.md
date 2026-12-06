@@ -1,5 +1,5 @@
 2026-12-06
-Next: Check both Part 1 CI jobs and start the motion map from existing references.
+Next: Validate the map, its source anchors, component names, tests and constant labels.
 
 # Kit motion
 
@@ -11,7 +11,7 @@ Next: Check both Part 1 CI jobs and start the motion map from existing reference
 | 1.4 | implemented | TransitionFilmTest exported 14 real transitions. PageHost handoff corrected; four residual findings are listed below. |
 | 1.5 | implemented | Synthetic variable-frame-time lavfi recording: detector reports R3 on packet 6 at 320 ms. Recording commands and limitations are in flicker-check.md. |
 | 1.6 | not run | Optional PixelCopy instrumentation deferred to preserve the test budget. Calibrated JVM films and timestamped phone input are implemented. |
-| 2.1 | open | |
+| 2.1 | implemented | references/motion-map.md has 21 rows anchored to existing sources. New phone measurements remain reserved for the owner. |
 | 2.2 | open | |
 | 2.3 | open | |
 | 2.4 | open | |

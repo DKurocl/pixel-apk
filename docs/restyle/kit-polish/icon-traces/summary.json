@@ -1,0 +1,78 @@
+[
+  {
+    "event": "122250-5778-alarm-world",
+    "ink_s": 5.77817,
+    "pill_ms": 31.97,
+    "shape_start_ms": 15.39,
+    "shape_end_ms": 366.11,
+    "threshold_spread_ms": 16.86,
+    "rms": {
+      "standard": 0.0354,
+      "emphasized": 0.0824,
+      "spring-standard": 0.0199,
+      "spring-expressive": 0.0267
+    }
+  },
+  {
+    "event": "122250-7103-world-timer",
+    "ink_s": 7.10304,
+    "pill_ms": 49.89,
+    "shape_start_ms": 24.05,
+    "shape_end_ms": 367.3,
+    "threshold_spread_ms": 0.0,
+    "rms": {
+      "standard": 0.0429,
+      "emphasized": 0.0682,
+      "spring-standard": 0.0265,
+      "spring-expressive": 0.0267
+    }
+  },
+  {
+    "event": "122250-8144-timer-stopwatch",
+    "ink_s": 8.14441,
+    "pill_ms": 25.82,
+    "shape_start_ms": 33.67,
+    "shape_end_ms": 493.96,
+    "threshold_spread_ms": 58.32,
+    "rms": {
+      "standard": 0.0568,
+      "emphasized": 0.0405,
+      "spring-standard": 0.0471,
+      "spring-expressive": 0.0376
+    }
+  },
+  {
+    "event": "122250-9037-stopwatch-bedtime",
+    "ink_s": 9.03693,
+    "pill_ms": 16.86,
+    "shape_status": "unresolved across thresholds"
+  },
+  {
+    "event": "203212-10918-alarm-timer",
+    "ink_s": 10.91797,
+    "pill_ms": 41.29,
+    "shape_start_ms": 24.47,
+    "shape_end_ms": 366.87,
+    "threshold_spread_ms": 7.83,
+    "rms": {
+      "standard": 0.0426,
+      "emphasized": 0.0672,
+      "spring-standard": 0.0266,
+      "spring-expressive": 0.0266
+    }
+  },
+  {
+    "event": "203212-14903-timer-world",
+    "ink_s": 14.90346,
+    "pill_ms": 31.2,
+    "shape_start_ms": 14.72,
+    "shape_end_ms": 390.6,
+    "threshold_spread_ms": 16.75,
+    "rms": {
+      "standard": 0.0346,
+      "emphasized": 0.0821,
+      "spring-standard": 0.021,
+      "spring-expressive": 0.0292
+    }
+  }
+]

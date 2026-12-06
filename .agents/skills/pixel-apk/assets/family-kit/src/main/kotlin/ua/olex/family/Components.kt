@@ -163,7 +163,7 @@ data class RowPlace(val first: Boolean, val last: Boolean) {
 const val ROW_GAP_DP = 2
 
 /**
- * One row of a settings group, as Android 17 draws it: the group's outer corners round (28 dp), the
+ * One row of a settings group, as Android 17 draws it: the group's outer corners round (20 dp), the
  * joins tight (4 dp) with a 2 dp gap. A press is the system ripple and nothing else (the owner's pick:
  * rows never change shape). Text only: a title and at most one grey summary line, never a value on the
  * side; [leading] is only for entries that open a section ([AccentDisc] at the top level, [EntryIcon] one level down).
@@ -184,7 +184,7 @@ fun FamilyRow(
     val still = decorationOff
     val enter = if (still) snap<Float>() else MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     val exit = if (still) snap<Float>() else MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-    val outer = UiTokens.outerCorner; val inner = UiTokens.innerCorner
+    val outer = UiTokens.rowOuterCorner; val inner = UiTokens.innerCorner
     val shape = RoundedCornerShape(if (place.first) outer else inner, if (place.first) outer else inner, if (place.last) outer else inner, if (place.last) outer else inner)
     val semantics = Modifier.semantics {
         when {

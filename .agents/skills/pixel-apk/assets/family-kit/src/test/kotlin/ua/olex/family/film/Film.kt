@@ -1,0 +1,64 @@
+package ua.olex.family.film
+
+import android.graphics.Bitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+
+internal data class FilmSpec(
+    val name: String,
+    val kind: String,
+    val settleMs: Int,
+    val page: Int,
+    val region: String? = null,
+    val stable: List<String> = emptyList(),
+    val overshoot: Boolean = false,
+)
+
+/** Capture a settled reference, a sampled action and an independent final reference. */
+internal fun ComposeTestRule.film(spec: FilmSpec, trigger: () -> Unit) {
+    require(spec.kind in listOf("cut", "move") && spec.settleMs > 0)
+    require(!mainClock.autoAdvance)
+    val folder = File("build/reports/film", spec.name).apply { mkdirs() }
+    val target = spec.region?.let { onNodeWithTag(it, useUnmergedTree = true) } ?: onRoot()
+    fun capture(name: String) {
+        val time = mainClock.currentTime
+        val bitmap = target.captureToImage().asAndroidBitmap()
+        check(mainClock.currentTime == time) { "Capture advanced the calibrated clock" }
+        folder.resolve(name).outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+    }
+    capture("before.png")
+    mainClock.advanceTimeByFrame()
+    val origin = mainClock.currentTime
+    val frames = JSONArray()
+    fun record() {
+        val index = frames.length()
+        val bounds = JSONObject()
+        for (tag in spec.stable) {
+            val box = onNodeWithTag(tag, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            bounds.put(tag, JSONArray(listOf(box.left, box.top, box.right, box.bottom)))
+        }
+        frames.put(JSONObject().put("index", index).put("t_ms", mainClock.currentTime - origin).put("bounds", bounds))
+        capture(index.toString().padStart(4, '0') + ".png")
+    }
+    record()
+    trigger()
+    check(mainClock.currentTime == origin) { "Trigger consumed virtual frames" }
+    do {
+        mainClock.advanceTimeByFrame()
+        record()
+    } while (mainClock.currentTime - origin < spec.settleMs + 32)
+    mainClock.advanceTimeBy(160)
+    capture("after.png")
+    val rgb = listOf(16, 8, 0).map { spec.page ushr it and 255 }
+    val metadata = JSONObject().put("name", spec.name).put("kind", spec.kind)
+        .put("settle_ms", spec.settleMs).put("overshoot", spec.overshoot)
+        .put("density", density.density.toDouble()).put("page", JSONArray(rgb)).put("stable", JSONArray(spec.stable))
+    folder.resolve("frames.json").writeText(frames.toString(2))
+    folder.resolve("spec.json").writeText(metadata.toString(2))
+}

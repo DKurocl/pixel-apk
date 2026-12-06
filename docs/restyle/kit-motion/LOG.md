@@ -1,5 +1,5 @@
 2026-12-06
-Next: 4.1: read the Part 3 CI artifact and timings; then publish the complaint and phone tables.
+Next: 4.4 and 4.4b: publish evidence and the complaint/source inventory.
 
 # Kit motion
 
@@ -27,7 +27,7 @@ Next: 4.1: read the Part 3 CI artifact and timings; then publish the complaint a
 | 3.4 | done | Six live cases, 39 stage images plus 11 existing screens reviewed; defect list and fixes below. |
 | 3.5 | done | Guide section 8 and SKILL document LoadHostTest; MOT-2 and MOT-4 fixtures require the shipped host. |
 | 3.6 | done | Seventeen films scanned. New cases and raw busy-button observation below. |
-| 4.1 | open | |
+| 4.1 | done | CI 47677625685 and 47677625647 on 664466a. Scaffold 484 s; family 38.926s; added suites 35.465 s. Final head is checked again after the phone list. |
 | 4.2 | done | Read style, kit README and SKILL from the top. Corrected page evidence, ink, R0/R9, timing and check references. |
 | 4.3 | done | 21 rows resolve; strict sample exits 0; the 12 evidence gaps are given below and in the report. |
 | 4.4 | open | |
@@ -354,3 +354,7 @@ The current sample was synchronized from this skill. check_family reported Alrea
 | MM-19 | Frame cadence and jank | needs-measurement | phone |
 | MM-20 | Haptics per action | needs-measurement | phone |
 | MM-21 | Reduced motion and Battery Saver | needs-measurement | phone |
+
+## Artifact inspection
+
+CI 47677625685 and 47677625647 on 664466a. Scaffold 484 s; family 38.926s; added suites 35.465 s. Final head is checked again after the phone list. Downloaded archive 19336144 bytes. Opened every Lab and counter screen and every film sequence, including resting frames. Compared the reviewed local and CI PNGs by content and visual inspection. Raw scan: 586 frames, 8 findings. The named bounded findings match the review above.

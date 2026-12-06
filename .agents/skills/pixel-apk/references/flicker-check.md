@@ -28,6 +28,8 @@ All thresholds in this section are detector choices validated by the controls in
 
 In a recording an internal timestamp gap longer than two median frame durations is reported as a warning. A recording can skip packets.
 
+For a small glyph flagged by R0, inspect its silhouette in the original full-density PNGs. For separated strokes compare the occupied column bands at rest with the top edge of each band over time. Report the changed pixel coordinate together with the raw R0 result.
+
 A linear fade, monotonic pill growth, clean cut and overshooting spring serve as good controls. The CLI exits 0 for clean input, 1 for findings and 2 for invalid input. A report names the rule, frame, time and value. Inspect the neighbours in the exported film. Crossfades can reduce ink and independently moving digits can reduce pixel-distance progress even when a particular path is smooth. With identical endpoints R6 cannot infer direction. For the current kit, CI retains the raw report and separately checks the explicitly reviewed findings in docs/restyle/kit-motion/film-findings.json.
 
 ## Limits

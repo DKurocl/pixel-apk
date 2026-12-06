@@ -5,35 +5,35 @@ Next: Stop after Part 4. Await owner recordings and decisions.
 
 | Item | State | Evidence |
 | --- | --- | --- |
-| 1.1 | implemented | ClockProbeTest and FILM_CALIBRATION.md. Local Windows SDK sample passed. CI comparison pending. |
-| 1.2 | implemented | film/Film.kt and TransitionFilmTest.tabPage passed in the local sample. Raw frames, reference images and JSON are exported under build/reports/film. |
-| 1.3 | implemented | Eight bad controls produced exactly their expected rule sets. Four good controls and the first real film passed locally. CI runs the identical detector. |
-| 1.4 | implemented | TransitionFilmTest exported 14 real transitions. PageHost handoff corrected; four residual findings are listed below. |
-| 1.5 | implemented | Synthetic variable-frame-time lavfi recording: detector reports R3 on packet 6 at 320 ms. Recording commands and limitations are in flicker-check.md. |
+| 1.1 | done | ClockProbeTest and FILM_CALIBRATION.md. Local Windows SDK sample passed. `ccb37af`. [Check skill 47664583336](https://github.com/DKurocl/pixel-apk/actions/runs/47664583336) [Scaffold gallery 47664583423](https://github.com/DKurocl/pixel-apk/actions/runs/47664583423) |
+| 1.2 | done | film/Film.kt and TransitionFilmTest.tabPage passed in the local sample. Raw frames, reference images and JSON are exported under build/reports/film. `b46c59c`. [Check skill 47664754464](https://github.com/DKurocl/pixel-apk/actions/runs/47664754464) [Scaffold gallery 47664754380](https://github.com/DKurocl/pixel-apk/actions/runs/47664754380) |
+| 1.3 | done | Eight bad controls produced exactly their expected rule sets. Four good controls and the first real film passed locally. CI runs the identical detector. `b07c5d6`. [Check skill 47664906035](https://github.com/DKurocl/pixel-apk/actions/runs/47664906035) [Scaffold gallery 47664906110](https://github.com/DKurocl/pixel-apk/actions/runs/47664906110) |
+| 1.4 | done | TransitionFilmTest exported 14 real transitions. PageHost handoff corrected; four residual findings are listed below. `533dade`. [Check skill 47665334199](https://github.com/DKurocl/pixel-apk/actions/runs/47665334199) [Scaffold gallery 47665334260](https://github.com/DKurocl/pixel-apk/actions/runs/47665334260) |
+| 1.5 | done | Synthetic variable-frame-time lavfi recording: detector reports R3 on packet 6 at 320 ms. Recording commands and limitations are in flicker-check.md. `38337f4`. [Check skill 47665433995](https://github.com/DKurocl/pixel-apk/actions/runs/47665433995) [Scaffold gallery 47665434002](https://github.com/DKurocl/pixel-apk/actions/runs/47665434002) |
 | 1.6 | not run | Optional PixelCopy instrumentation deferred to preserve the test budget. Calibrated JVM films and timestamped phone input are implemented. |
-| 2.1 | implemented | references/motion-map.md has 21 rows anchored to existing sources. New phone measurements remain reserved for the owner. |
-| 2.2 | implemented | tests/test_motion_map.py isolates malformed tables, IDs, declaration and method lookup, sources, labels and gaps. |
-| 2.3 | implemented | All FamilyMotion declarations have source labels. Canonical checker clean. Only comment lines changed in Kotlin. Material cubic controls matched AndroidX MotionTokens. |
-| 2.4 | implemented | Strict complete sample clean. Controls for all five rules pass locally. Four app branches and three examples per rule are recorded below. |
-| 2.5 | implemented | Style sections 10 and 13 and the skill Checks list now route to both validators. |
-| 3.1 | implemented | Loading design below defines types, final bounds, timing ownership, cache, retry, transient errors and late fields. |
-| 3.2 | implemented | Load.kt, FamilyMotion.kt and Buttons.kt implement the state contract. Existing FamilyButton callers compile in Design Lab. |
-| 3.3 | done | All nine failing controls verified in the CI 47666664065 artifact at e89768f. Temporary test variant removed; nine healthy regressions retained. |
-| 1.1b | implemented | ClockProbeTest measures 1/8 ms exact advances and rejects a custom frame clock assumption; 16 ms drawing confirmed. NavFilmTest and google-motion.md section 8 corrected. |
-| 1.3b | done | Fourteen dark xxhdpi films, raw results and controls below. R0 catches the faint bar chart. |
-| 1.2b | done | Actual bar, page, Back and FAB values exported and validated by check_film_values.py; pixel-derived label opacity is documented. |
-| 1.4b | done | Real ramp, hold, release and tables below. Four of twelve Clock widths inside joint tolerance. |
-| 2.1b | done | 41 checked source entries, 21 mapped situations, new missing-entry control. Both workflows requested. |
-| 3.4 | done | Six live cases, 39 stage images plus 11 existing screens reviewed; defect list and fixes below. |
-| 3.5 | done | Guide section 8 and SKILL document LoadHostTest; MOT-2 and MOT-4 fixtures require the shipped host. |
-| 3.6 | done | Seventeen films scanned. New cases and raw busy-button observation below. |
-| 4.1 | done | CI 47677625685 and 47677625647 on 664466a. Scaffold 484 s; family 38.926s; added suites 35.465 s. Final head is checked again after the phone list. |
-| 4.2 | done | Read style, kit README and SKILL from the top. Corrected page evidence, ink, R0/R9, timing and check references. |
-| 4.3 | done | 21 rows resolve; strict sample exits 0; the 12 evidence gaps are given below and in the report. |
-| 4.4 | done | KIT_MOTION.md covers all 25 original complaint lines, controls, readings, app counts, gaps and research provenance. |
-| 4.5 | done | Prioritized recording scenarios, 120 Hz dark originals, precise gestures and durations in KIT_MOTION.md. |
-| 4.4b | done | All used R1 and R2 leads grouped by numbered first-party entries; unverified leads explicitly listed. |
-| 4.5b | done | 12 independently calculated comparisons plus the three film questions and later physical trace. |
+| 2.1 | done | references/motion-map.md has 21 rows anchored to existing sources. New phone measurements remain reserved for the owner. `af6db0b`. [Check skill 47665623949](https://github.com/DKurocl/pixel-apk/actions/runs/47665623949) [Scaffold gallery 47665623933](https://github.com/DKurocl/pixel-apk/actions/runs/47665623933) |
+| 2.2 | done | tests/test_motion_map.py isolates malformed tables, IDs, declaration and method lookup, sources, labels and gaps. `df88b17`. [Check skill 47665735022](https://github.com/DKurocl/pixel-apk/actions/runs/47665735022) [Scaffold gallery 47665735032](https://github.com/DKurocl/pixel-apk/actions/runs/47665735032) |
+| 2.3 | done | All FamilyMotion declarations have source labels. Canonical checker clean. Only comment lines changed in Kotlin. Material cubic controls matched AndroidX MotionTokens. `6d41a11`. [Check skill 47665872071](https://github.com/DKurocl/pixel-apk/actions/runs/47665872071) [Scaffold gallery 47665872072](https://github.com/DKurocl/pixel-apk/actions/runs/47665872072) |
+| 2.4 | done | Strict complete sample clean. Controls for all five rules pass locally. Four app branches and three examples per rule are recorded below. `2d84024`. [Check skill 47666139162](https://github.com/DKurocl/pixel-apk/actions/runs/47666139162) [Scaffold gallery 47666139160](https://github.com/DKurocl/pixel-apk/actions/runs/47666139160) |
+| 2.5 | done | Style sections 10 and 13 and the skill Checks list now route to both validators. `606bb89`. [Check skill 47666151449](https://github.com/DKurocl/pixel-apk/actions/runs/47666151449) [Scaffold gallery 47666151448](https://github.com/DKurocl/pixel-apk/actions/runs/47666151448) |
+| 3.1 | done | Loading design below defines types, final bounds, timing ownership, cache, retry, transient errors and late fields. `7c8355e`. [Check skill 47666285848](https://github.com/DKurocl/pixel-apk/actions/runs/47666285848) |
+| 3.2 | done | Load.kt, FamilyMotion.kt and Buttons.kt implement the state contract. Existing FamilyButton callers compile in Design Lab. `04e125c`. [Check skill 47666404733](https://github.com/DKurocl/pixel-apk/actions/runs/47666404733) [Scaffold gallery 47666404713](https://github.com/DKurocl/pixel-apk/actions/runs/47666404713) |
+| 3.3 | done | All nine failing controls verified in the CI 47666664065 artifact at e89768f. Temporary test variant removed; nine healthy regressions retained. `25dd42c`. [Check skill 47675403960](https://github.com/DKurocl/pixel-apk/actions/runs/47675403960) [Scaffold gallery 47675403935](https://github.com/DKurocl/pixel-apk/actions/runs/47675403935) |
+| 1.1b | done | ClockProbeTest measures 1/8 ms exact advances and rejects a custom frame clock assumption; 16 ms drawing confirmed. NavFilmTest and google-motion.md section 8 corrected. `806ec4b`. [Check skill 47675613990](https://github.com/DKurocl/pixel-apk/actions/runs/47675613990) [Scaffold gallery 47675614021](https://github.com/DKurocl/pixel-apk/actions/runs/47675614021) |
+| 1.3b | done | Fourteen dark xxhdpi films, raw results and controls below. R0 catches the faint bar chart. `f2da45d`. [Check skill 47676215954](https://github.com/DKurocl/pixel-apk/actions/runs/47676215954) [Scaffold gallery 47676215953](https://github.com/DKurocl/pixel-apk/actions/runs/47676215953) |
+| 1.2b | done | Actual bar, page, Back and FAB values exported and validated by check_film_values.py; pixel-derived label opacity is documented. `0ad4ea2`. [Check skill 47676619535](https://github.com/DKurocl/pixel-apk/actions/runs/47676619535) [Scaffold gallery 47676619560](https://github.com/DKurocl/pixel-apk/actions/runs/47676619560) |
+| 1.4b | done | Real ramp, hold, release and tables below. Four of twelve Clock widths inside joint tolerance. `bb10dd1`. [Check skill 47676839585](https://github.com/DKurocl/pixel-apk/actions/runs/47676839585) [Scaffold gallery 47676839496](https://github.com/DKurocl/pixel-apk/actions/runs/47676839496) |
+| 2.1b | done | 41 checked source entries, 21 mapped situations, new missing-entry control. `c14740a`. [Check skill 47677082412](https://github.com/DKurocl/pixel-apk/actions/runs/47677082412) [Scaffold gallery 47677082446](https://github.com/DKurocl/pixel-apk/actions/runs/47677082446) |
+| 3.4 | done | Six live cases, 39 stage images plus 11 existing screens reviewed; defect list and fixes below. `139b02c`. [Check skill 47677399953](https://github.com/DKurocl/pixel-apk/actions/runs/47677399953) [Scaffold gallery 47677399909](https://github.com/DKurocl/pixel-apk/actions/runs/47677399909) |
+| 3.5 | done | Guide section 8 and SKILL document LoadHostTest; MOT-2 and MOT-4 fixtures require the shipped host. `bcfc90a`. [Check skill 47677456554](https://github.com/DKurocl/pixel-apk/actions/runs/47677456554) [Scaffold gallery 47677456450](https://github.com/DKurocl/pixel-apk/actions/runs/47677456450) |
+| 3.6 | done | Seventeen films scanned. New cases and raw busy-button observation below. `664466a`. [Check skill 47677625685](https://github.com/DKurocl/pixel-apk/actions/runs/47677625685) [Scaffold gallery 47677625647](https://github.com/DKurocl/pixel-apk/actions/runs/47677625647) |
+| 4.1 | done | CI 47677625685 and 47677625647 on 664466a. Scaffold 484 s; family 38.926s; added suites 35.465 s. Final head is checked again after the phone list. `057cda5`. [Check skill 47678548933](https://github.com/DKurocl/pixel-apk/actions/runs/47678548933) |
+| 4.2 | done | Read style, kit README and SKILL from the top. Corrected page evidence, ink, R0/R9, timing and check references. `e7ab0f5`. [Check skill 47678187230](https://github.com/DKurocl/pixel-apk/actions/runs/47678187230) [Scaffold gallery 47678186980](https://github.com/DKurocl/pixel-apk/actions/runs/47678186980) |
+| 4.3 | done | 21 rows resolve; strict sample exits 0; the 12 evidence gaps are given below and in the report. `1024db0`. [Check skill 47678219160](https://github.com/DKurocl/pixel-apk/actions/runs/47678219160) |
+| 4.4 | done | KIT_MOTION.md covers all 25 original complaint lines, controls, readings, app counts, gaps and research provenance. `343cf4b`. [Check skill 47678566893](https://github.com/DKurocl/pixel-apk/actions/runs/47678566893) |
+| 4.5 | done | Prioritized recording scenarios, 120 Hz dark originals, precise gestures and durations in KIT_MOTION.md. `6cb71fd`. [Check skill 47678582097](https://github.com/DKurocl/pixel-apk/actions/runs/47678582097) [Scaffold gallery 47678582102](https://github.com/DKurocl/pixel-apk/actions/runs/47678582102) |
+| 4.4b | done | All used R1 and R2 leads grouped by numbered first-party entries; unverified leads explicitly listed. `343cf4b`. [Check skill 47678566893](https://github.com/DKurocl/pixel-apk/actions/runs/47678566893) |
+| 4.5b | done | 12 independently calculated comparisons plus the three film questions and later physical trace. `6cb71fd`. [Check skill 47678582097](https://github.com/DKurocl/pixel-apk/actions/runs/47678582097) [Scaffold gallery 47678582102](https://github.com/DKurocl/pixel-apk/actions/runs/47678582102) |
 
 ## Baseline
 
@@ -362,3 +362,7 @@ CI 47677625685 and 47677625647 on 664466a. Scaffold 484 s; family 38.926s; added
 ## Final handoff
 
 The report includes the 12 R1 comparisons, the page double exposure, switch colour and faint icon question. Durations for the clips are recording choices. The spring and easing predictions were recomputed from the re-verified source values. A device timing run is listed as later work requiring an authorized phone build. The closing push also changes the portable recording guide so both workflows run on this exact revision. The final run IDs are included in the delivered report and chat after completion.
+
+## Small-gesture follow-up from the downloaded CI frames
+
+Measured on the original symbol-gesture PNGs of run 47677625647, density 3. Using the midpoint between background and full glyph contrast, split the first frame into three occupied column bands (24..47, 60..83, 96..119 px). The top row at rest is 54, 24, 78 px respectively. Its smallest y is 50, 19, 76 px. The tops move up 4, 5 and 2 px. R0 still flags the whole-icon mean. This proves that the sampled silhouette moves and illustrates why the full-region scan cannot certify the gesture's shape.

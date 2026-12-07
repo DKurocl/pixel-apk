@@ -22,7 +22,7 @@ Measured: seven of ten correct. The identified scenes were switch, tabs, expand,
 | Switch | In dark mode the unchecked kit track merged into its row. In the phone crop the most common RGB differed by six levels on every channel between track and row. | Choose a separate dynamic container role for the dark track. The repeat also drives an actual press through the row to include its pressed thumb and ripple. |
 | Editor expand | Rested handle 180 x 12 physical pixels, kit 96 x 12. | Use a 60 x 4 dp handle and the outline ink role. |
 | Cancel | The return timings already agree within 5 ms. The returning page had a 144 px Back disc at x=48, while Settings had 120 px at x=72. | Use a 40 dp visible disc inside a 48 dp hit target, a 20 dp leading inset and a 56 dp subpage bar. |
-| Dialog | The first candidate title occupied about 795 px of width. The reference title ended around x=752 from x=154. | Use an 18 sp decision title and symmetric 27 dp minimum screen insets, with a 560 dp large-screen cap. |
+| Dialog | The first candidate title occupied about 795 px of width. The reference title ended around x=752 from x=154. | Use a dedicated 18 sp radio-choice title and symmetric 27 dp minimum screen insets, with a 560 dp large-screen cap. |
 | Menu | Reference contour reached 196 dp across. The candidate was about 128 dp wide and omitted the action icons. | Set the measured minimum width, rounded surface and optional Material Symbol leading slot. Existing text-only calls continue to compile. |
 | Launch | Settled Alarms ink started at (73,271) in Clock and (49,283) in the kit, with near-identical ink width. | Increase the root title inset from 16 to 24 dp and remove the extra 4 dp above the app bar. The measured reveal curve is retained. |
 

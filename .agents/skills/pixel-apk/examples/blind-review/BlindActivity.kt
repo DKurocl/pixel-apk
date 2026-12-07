@@ -21,6 +21,7 @@ class BlindActivity : Activity() {
     private lateinit var video: VideoView
     private var pair = 1
     private var generation = 0
+    private var cover: android.view.View? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -79,12 +80,25 @@ class BlindActivity : Activity() {
         body.addView(frame, LinearLayout.LayoutParams(-1, 0, 1f))
         video = VideoView(this)
         frame.addView(video, android.widget.FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
+        val curtain = android.view.View(this).apply { setBackgroundColor(Color.rgb(20, 22, 26)) }
+        frame.addView(curtain, android.widget.FrameLayout.LayoutParams(-1, -1))
+        cover = curtain
         val playRow = row()
         val choices = row()
         for (side in listOf("A", "B")) {
             button(playRow, "Play " + side) {
                 val token = ++generation
+                curtain.visibility = android.view.View.VISIBLE
                 video.stopPlayback()
+                video.setOnInfoListener { _, what, _ ->
+                    if (token == generation && what == android.media.MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) {
+                        curtain.visibility = android.view.View.INVISIBLE
+                    }
+                    false
+                }
+                video.setOnCompletionListener {
+                    if (token == generation) curtain.visibility = android.view.View.VISIBLE
+                }
                 // Playback never changes the answer controls, prompt or clip framing.
                 video.setOnErrorListener { _, _, _ ->
                     if (token == generation) status.text = "Playback failed. Tap Play to retry."
@@ -132,6 +146,7 @@ class BlindActivity : Activity() {
 
     override fun onStop() {
         generation++
+        cover?.visibility = android.view.View.VISIBLE
         if (::video.isInitialized) video.stopPlayback()
         super.onStop()
     }

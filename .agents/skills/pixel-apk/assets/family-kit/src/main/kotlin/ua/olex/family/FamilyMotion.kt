@@ -45,6 +45,9 @@ internal object FamilyMotion {
     }
     // motion: MM-03 choice none
     val actionEasing = androidx.compose.animation.core.LinearEasing
+    // motion: MM-03 choice none
+    fun repeatGesture(duration: Int, distance: Float) = androidx.compose.animation.core.tween<Float>(
+        (duration * distance).toInt().coerceAtLeast(1), easing = actionEasing)
 
     // motion: MM-15 choice none
     const val minShow = 200L

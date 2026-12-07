@@ -121,6 +121,24 @@ open class TransitionFilmTest {
     @Test fun alarmFill() = clockTab("alarm")
     @Test fun bedtimeFill() = clockTab("bedtime")
 
+    @Test fun selectedTabReversesItsGesture() {
+        var selected by mutableIntStateOf(0)
+        scene {
+            FamilyNavBar(listOf(NavItem("First", "home"), NavItem("Map", "radar", true)), selected, { selected = it })
+        }
+        fun phase() = compose.runOnIdle { probe.read().getJSONObject("symbol:radar").getDouble("phase") }
+        click("Map")
+        compose.mainClock.advanceTimeBy(224)
+        val moving = phase()
+        check(moving > 0.1 && moving < 0.8)
+        click("Map")
+        compose.mainClock.advanceTimeBy(112)
+        val returning = phase()
+        check(returning > 0 && returning < moving)
+        compose.mainClock.advanceTimeBy(700)
+        check(phase() == 0.0 && selected == 1)
+    }
+
     @Test fun launchContent() {
         val reveal = RevealState()
         scene {

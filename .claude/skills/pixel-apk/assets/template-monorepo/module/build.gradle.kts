@@ -15,6 +15,7 @@ android {
         versionCode = code.toInt()
         versionName = code.toString()
     }
+    androidResources { localeFilters += listOf("en", "uk") }
     buildFeatures { compose = true }
     testOptions { unitTests.isIncludeAndroidResources = true }
     buildTypes {

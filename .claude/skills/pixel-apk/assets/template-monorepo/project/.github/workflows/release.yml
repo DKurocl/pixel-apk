@@ -36,6 +36,8 @@ jobs:
       - run: |
           [[ "$APP" =~ ^[a-z][a-z0-9-]*$ ]]
           gradle ":family:testDebugUnitTest" ":apps:$APP:testDebugUnitTest" ":apps:$APP:lintRelease" ":apps:$APP:assembleRelease" -Pheavy=true
+      - name: Enforce release size budget
+        run: python3 .agents/skills/pixel-apk/scripts/apk_cost.py apps/"$APP"/build/outputs/apk/release/*-unsigned.apk
       # The design gate: every screen rendered light, dark and at 200 % font, as one sheet to look at before release.
       - run: |
           pip install pillow
@@ -50,4 +52,3 @@ jobs:
           name: ${{ matrix.app.name }}-unsigned
           path: apps/${{ matrix.app.name }}/build/outputs/apk/release/*-unsigned.apk
           if-no-files-found: error
-

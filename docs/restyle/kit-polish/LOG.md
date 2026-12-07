@@ -31,3 +31,5 @@ F8. Seven interrupted controls film both paths in dark and light (14 films). A s
 F10. Closed the scorecard and updated both portable skill copies. Release gate requires Check skill and Scaffold gallery for the exact PR head before merging. The release tag identifies the verified main merge.
 
 F3 correction before release. PR 1 had merged before the correction arrived. The follow-up restores the measured Clock reveal. Family and generated light/dark films: ink and fill at 32 ms, first capsule at 64 ms. Measured delay +32 ms, target +26 ms, computed error +6 ms. Twelve widths: 6/12 first-visible and 12/12 motion-start. Gesture onset gates still pass. See BAR_DELAY.md.
+
+Release CI review. On run 47749844198 the pressed ripple reached its settled raster earlier: 14273 affected pixels, identical from 128 to 512 ms; pointer up after 496 ms, tab still unselected. Enumerated the new repeats and retained a per-frame check of the held endpoint, visible capsule extent and selection state. Capsule timing and width gates are unchanged.

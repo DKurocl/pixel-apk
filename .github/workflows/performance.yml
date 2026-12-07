@@ -40,6 +40,9 @@ jobs:
           mv "$root/apps/lab/src/main" "$RUNNER_TEMP/generated-main"
           if test -d "$root/apps/lab/src/test"; then mv "$root/apps/lab/src/test" "$RUNNER_TEMP/generated-test"; fi
           cp -r .agents/skills/pixel-apk/examples/design-lab/src/. "$root/apps/lab/src/"
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: ""
       - name: Prepare Android SDK
         run: |
           sdkmanager 'platforms;android-37.1' 'build-tools;37.0.0'

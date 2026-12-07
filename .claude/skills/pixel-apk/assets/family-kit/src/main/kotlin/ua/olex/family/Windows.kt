@@ -73,13 +73,13 @@ fun FamilyMenu(expanded: Boolean, onDismiss: () -> Unit, actions: List<String>,
                 val pivot = position.transformOrigin
                 val left = (size.width - w) * pivot.pivotFractionX
                 val top = (size.height - h) * pivot.pivotFractionY
-                val radius = minOf(24.dp.toPx(), w / 2f, h / 2f)
+                val radius = minOf(UiTokens.outerCorner.toPx(), w / 2f, h / 2f)
                 aperture.reset()
                 aperture.addRoundRect(RoundRect(left, top, left + w, top + h, CornerRadius(radius)))
                 clipPath(aperture) { this@onDrawWithContent.drawContent() }
             }
         }
-        Surface(modifier = reveal, shape = RoundedCornerShape(24.dp), color = Surfaces.control) {
+        Surface(modifier = reveal, shape = RoundedCornerShape(UiTokens.outerCorner), color = Surfaces.control) {
             Column(Modifier.widthIn(min = 196.dp).width(IntrinsicSize.Max)
                 .verticalScroll(scroll).padding(vertical = 10.dp)) {
                 actions.forEachIndexed { index, label ->

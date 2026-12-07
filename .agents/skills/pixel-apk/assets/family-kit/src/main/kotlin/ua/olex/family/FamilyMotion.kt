@@ -242,10 +242,14 @@ internal object FamilyMotion {
     }
     // motion: MM-03 fit motion-sources.md#43
     const val timerDuration = 404
-    // motion: MM-03 fit motion-sources.md#43
-    // Inferred end of the Bedtime mark from four Clock visits, 065209.
+    // Inferred gesture duration from four Bedtime visits in 065209.
+    // motion: MM-03 fit motion-sources.md#48
     const val bedtimeMarkDuration = 744
+    // Computed compensation of one calibrated Compose film frame.
+    // motion: MM-03 fit motion-sources.md#48
     const val bedtimePhaseLead = 16
+    // Inferred duration fitted to the stopwatch sweep.
+    // motion: MM-03 fit motion-sources.md#43
     const val stopwatchDuration = 542
     // motion: MM-03 fit motion-sources.md#43
     val stopwatchSweep by lazy { android.view.animation.PathInterpolator(android.graphics.Path().apply {

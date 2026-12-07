@@ -70,6 +70,7 @@ For original gesture artwork run `python scripts/screen_recipe.py motion`. Choos
 
 ## Lossless Pixel references
 
+For cross-app behaviour use references/google-median.md. Count each verified Expressive app once, keep current values with no majority, and treat system motion separately.
 For static geometry, type, colours and pressed surfaces use references/lossless-{parts,type,light,layers}.json. Use PNG bounds as measurements and fitted font axes or opacity as inferences. Keep private owner pixels outside the project.
 Use FamilyItemEditor, FamilyTimePickerDialog and FamilySwipeDelete for item actions. Follow system uiMode live and preserve the active draft, scroll and open surface. See references/family-style.md for the scaffold and fixture rules.
 

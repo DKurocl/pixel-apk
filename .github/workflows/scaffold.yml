@@ -103,6 +103,10 @@ jobs:
           "$RUNNER_TEMP/gallery-tools/bin/python" tests/compare_pixel_type.py "$RUNNER_TEMP/sample/apps/lab/build/reports/lab/pixel-parts" .agents/skills/pixel-apk/references/pixel-text.json "$film/phone-tables/type.json"
           "$RUNNER_TEMP/gallery-tools/bin/python" .agents/skills/pixel-apk/scripts/app_bar.py "$RUNNER_TEMP/sample/apps/counter/build/reports/light/app-tab-film" --json "$film/phone-tables/light-app-bar.json"
           "$RUNNER_TEMP/gallery-tools/bin/python" tests/phone_measure/check_interruptions.py "$reports"
+          for appdir in "$appfilm" "$RUNNER_TEMP/sample/apps/counter/build/reports/light/app-tab-film"; do
+            "$RUNNER_TEMP/gallery-tools/bin/python" tests/phone_measure/compare_tab_pages.py "$appdir" docs/restyle/kit-screens/tab-traces
+          done
+          "$RUNNER_TEMP/gallery-tools/bin/python" tests/phone_measure/compare_dec7_motion.py "$reports" docs/restyle/kit-screens/dec7-motion "$film/phone-tables/dec7-motion.csv"
           python3 tests/check_film_values.py "$film"
           python3 tests/compare_film_references.py "$film"
           "$RUNNER_TEMP/gallery-tools/bin/python" tests/compare_pill_outline.py "$film/tab-bar" docs/restyle/kit-motion/phone/clock-outline.json

@@ -15,3 +15,5 @@ S5. Added reusable item editor, time picker and swipe deletion, recorded the sna
 S6. Scaffold and gallery handle uiMode in place. The emulator job enters a draft on a scrolled list, flips night yes/no with the sheet open, checks both scroll coordinates and the draft, and scans every encoded frame for a blank viewport.
 
 S7. Recorded the final ten-row evidence inventory and known gaps. Release v1.1.0 targets the green merge; the kit archive contains numeric references only for the private inputs.
+
+S5m. Six Dec 7 MP4s measured. Bedtime changed from a static moon to a bed with a timed Z; at threshold 135 the four measured Z durations are about 552 ms. Tab root remains instant. Optional bidirectional swipe added. The emulator preserved list index 4, offset 1 px and draft across both flips (61 and 64 encoded frames in run 47753468090).

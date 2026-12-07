@@ -9,6 +9,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
+      - name: Inspect tracked publication inputs
+        run: python3 tests/check_public_files.py
       - name: Both copies of the skill are the same
         run: diff -r .agents/skills/pixel-apk .claude/skills/pixel-apk
       - name: SKILL.md has a name and a description

@@ -13,7 +13,7 @@ Learned on Alerts (v1 of 1 Dec 2026 against v65 of 4 Dec 2026). The owner's test
 | Top bar | Refresh and settings as two heavy filled buttons | One quiet tonal action; refresh happens by pulling and on resume |
 | Settings | One long page of switches and radios | List of sections with coloured discs, one page each, shared-axis slide both ways |
 | Choices | Dialog | A page; picking marks only, Back closes |
-| Back | Closes the app from subpages | Predictive Back: page below visible, the top one shrinks to 90 %, rounds, follows the finger |
+| Back | Closes the app from subpages | Predictive Back: page below visible, the generated kit reaches a full-hold scale of .85. See [the device reference](pixel-measurements.md#2-settings-navigation) |
 | Widget | One size, grey when unknown | Two sizes, state icon, colours never grey, generated picker preview |
 | Feedback | Toast | Snackbar above the bottom bar |
 
@@ -21,7 +21,7 @@ Learned on Alerts (v1 of 1 Dec 2026 against v65 of 4 Dec 2026). The owner's test
 
 1. **State colour is a container tone, never a saturated slab.** Red only for an alert, in a container tone in light and a deep red in dark. Amber for partial. Unknown is never grey, use the accent pair.
 2. **No transparency on text.** Use `onSurface`, `onSurfaceVariant` or `outline`. Disabled rows change tone, not alpha, and still say why.
-3. **An icon means "opens a page".** Info rows have none. Heroes are 28 dp, inner row corners 4 dp, outer 28 dp. No press shape on rows.
+3. **An icon means "opens a page".** Info rows have none. Heroes are 28 dp, inner row corners 4 dp, outer 20 dp. No press shape on rows.
 4. **Every page is reached through one stack.** Subpages of a tab and overlays share the same Back and the same transition. A second private `route` inside a tab silently disables Back (this broke Power in 3ff5c2b). If a tab host handles Back for its own pages, tell the kit (`LocalBackHost` false).
 5. **Predictive Back needs the page below.** Keep it alive with a saveable state holder per key, or scroll and open sections are lost on return. Cancel must animate drag and lift together, never snap one. Do not reset a "skip slide" flag with a delay.
 6. **Back goes inside before it goes out.** Close a map list or a chosen area first, then the page, then the app.

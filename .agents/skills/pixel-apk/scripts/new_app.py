@@ -2,6 +2,10 @@ import argparse
 import json
 import re
 import shutil
+import sys
+
+sys.dont_write_bytecode = True
+from check_family import SKILL, SKILL_PATH
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -10,6 +14,7 @@ p.add_argument("--root", type=Path, required=True)
 p.add_argument("--name", required=True)
 p.add_argument("--title", required=True)
 p.add_argument("--package", required=True)
+p.add_argument("--starter", choices=("counter", "directory"), default="counter", help="Initial screen flow for the new module")
 p.add_argument("--offset", type=int, default=0)
 a = p.parse_args()
 if not re.fullmatch(r"[a-z][a-z0-9-]{0,39}", a.name):
@@ -26,7 +31,10 @@ module = root / "apps" / a.name
 if not registry.exists():
     if root.exists() and any(root.iterdir()):
         p.error("Initialize in an empty directory or use an existing pixel-apk monorepo")
+    if root.is_relative_to(SKILL):
+        p.error("Generate outside the source skill")
     shutil.copytree(template / "project", root, dirs_exist_ok=True)
+    shutil.copytree(SKILL, root / SKILL_PATH, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
 # Every app starts on the owner's shared look: the :family module (theme, rows, switches, morphing
 # icons, haptics, splash handoff) and its rules, copied once into the monorepo.
 kit = template.parent / "family-kit"
@@ -38,6 +46,8 @@ apps = json.loads(registry.read_text(encoding="utf-8"))
 if module.exists() or any(x["name"] == a.name or x["package"] == a.package for x in apps):
     p.error("App slug or package already exists")
 shutil.copytree(template / "module", module)
+if a.starter == "directory":
+    shutil.copytree(SKILL / "assets/starters/directory", module, dirs_exist_ok=True)
 for path in module.rglob("*"):
     if path.is_file():
         value = path.read_text(encoding="utf-8")
@@ -49,7 +59,6 @@ for path in module.rglob("*"):
 icon = template.parent / "icons" / a.name / "color.png"
 if icon.exists():
     import subprocess
-    import sys
     done = subprocess.run([sys.executable, str(Path(__file__).with_name("make_icon.py")), str(icon),
                            str(module / "src" / "main" / "res")])
     if done.returncode == 0:

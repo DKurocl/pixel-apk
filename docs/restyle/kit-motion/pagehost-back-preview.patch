@@ -1,0 +1,372 @@
+--- a/family/src/main/kotlin/ua/olex/family/PageHost.kt
++++ b/family/src/main/kotlin/ua/olex/family/PageHost.kt
+@@ -1,5 +1,14 @@
+ package ua.olex.family
+
++import android.graphics.Path
++import android.os.SystemClock
++import android.view.RoundedCorner
++import android.view.animation.PathInterpolator
++import androidx.compose.runtime.staticCompositionLocalOf
++import androidx.compose.ui.unit.Dp
++import androidx.compose.runtime.withFrameNanos
++import androidx.compose.ui.platform.LocalView
++import kotlin.math.*
+ import androidx.activity.BackEventCompat
+ import androidx.activity.compose.PredictiveBackHandler
+ import androidx.compose.animation.AnimatedContent
+@@ -29,14 +38,29 @@
+ import androidx.compose.runtime.key
+ import androidx.compose.runtime.mutableIntStateOf
+ import androidx.compose.ui.Modifier
++import androidx.compose.ui.geometry.Offset
++import androidx.compose.ui.input.pointer.util.VelocityTracker
+ import androidx.compose.ui.graphics.Color
+ import androidx.compose.ui.graphics.graphicsLayer
+ import androidx.compose.ui.platform.LocalDensity
+ import androidx.compose.ui.platform.LocalLayoutDirection
+ import androidx.compose.ui.unit.LayoutDirection
+ import androidx.compose.ui.unit.dp
++import kotlinx.coroutines.coroutineScope
++import kotlinx.coroutines.isActive
+ import kotlinx.coroutines.launch
+ import kotlin.coroutines.cancellation.CancellationException
++
++// A capture can supply the device window geometry when running in a rectangular test window.
++internal val LocalPageWindowRadius = staticCompositionLocalOf<Dp?> { null }
++internal val LocalPageRefreshRate = staticCompositionLocalOf<Float?> { null }
++
++private fun verticalBackOffset(delta: Float, height: Float, pull: Float, margin: Float): Float {
++    if (height <= 0f) return 0f
++    val fraction = (abs(delta) / (height / 2f)).coerceAtMost(1f)
++    val decelerated = fraction * (2f - fraction)
++    return sign(delta) * max(0f, height * .075f * pull - margin) * decelerated
++}
+
+ /**
+  * Where every owner app moves between places, as Google's apps do (one answer, built once).
+@@ -46,9 +70,8 @@
+  *
+  * - Pages move on the shared axis (X): the page you leave fades in place while the next one slides in from
+  *   the end and fades in; going back is the same in reverse.
+- * - Predictive Back, as Android's back-to-previous: while the gesture is held the page shrinks to 90 % with rounded corners and follows
+- *   the finger, the page before it already sits under a light shade. Letting go finishes it (shrinks further, fades); pulling back
+- *   springs it home. The root is not handled here: the activity's own Back leaves the app.
++ * - During predictive Back the previous page is visible under a scrim. On commit both pages
++ *   follow the Shell transition. The system handles Back from the root.
+  * - Each place keeps its own saved state (scroll, open sections) while it is out of sight, so Back returns to it as it was left.
+  *
+  * Pages drawn here get [LocalBackHost] true (this host handles Back) and [LocalPageEnter] none (the host moves them). The root gets
+@@ -71,6 +94,24 @@
+     }
+     val drag = remember { Animatable(0f) }
+     val lift = remember { Animatable(0f) }
++    val gestureCurve = remember { PathInterpolator(.1f, .1f, 0f, 1f) }
++    val positionCurve = remember { PathInterpolator(Path().apply {
++        moveTo(0f, 0f)
++        cubicTo(.05f, 0f, .133333f, .06f, .166666f, .4f)
++        cubicTo(.208333f, .82f, .25f, 1f, 1f, 1f)
++    }) }
++    var easedTime by remember { mutableStateOf(0f) }
++    var launchSpeed by remember { mutableStateOf(0f) }
++    var flingScale by remember { mutableStateOf(1f) }
++    val view = LocalView.current
++    val captureRefreshRate = LocalPageRefreshRate.current
++    val insets = view.rootWindowInsets
++    val captureRadius = LocalPageWindowRadius.current
++    val pixels = LocalDensity.current
++    val radiusPx = captureRadius?.let { with(pixels) { it.toPx() } } ?: listOf(RoundedCorner.POSITION_TOP_LEFT, RoundedCorner.POSITION_TOP_RIGHT,
++        RoundedCorner.POSITION_BOTTOM_LEFT, RoundedCorner.POSITION_BOTTOM_RIGHT)
++        .maxOf { insets?.getRoundedCorner(it)?.radius ?: 0 }.toFloat()
++    val scrim = if (LocalFamilyDark.current) .8f else .2f
+     var fromRight by remember { mutableStateOf(false) }
+     var committedFrom by remember { mutableStateOf<K?>(null) }
+     var navigationGeneration by remember { mutableIntStateOf(0) }
+@@ -81,16 +122,56 @@
+     val still = decorationOff
+     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+     PredictiveBackHandler(enabled = current != null) { events ->
++        val tracker = VelocityTracker()
++        launchSpeed = 0f
++        var lastVsync = 0L
+         var startY = Float.NaN
+         try {
+-            events.collect { e ->
+-                fromRight = e.swipeEdge == BackEventCompat.EDGE_RIGHT
+-                if (startY.isNaN()) startY = e.touchY
+-                lift.snapTo(e.touchY - startY)
+-                drag.snapTo(if (still) 0f else e.progress)
+-            }
+-            // Committed: finish the shrink and fade, then show the page before it without a slide of its own.
+-            if (!still && drag.value > 0f) drag.animateTo(1.35f, tween(FamilyMotion.backCommit, easing = FamilyMotion.accelerate))
++            coroutineScope {
++                val clock = launch {
++                    while (isActive) withFrameNanos { lastVsync = it }
++                }
++                try {
++                    events.collect { e ->
++                        fromRight = e.swipeEdge == BackEventCompat.EDGE_RIGHT
++                        if (startY.isNaN()) startY = e.touchY
++                        lift.snapTo(e.touchY - startY)
++                        val pull = gestureCurve.getInterpolation(e.progress.coerceIn(0f, 1f))
++                        val time = e.frameTimeMillis.takeIf { it > 0 } ?: SystemClock.uptimeMillis()
++                        tracker.addPosition(time, Offset(pull, 0f))
++                        drag.snapTo(if (still) 0f else pull)
++                    }
++                } finally {
++                    clock.cancel()
++                }
++            }
++            if (!still && drag.value > 0f) {
++                val minimum = if (drag.value < .1f) 120f else 0f
++                val speed = (tracker.calculateVelocity().x * 30f).coerceIn(minimum, 1000f)
++                launchSpeed = speed
++                // Shell primes SpringAnimation at the previous vsync; ValueAnimator
++                // starts on the following display pulse. They share the frame clock.
++                val hz = (captureRefreshRate ?: view.display?.refreshRate)?.takeIf { it > 0f } ?: 60f
++                val period = (1_000_000_000.0 / hz).roundToLong()
++                var springStart = lastVsync
++                var atRest = false
++                do {
++                    val now = withFrameNanos { it }
++                    if (springStart == 0L) springStart = now - period
++                    val seconds = (now - springStart) / 1_000_000_000.0
++                    val t = ((now - springStart - period) / 450_000_000.0).coerceIn(0.0, 1.0)
++                    easedTime = ((1.0 - cos(PI * t)) / 2.0).toFloat()
++                    if (!atRest) {
++                        val decay = .75 * sqrt(200.0)
++                        val frequency = sqrt(200.0 - decay * decay)
++                        val envelope = -speed * exp(-decay * seconds)
++                        val d = envelope * sin(frequency * seconds) / frequency
++                        val v = envelope * cos(frequency * seconds) - decay * d
++                        atRest = abs(d) < .75 && abs(v) < 46.875
++                        flingScale = if (atRest) 1f else min(1f, (1.0 + d / 100.0).toFloat())
++                    }
++                } while (t < 1.0)
++            }
+             // Start a settled transition at the destination. Reusing the old transition could
+             // draw the outgoing child for one frame after the parent was already visible.
+             committedFrom = current
+@@ -98,6 +179,8 @@
+             navigationGeneration++
+         } catch (c: CancellationException) {
+             kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
++                easedTime = 0f
++                flingScale = 1f
+                 launch { drag.animateTo(0f, FamilyMotion.backCancel) }
+                 launch { lift.animateTo(0f, FamilyMotion.backCancel) }
+             }
+@@ -109,6 +192,8 @@
+         if (arrived) {
+             drag.snapTo(0f)
+             lift.snapTo(0f)
++            easedTime = 0f
++            flingScale = 1f
+             committedFrom = null
+         }
+     }
+@@ -117,33 +202,49 @@
+     val peeking = !arrived && drag.value > 0f && navigation.currentState == current && !navigation.isRunning
+     val slide = with(density) { FamilyMotion.pageOffset.roundToPx() }
+     val margin = with(density) { 8.dp.toPx() }
+-    val maxLift = with(density) { 40.dp.toPx() }
+     Box(modifier.fillMaxSize().background(Surfaces.page)) {
+         CompositionLocalProvider(LocalPageEnter provides PageEnter.NONE) {
+             // Under the page being pulled away: the one Back leads to.
+             if (peeking) Box(Modifier.fillMaxSize()) {
+-                probe?.observe("under:" + (backFrom(current) ?: "root")) {
+-                    mapOf("opacity" to 1f, "offsetXdp" to 0f, "offsetYdp" to 0f, "scale" to 1f,
+-                        "shadeOpacity" to 0.16f * (1f - drag.value.coerceIn(0f, 1f)))
+-                }
+-                pageFor(backFrom(current))
+-                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.16f * (1f - drag.value.coerceIn(0f, 1f)))))
++                val under = if (probe == null) null else remember { mutableMapOf<String, Number>() }
++                probe?.observe("under:" + (backFrom(current) ?: "root")) { under!!.toMap() }
++                Box(Modifier.fillMaxSize().graphicsLayer {
++                    val travel = positionCurve.getInterpolation(easedTime)
++                    val initial = min(.95f, (1f - 2f * radiusPx / size.height).coerceAtLeast(0f))
++                    val startScale = initial * (1f - .15f * drag.value)
++                    scaleX = (startScale + (1f - startScale) * travel) * flingScale
++                    scaleY = scaleX
++                    translationX = -max(96.dp.toPx(), size.width * initial * .15f) * (1f - travel)
++                    shape = RoundedCornerShape(with(density) { radiusPx.toDp() })
++                    clip = radiusPx > 0f
++                    translationY = verticalBackOffset(lift.value, size.height, drag.value, margin) * (1f - travel)
++                    under?.put("offsetYdp", translationY / density.density)
++                    under?.put("scale", scaleX)
++                    under?.put("offsetXdp", translationX / density.density)
++                    under?.put("shadeOpacity", scrim * (1f - easedTime))
++                    under?.put("opacity", 1f)
++                }) { pageFor(backFrom(current)) }
++                Box(Modifier.fillMaxSize().graphicsLayer { alpha = scrim * (1f - easedTime) }
++                    .background(Color.Black))
+             }
+             Box(Modifier.fillMaxSize().graphicsLayer {
+-                val p = if (arrived) 0f else drag.value.coerceAtLeast(0f)
+-                val pull = p.coerceAtMost(1f)
+-                val k = 1f - 0.1f * pull - (if (p > 1f) 0.2f * (p - 1f) else 0f)
+-                scaleX = k; scaleY = k
+-                // The scaled page leaves a gap at the edge it was pulled from, less the margin Android keeps.
+-                val room = (size.width * (1f - k) / 2f - margin).coerceAtLeast(0f)
+-                translationX = pull * room * (if (fromRight) -1f else 1f)
+-                translationY = (lift.value / maxLift).coerceIn(-1f, 1f) * (size.height / 20f) * pull
+-                alpha = if (p > 1f) (1f - (p - 1f) / 0.35f).coerceIn(0f, 1f) else 1f
+-                val corner = with(density) { (28.dp.toPx() * pull).toDp() }
++                val pull = if (arrived) 0f else drag.value.coerceIn(0f, 1f)
++                val travel = if (arrived) 0f else positionCurve.getInterpolation(easedTime)
++                val startScale = 1f - .15f * pull
++                scaleX = (startScale + (1f - startScale) * travel) * flingScale
++                scaleY = scaleX
++                val startX = if (fromRight) 0f else pull * (size.width * .075f - margin)
++                val targetX = startX + size.width * (1f - startScale) / 2f + 96.dp.toPx()
++                translationX = startX + (targetX - startX) * travel
++                translationY = verticalBackOffset(lift.value, size.height, pull, margin) * (1f - travel)
++                alpha = if (arrived) 1f else (1f - 5f * easedTime).coerceAtLeast(0f)
++                val corner = with(density) { radiusPx.toDp() }
+                 shape = RoundedCornerShape(corner)
+                 clip = pull > 0f
+                 if (layer != null) {
+-                    layer["progress"] = p
++                    layer["launchSpeed"] = launchSpeed
++                    layer["windowRadiusDp"] = radiusPx / density.density
++                    layer["progress"] = pull
+                     layer["scale"] = scaleX
+                     layer["offsetXdp"] = translationX / density.density
+                     layer["offsetYdp"] = translationY / density.density
+--- a/family/src/test/kotlin/ua/olex/family/TransitionFilmTest.kt
++++ b/family/src/test/kotlin/ua/olex/family/TransitionFilmTest.kt
+@@ -16,6 +16,7 @@
+ import androidx.compose.ui.graphics.toArgb
+ import androidx.compose.ui.platform.testTag
+ import androidx.compose.ui.test.junit4.createAndroidComposeRule
++import androidx.compose.ui.test.onRoot
+ import androidx.compose.ui.test.onNodeWithText
+ import androidx.compose.ui.semantics.SemanticsActions
+ import androidx.compose.ui.unit.dp
+@@ -75,40 +76,108 @@
+     @Test fun tabPage() = tabs("page")
+     @Test fun tabBar() = tabs("bar")
+
+-    private fun navigate(name: String) {
+-        val predictive = name.startsWith("predictive-")
++    @Test @Config(qualifiers = "w448dp-h997dp-mdpi")
++    fun pixelB1() = navigate("pixel-b1", listOf(80L to 0.000000f, 87L to 0.000000f, 96L to 0.001880f, 104L to 0.009801f))
++    @Test @Config(qualifiers = "w448dp-h997dp-mdpi")
++    fun pixelB2() = navigate("pixel-b2", listOf(29L to 0.000000f, 37L to 0.000000f, 46L to 0.000652f, 54L to 0.005572f, 62L to 0.012634f, 71L to 0.022477f, 79L to 0.032258f, 87L to 0.043430f, 96L to 0.055396f, 104L to 0.067940f))
++
++    @Test @Config(qualifiers = "w448dp-h997dp-mdpi")
++    fun pixelFullHoldLeft() = checkFullHold(BackEventCompat.EDGE_LEFT, .8511f, 25.32f, 1f)
++
++    @Test @Config(qualifiers = "w448dp-h997dp-mdpi")
++    fun pixelFullHoldRight() = checkFullHold(BackEventCompat.EDGE_RIGHT, .8509f, -.10f, -1f)
++
++    private fun checkFullHold(edge: Int, measuredScale: Float, measuredX: Float, direction: Float) {
++        var popped = false
++        scene {
++            CompositionLocalProvider(LocalPageWindowRadius provides 49.25.dp) {
++                PageHost("Child", { null }, { 1 }, { popped = true }) { Text(it ?: "Root") }
++            }
++        }
++        val dispatcher = compose.activity.onBackPressedDispatcher
++        compose.runOnUiThread {
++            val start = BackEventCompat(0f, 500f, 0f, edge, 16L)
++            dispatcher.dispatchOnBackStarted(start)
++            dispatcher.dispatchOnBackProgressed(start)
++        }
++        compose.mainClock.advanceTimeByFrame()
++        fun progress(y: Float, time: Long) {
++            compose.runOnUiThread {
++                dispatcher.dispatchOnBackProgressed(BackEventCompat(224f, y, 1f, edge, time))
++            }
++            compose.mainClock.advanceTimeBy(48)
++        }
++        progress(500f, 32L)
++        val hold = compose.runOnIdle { probe.read().getJSONObject("foreground") }
++        check(kotlin.math.abs(hold.getDouble("scale") - measuredScale) * 448 <= 1)
++        check(kotlin.math.abs(hold.getDouble("offsetXdp") - measuredX) <= 1)
++        check(hold.getDouble("offsetYdp") == 0.0)
++        check(kotlin.math.abs(hold.getDouble("cornerDp") - 49.25) < .01)
++        // Source control: at half a screen of vertical drag, both layers stop at the 8 dp margin.
++        progress(500f + direction * 600f, 80L)
++        val height = compose.onRoot().fetchSemanticsNode().boundsInRoot.height
++        val expectedY = direction * (height * .075 - 8)
++        val layers = compose.runOnIdle { probe.read() }
++        for (key in listOf("foreground", "under:root")) {
++            check(kotlin.math.abs(layers.getJSONObject(key).getDouble("offsetYdp") - expectedY) < 1)
++        }
++        compose.runOnUiThread { dispatcher.dispatchOnBackCancelled() }
++        compose.mainClock.advanceTimeBy(1200)
++        val settled = compose.runOnIdle { probe.read() }
++        check(!popped && !settled.has("under:root"))
++        check(settled.getJSONObject("foreground").getDouble("scale") == 1.0)
++    }
++
++    private fun navigate(name: String, phone: List<Pair<Long, Float>>? = null) {
++        val predictive = phone != null || name.startsWith("predictive-")
++        val edge = if (phone != null) BackEventCompat.EDGE_RIGHT else BackEventCompat.EDGE_LEFT
+         var finger = 0f
+         var released = false
+         var route by mutableStateOf(if (name == "page-forward") null else "Child")
+         scene {
+             if (predictive) probe.observe("gesture") { mapOf("input" to finger, "released" to if (released) 1 else 0) }
+-            PageHost(route, { null }, { if (it == null) 0 else 1 }, { route = null }) { key ->
+-                Column(Modifier.fillMaxSize().background(Surfaces.page).padding(16.dp)) {
+-                    Text(key ?: "Home", style = MaterialTheme.typography.titleLarge)
+-                    SwitchRow(RowPlace.Alone, key ?: "Root setting", "Allow notifications", key != null) {}
+-                    SwitchRow(RowPlace.Alone, if (key == null) "Sound" else "Vibration", "Use system settings", key == null) {}
+-                    SwitchRow(RowPlace.Alone, if (key == null) "Appearance" else "Dark theme", null, key != null) {}
++            CompositionLocalProvider(
++                LocalPageWindowRadius provides (if (phone != null) 49.25.dp else null),
++                LocalPageRefreshRate provides (if (phone != null) 120f else null),
++            ) {
++                PageHost(route, { null }, { if (it == null) 0 else 1 }, { route = null }) { key ->
++                    Column(Modifier.fillMaxSize().background(Surfaces.page).padding(16.dp)) {
++                        Text(key ?: "Home", style = MaterialTheme.typography.titleLarge)
++                        SwitchRow(RowPlace.Alone, key ?: "Root setting", "Allow notifications", key != null) {}
++                        SwitchRow(RowPlace.Alone, if (key == null) "Sound" else "Vibration", "Use system settings", key == null) {}
++                        SwitchRow(RowPlace.Alone, if (key == null) "Appearance" else "Dark theme", null, key != null) {}
++                    }
+                 }
+             }
+         }
+         val dispatcher = compose.activity.onBackPressedDispatcher
+         val release: (Long) -> Unit = { time ->
+-            if (predictive && time in 16L..304L) compose.runOnUiThread {
++            if (phone != null) {
++                for ((sampleTime, progress) in phone) {
++                    if (sampleTime <= time - 16 || sampleTime > time) continue
++                    compose.runOnUiThread {
++                        finger = progress
++                        val event = BackEventCompat(180f * progress, 80f, progress, edge, sampleTime)
++                        if (sampleTime == phone.first().first) dispatcher.dispatchOnBackStarted(event)
++                        dispatcher.dispatchOnBackProgressed(event)
++                    }
++                }
++            } else if (predictive && time in 16L..304L) compose.runOnUiThread {
+                 finger = time / 304f
+-                dispatcher.dispatchOnBackProgressed(BackEventCompat(180f * finger, 80f, finger, BackEventCompat.EDGE_LEFT))
+-            }
+-            if (predictive && time == 384L) compose.runOnUiThread {
++                dispatcher.dispatchOnBackProgressed(BackEventCompat(180f * finger, 80f, finger, edge, time))
++            }
++            if (predictive && time == (if (phone != null) 112L else 384L)) compose.runOnUiThread {
+                 released = true
+                 if (name.endsWith("cancel")) dispatcher.dispatchOnBackCancelled() else dispatcher.onBackPressed()
+             }
+         }
+-        compose.film(FilmSpec(name, "move", if (predictive) 864 else 512, pageColor, overshoot = name.endsWith("cancel"), holds = if (predictive) listOf(320 to 400) else emptyList()), probe, release) {
++        compose.film(FilmSpec(name, "move", if (predictive) 864 else 512, pageColor, overshoot = name.endsWith("cancel"), holds = if (phone != null) emptyList() else if (predictive) listOf(320 to 400) else emptyList()), probe, release) {
+             compose.runOnUiThread {
+-                if (predictive) dispatcher.dispatchOnBackStarted(BackEventCompat(0f, 80f, 0f, BackEventCompat.EDGE_LEFT))
+-                else route = if (name == "page-forward") "Child" else null
+-            }
+-        }
+-        check((route == null) == (name == "page-back" || name.endsWith("commit")))
++                if (!predictive) route = if (name == "page-forward") "Child" else null
++                else if (phone == null) dispatcher.dispatchOnBackStarted(BackEventCompat(0f, 80f, 0f, edge))
++            }
++        }
++        check((route == null) == (name == "page-back" || (name.endsWith("commit") || phone != null)))
+     }
+
+     @Test fun pageForward() = navigate("page-forward")

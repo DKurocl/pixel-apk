@@ -1,0 +1,35 @@
+{
+  "Google Calculator": {
+    "first_visible_s": 12.977567,
+    "samples": 57,
+    "rest_width_px": 588,
+    "rest_height_px": 780,
+    "peak_width_minus_rest_px": 0,
+    "peak_height_minus_rest_px": 0,
+    "surface_gray_delta": 25.0,
+    "first_visible_width_px": 338,
+    "first_visible_height_px": 85
+  },
+  "Design Lab": {
+    "first_visible_s": 2.121,
+    "samples": 16,
+    "rest_width_px": 588,
+    "rest_height_px": 768,
+    "peak_width_minus_rest_px": 11,
+    "peak_height_minus_rest_px": 14,
+    "surface_gray_delta": 13.0,
+    "first_visible_width_px": 505,
+    "first_visible_height_px": 659
+  },
+  "Design Lab corrected": {
+    "first_visible_s": 2.136,
+    "samples": 18,
+    "rest_width_px": 588,
+    "rest_height_px": 780,
+    "peak_width_minus_rest_px": 0,
+    "peak_height_minus_rest_px": 0,
+    "surface_gray_delta": 25.0,
+    "first_visible_width_px": 410,
+    "first_visible_height_px": 233
+  }
+}

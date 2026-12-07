@@ -82,3 +82,12 @@ Use [comparison.md](references/comparison.md) to route specialist AGP, Glance an
 
 Read references/build.md for pins/delivery, references/design.md for UI, references/system-apis.md for feature contracts and references/quality.md for gates/trial scenarios. Use assets/template-monorepo and scripts as scaffolding, never as evidence of compilation.
 
+
+## Performance gates
+
+Use references/libraries.md and checkRuntimeLibraries for direct runtime dependencies. Document exceptions per app in DECISIONS.md.
+Run the generated performance workflow for startup and frame P95 versus main (+15% inferred ceiling), plus CI-generated Baseline Profile journeys.
+Read Compose reports and ScrollCostTest for unstable parameters and retained rows/bar. Size artwork at decode time and key repeated list content.
+Measure the unsigned R8 release with apk_cost.py; its budget derives from Design Lab. Keep locale resources restricted to English and Ukrainian.
+Audit forced idle with idle_cost.py and the app SPEC. Only a fixed physical day supplies battery evidence.
+Use references/quality.md and phone_frames.py for the physical Pixel smoothness gate; preserve the refresh-rate trace.

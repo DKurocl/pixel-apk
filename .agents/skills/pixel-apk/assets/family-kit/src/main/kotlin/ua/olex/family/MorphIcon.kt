@@ -36,14 +36,14 @@ class PartPose {
     fun reset(cx: Float = 480f, cy: Float = -480f) { px = cx; py = cy; dx = 0f; dy = 0f; rotation = 0f; sx = 1f; sy = 1f; axis = 0f }
 
     /** The 2x3 affine matrix (a b c d e f) of this pose: x' = a x + c y + e, y' = b x + d y + f. */
-    fun matrix(m: FloatArray) {
+    fun matrix(m: FloatArray, offset: Int = 0) {
         val r = rotation * (PI.toFloat() / 180f); val q = axis * (PI.toFloat() / 180f)
         val cr = cos(r); val sr = sin(r); val cq = cos(q); val sq = sin(q)
         val b11 = sx * cq * cq + sy * sq * sq; val b12 = (sx - sy) * cq * sq; val b22 = sx * sq * sq + sy * cq * cq
         val a = cr * b11 - sr * b12; val c = cr * b12 - sr * b22
         val b = sr * b11 + cr * b12; val d = sr * b12 + cr * b22
-        m[0] = a; m[1] = b; m[2] = c; m[3] = d
-        m[4] = px + dx - (a * px + c * py); m[5] = py + dy - (b * px + d * py)
+        m[offset + 0] = a; m[offset + 1] = b; m[offset + 2] = c; m[offset + 3] = d
+        m[offset + 4] = px + dx - (a * px + c * py); m[offset + 5] = py + dy - (b * px + d * py)
     }
 }
 
@@ -101,10 +101,10 @@ class MorphIcon(val name: String, val contours: List<GlyphContour>, val on: Part
         contours.indices.forEach { i ->
             pose.reset(centres[i].first, centres[i].second)
             if (t > 0f && t < 1f) fn(i, t, pose)
-            pose.matrix(scratch); System.arraycopy(scratch, 0, out, i * 6, 6)
+            pose.matrix(out, i * 6)
         }
     }
-    private val scratch = FloatArray(6)
+
 }
 
 /** The bar's icons: outline and filled masters of each Material Symbol, and a move for the few whose object does something. */

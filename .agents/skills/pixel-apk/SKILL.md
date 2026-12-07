@@ -1,6 +1,6 @@
 ---
 name: pixel-apk
-description: Build, test, sign and deliver private Android utilities and multi-screen Pixel apps for Oleksandr's Pixel using Kotlin, Compose Material 3 Expressive, a shared owner key and Obtainium. Use for personal Android utilities, Quick Settings tiles, widgets, alarms, Bluetooth accessories and VPN apps, or reviews against the Pixel design reference. Support Codex and Claude, GitHub Actions first, cloud second and Windows CLI third.
+description: Build, test, sign and deliver private Android utilities and multi-screen Pixel apps for Pixel devices using Kotlin, Compose Material 3 Expressive, a shared owner key and Obtainium. Use for personal Android utilities, Quick Settings tiles, widgets, alarms, Bluetooth accessories and VPN apps, or reviews against the Pixel design reference. Support Codex and Claude, GitHub Actions first, cloud second and Windows CLI third.
 ---
 
 # Pixel APK

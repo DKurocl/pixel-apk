@@ -1,6 +1,21 @@
 # Lossless screenshot phase
 
-S0 released at v1.0.0. S1 measured PNG contours and flat fills. S2 through S7 pending. Baseline: [polish scorecard](../kit-polish/SCORECARD.md).
+S0 released at v1.0.0. This table records what the original images establish and the evidence still carried from the [polish scorecard](../kit-polish/SCORECARD.md). No new subjective score was collected.
+
+| Row | Current evidence | Source |
+| --- | --- | --- |
+| 1. Spacing | Measured 35 flat regions across Settings, Calculator and all four supplied Clock tabs. Display first row 72 dp, root row 74 dp, search fill 70 dp tall. Complete screen matching is open. | PNG replaces covered video stills. |
+| 2. Shapes | Calculator menu inferred radius 28.83 dp; kit 24 to 28 dp. Timer and Settings group retain their 28 and 20 dp tokens. Sheet edge fit is unresolved. | PNG connected contours; some legacy contours remain video. |
+| 3. Type | Eleven fits using the bundled font. Body baseline pitch calculated as 20 dp. No unique Android weight or tracking value established. | PNG ink bounds and pitch; historical video reads remain identified. |
+| 4. Colour | Twenty original light roles sampled. Six role checks on render. Dark instrument colours also have physical samples. Black scrim models 0.60 and 0.32. | PNG replaces synthetic light target and covered dark stills. |
+| 5. Bar timing | Prior motion-start width result 12/12; first-visible origin 6/12. Pill delay 32 ms versus recorded 26 ms. | Video and CI films. |
+| 6. Animated icons | Timing remains from film. Bedtime endpoints unresolved. | Video. |
+| 7. Pages and Back | Prior fixed-time Back 64/123, within fitted frames 123/123. Prior page-open matched six opacity and six offset samples. | Video and CI films. |
+| 8. Controls | Seven comparison sheets render shared components in both themes. Partial geometry and colour coverage; press pairs do not establish one universal opacity. | PNG for stationary switch, dialog, menu, snackbar, editor, picker and swipe background. Dynamics remain video. |
+| 9. Clean frames | Timestamped motion review retained. New system theme emulator gate checks both transitions, draft, scroll position and every encoded frame. | Generated films. |
+| 10. Blind pairing | Last two historical rounds 7/10. No new trial requested or run. | Prior owner trial. |
+
+The skill release is gated on both workflows for the final branch commit. See the live-theme-films and scaffold-gallery artifacts for the emulator frame counts and comparison sheets.
 
 ## Known gaps
 
@@ -15,3 +30,7 @@ S4: observed press pairs fit different candidate alpha values. One pair cannot u
 S5: fourteen actual component renders (seven parts in two themes) and seven comparison sheets. The picker uses the Material dial, the edit sheet exposes Delete/Save, and the swipe sheet captures the actual delete background. The fixtures use synthetic labels and sample palette roles. A per-contour gate covering every size, radius and channel is missing. The editor example covers three rows rather than the complete physical alarm editor; the static swipe specimen does not measure a finger trajectory.
 
 S6: Design Lab assembled locally. Headless emulator acceptance runs in Scaffold gallery. The film detector observes encoded frames; refreshes omitted by Android screenrecord cannot be certified.
+
+## Later
+
+Translate floating three-item bar; no implementation or palette extraction in this phase.

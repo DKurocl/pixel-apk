@@ -25,7 +25,12 @@
       21.75
     ],
     "threshold_extent_spread_px": 0,
-    "source": "video"
+    "source": "video",
+    "png_measurement": {
+      "file": "lossless-type.json",
+      "role": "page title",
+      "shot": 3
+    }
   },
   {
     "role": "section",
@@ -53,7 +58,12 @@
       13.5
     ],
     "threshold_extent_spread_px": 1,
-    "source": "video"
+    "source": "video",
+    "png_measurement": {
+      "file": "lossless-type.json",
+      "role": "section",
+      "shot": 3
+    }
   },
   {
     "role": "row title",
@@ -81,7 +91,12 @@
       16.0
     ],
     "threshold_extent_spread_px": 0,
-    "source": "video"
+    "source": "video",
+    "png_measurement": {
+      "file": "lossless-type.json",
+      "role": "row title",
+      "shot": 3
+    }
   },
   {
     "role": "summary",
@@ -109,7 +124,12 @@
       14.0
     ],
     "threshold_extent_spread_px": 0,
-    "source": "video"
+    "source": "video",
+    "png_measurement": {
+      "file": "lossless-type.json",
+      "role": "summary",
+      "shot": 3
+    }
   },
   {
     "role": "bar label",
@@ -137,6 +157,11 @@
       11.0
     ],
     "threshold_extent_spread_px": 1,
-    "source": "video"
+    "source": "video",
+    "png_measurement": {
+      "file": "lossless-type.json",
+      "role": "bar label",
+      "shot": 18
+    }
   }
 ]

@@ -94,6 +94,7 @@ jobs:
           "$RUNNER_TEMP/gallery-tools/bin/python" .agents/skills/pixel-apk/scripts/flicker_scan.py polish "$film" "$icons" --json "$film/polish.json" || rc=$?
           if [ "$rc" -gt 1 ]; then exit "$rc"; fi
           if [ "$rc" -eq 1 ]; then echo "::warning::Polish scorecard row 9 has observed violations; inspect polish.json"; fi
+          python3 tests/check_polish_review.py "$film/polish.json" docs/restyle/kit-polish/reviewed-frames.json
           appfilm="$RUNNER_TEMP/sample/apps/counter/build/reports/app-tab-film"
           "$RUNNER_TEMP/gallery-tools/bin/python" .agents/skills/pixel-apk/scripts/app_bar.py "$appfilm" --json "$film/phone-tables/app-bar.json"
           "$RUNNER_TEMP/gallery-tools/bin/python" tests/compare_pixel_type.py "$RUNNER_TEMP/sample/apps/lab/build/reports/lab/pixel-parts" .agents/skills/pixel-apk/references/pixel-text.json "$film/phone-tables/type.json"

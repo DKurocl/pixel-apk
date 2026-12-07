@@ -5,3 +5,5 @@ S0. PR 2 merged into main after Check skill and Scaffold gallery passed. Publish
 S1. Measured 35 PNG parts, exact flat colours and connected bounds. Calculator menu corner changed from 24 dp to 28 dp (flat-interior fit 28.83 dp). Timer card 28 dp and Display group 20 dp confirmed. No private raster committed.
 
 S2. Eleven public text roles fitted on lossless screenshots with the shipped variable font. The first three body lines have 60 px baseline pitch (computed 20 dp). Numeric PNG fits distinguish observed bounds and inferred font settings.
+
+S3. Measured 20 light roles including the switch glyphs, outline and back ink. Replaced the light palette fixture with the observed palette. All overlapping flat colours agree with the supplied first pass to one level.

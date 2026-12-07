@@ -522,3 +522,7 @@ Measured from Settings 203119, the return from 1 to 90 percent takes 117, 125 an
 ## 46. Calculator overflow reveal
 
 Measured with a 3 px/dp connected surface contour on the original Pixel recording. After the first visible geometry sample the panel reaches 588 x 780 px in 201 ms. The largest width and height equal the settled dimensions. The paired default Expressive popup overshot by 11 and 14 px. The kit uses bounded interpolation of the measured width and height and a 204 ms linear timeline. The brief entry gain and 100 ms reverse are inferred. The Material anchor determines the pivot and popup placement.
+
+## 47. Settings page open displacement
+
+Measured from settings-open.txt using two independent shifted reference images and their foreground contribution. Compare both X coordinates at the same six reliable PTS after the half-alpha crossing. Computed correction to Android 17 horizontal travel: residual knots in dp every 16 ms between 32 and 144 ms, zero outside that interval. The same correction drives both layers. These coefficients are fitted to this recording; opacity and reverse retain the platform clock.

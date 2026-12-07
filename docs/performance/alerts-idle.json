@@ -1,0 +1,10 @@
+{
+  "measured_seconds": 600.4457479000012,
+  "computed_events": [
+    {
+      "kind": "network",
+      "record": "ua.olex.alerts rxBytes=0 rxPackets=0 txBytes=80 txPackets=2",
+      "allowed": false
+    }
+  ]
+}

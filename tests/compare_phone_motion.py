@@ -97,12 +97,16 @@ def snackbar(film,phone,out):
     final=luma(folder/"after.png");bg=float(np.median(final[:3,:]))
     def geometry(im):
         middle=im.shape[0]//2
-        row=im[middle];surface=np.percentile(row,80)
-        if surface-bg<3:return 0,0
-        xs=np.flatnonzero(row>bg+(surface-bg)*.5)
+        row=im[middle]
+        # The centre of this one-label snackbar is uninterrupted panel fill.
+        centre=len(row)//2
+        surface=float(np.median(row[centre-3:centre+4]))
+        if abs(surface-bg)<3:return 0,0
+        xs=np.flatnonzero((row-bg)/(surface-bg)>.5)
         region=im[middle-18:middle+20,int(xs[0]+.035*len(row)):int(xs[0]+.21*len(row))]
-        dark=np.min(region)
-        return float(xs[-1]-xs[0]+1),float(surface-dark)
+        # Measure glyph contrast for either ink polarity, relative to its fill.
+        ink_contrast=np.max(np.abs(np.percentile(region,[1,99])-surface))
+        return float(xs[-1]-xs[0]+1),float(ink_contrast)
     w0,c0=geometry(final)
     if min(w0,c0)<=0:raise ValueError("Snackbar text/surface missing")
     v=np.array([geometry(luma(folder/f"{r['index']:04}.png")) for r in fr])

@@ -35,8 +35,11 @@ def main(package,spec,out):
     time.sleep(2)
     shell("input","swipe","300","800","300","350","250")
     shell("input","keyevent","KEYCODE_HOME")
+    enabled = shell("dumpsys","deviceidle","enabled","deep") == "1"
     shell("dumpsys","battery","unplug")
     try:
+        if not enabled: shell("dumpsys","deviceidle","enable","deep")
+        shell("input","keyevent","KEYCODE_SLEEP")
         shell("dumpsys","deviceidle","force-idle")
         if shell("dumpsys","deviceidle","get","deep")!="IDLE": raise ValueError("Doze not active")
         start=time.monotonic()
@@ -60,7 +63,9 @@ def main(package,spec,out):
         if any(not e["allowed"] for e in events): raise SystemExit("Undeclared background evidence; see result.json")
     finally:
         shell("dumpsys","deviceidle","unforce")
+        if not enabled: shell("dumpsys","deviceidle","disable","deep")
         shell("dumpsys","battery","reset")
+        shell("input","keyevent","KEYCODE_WAKEUP")
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()

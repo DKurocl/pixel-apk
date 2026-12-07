@@ -5,3 +5,5 @@ P3. Zero recompositions is the inferred scroll budget pending execution. Compile
 P5. Kernel socket snapshots cannot exclude short-lived connections. Endpoint UID lines do not resolve all nested netstats buckets or historic wake locks; emulator results are not drain measurements.
 
 P6. Phone only. ADB listed an emulator and no connected physical Pixel. No phone smoothness or battery figure.
+
+P7. Alerts remains over budget. No new measured Alerts macrobenchmark result or baseline profile yet. Device-mode-specific allowances require review; a single default-mode run cannot characterize Live and Saver.

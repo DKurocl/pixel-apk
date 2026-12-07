@@ -70,6 +70,22 @@ internal object FamilyMotion {
     }) }
     // motion: MM-04 platform motion-sources.md#7
     val activityEasing = androidx.compose.animation.core.Easing { fraction -> positionCurve.getInterpolation(fraction) }
+    // Add only the fitted displacement residual to the Android open curve. The
+    // coefficients cover 32..144 ms of travel and return smoothly to zero.
+    // motion: MM-04 fit motion-sources.md#47
+    private val openCorrectionDp = floatArrayOf(0f,2f,3.667f,6.333f,3f,1.333f,1f,0f)
+    // motion: MM-04 fit motion-sources.md#47
+    val openPosition = androidx.compose.animation.core.Easing { t ->
+        // motion: MM-04 fit motion-sources.md#47
+        val x = ((t * activityTravel - 32f) / 16f).coerceIn(0f, openCorrectionDp.lastIndex.toFloat())
+        // motion: MM-04 fit motion-sources.md#47
+        val i = x.toInt().coerceAtMost(openCorrectionDp.lastIndex - 1)
+        // motion: MM-04 fit motion-sources.md#47
+        val u = x - i
+        // motion: MM-04 fit motion-sources.md#47
+        val d = openCorrectionDp[i] + (openCorrectionDp[i+1] - openCorrectionDp[i]) * u*u*(3f-2f*u)
+        (positionCurve.getInterpolation(t) + d / activityOffset.value).coerceIn(0f, 1f)
+    }
     // motion: MM-06 platform motion-sources.md#12
     const val commitStiffness = 200.0
     // motion: MM-06 platform motion-sources.md#12

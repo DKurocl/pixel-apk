@@ -253,7 +253,7 @@ fun <K : Any> PageHost(
                         if (still || depth(targetState) == depth(initialState)) EnterTransition.None togetherWith ExitTransition.None
                         else {
                             val distance = if (forward) sign * slide else -sign * slide
-                            val travel = tween<androidx.compose.ui.unit.IntOffset>(FamilyMotion.activityTravel, easing = FamilyMotion.activityEasing)
+                            val travel = tween<androidx.compose.ui.unit.IntOffset>(FamilyMotion.activityTravel, easing = if (forward) FamilyMotion.openPosition else FamilyMotion.activityEasing)
                             val entering = slideInHorizontally(travel) { distance }
                             val leaving = slideOutHorizontally(travel) { -distance }
                             if (forward) {

@@ -128,6 +128,10 @@ def main(base,phone,out):
         group=[r for r in rows if r[0]==name]
         summary[name]={"within":sum(bool(r[-1]) for r in group),"samples":len(group),"max_abs_error":round(max(abs(r[6]) for r in group),4)}
         print(name,summary[name])
+    for axis in ("child-x", "parent-x", "child-alpha"):
+        result = summary["page-open."+axis]
+        if result["samples"] != 6 or result["within"] != 6:
+            raise AssertionError(f"Page-open {axis} outside tolerance at the measured timestamps")
     for i,minimum in enumerate([35,35,37,34,37,34],1):
         row=summary[f"switch-{i}"]
         if row["samples"] < minimum or row["within"] != row["samples"]:

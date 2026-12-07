@@ -21,6 +21,7 @@ jobs:
       matrix:
         app: ${{ fromJSON(needs.enumerate.outputs.matrix) }}
     env:
+      JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2
       APP: ${{ matrix.app.name }}
       PACKAGE: ${{ matrix.app.package }}
       GH_TOKEN: ${{ github.token }}
@@ -64,6 +65,7 @@ jobs:
           disable-animations: false
           script: cd perf-sample && bash .agents/skills/pixel-apk/scripts/performance_device.sh
       - name: Compare with latest successful main run
+        if: ${{ !cancelled() && hashFiles('**/*benchmarkData.json') != '' }}
         run: |
           cd perf-sample
           mkdir -p evidence

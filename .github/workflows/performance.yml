@@ -15,7 +15,7 @@ jobs:
   measure:
     needs: enumerate
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -64,6 +64,27 @@ jobs:
           bash gradlew "-PmeasureApp=$APP" "-PtargetPackage=$PACKAGE" --max-workers=1 \
             ":apps:$APP:assembleNonMinifiedRelease" ":apps:$APP:assembleBenchmarkRelease" \
             :benchmark:assembleNonMinifiedRelease :benchmark:assembleBenchmarkRelease
+      - name: Build the main reference for a same-emulator comparison
+        run: |
+          set -euo pipefail
+          previous=$(gh run list --branch main --event push --status success --limit 100 --json workflowName,headSha --jq '[.[]|select(.workflowName=="Kit performance")][0].headSha // empty')
+          if [[ -z "$previous" ]]; then
+            echo "No previous successful main performance run"
+            exit 0
+          fi
+          git fetch --depth=1 origin "$previous"
+          root="$RUNNER_TEMP/perf-reference"
+          source="$RUNNER_TEMP/reference-source"
+          git worktree add --detach "$source" "$previous"
+          kit="$source/.agents/skills/pixel-apk"
+          python3 "$kit/scripts/new_app.py" --root "$root" --name lab --title "Design Lab" --package ua.olex.lab
+          mv "$root/apps/lab/src/main" "$RUNNER_TEMP/reference-generated-main"
+          mv "$root/apps/lab/src/test" "$RUNNER_TEMP/reference-generated-test"
+          cp -r "$kit/examples/design-lab/src/." "$root/apps/lab/src/"
+          mkdir -p perf-sample/evidence
+          echo "$previous" > perf-sample/evidence/main-sha.txt
+          cd "$root"
+          bash gradlew "-PmeasureApp=$APP" "-PtargetPackage=$PACKAGE" ":apps:$APP:assembleBenchmarkRelease" --max-workers=1
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -80,18 +101,13 @@ jobs:
           unzip -p "${apk[0]}" assets/dexopt/baseline.prof > evidence/packaged.prof
           test -s evidence/packaged.prof
           python3 .agents/skills/pixel-apk/scripts/apk_cost.py "${apk[0]}"
-      - name: Compare with latest successful main run
-        if: ${{ !cancelled() && (success() || hashFiles('**/*benchmarkData.json') != '') }}
+      - name: Compare paired startup and frame samples
+        if: ${{ !cancelled() && (success() || hashFiles('**/candidate-1-benchmarkData.json') != '') }}
         run: |
           cd perf-sample
-          mkdir -p evidence
-          previous=$(gh run list --branch main --event push --status success --limit 100 --json databaseId,workflowName --jq '[.[]|select(.workflowName=="Kit performance")][0].databaseId // empty' )
           args=()
-          if [[ -n "$previous" ]]; then
-            gh run download "$previous" -n "performance-$APP" -D "$RUNNER_TEMP/main-cost"
-            args=(--main "$(find "$RUNNER_TEMP/main-cost" -name metrics.json -print -quit)")
-          fi
-          python3 .agents/skills/pixel-apk/scripts/benchmark_cost.py evidence evidence/metrics.json "${args[@]}"
+          if [[ -s evidence/main-sha.txt ]]; then args=(--paired); fi
+          python3 .agents/skills/pixel-apk/scripts/paired_cost.py evidence "${args[@]}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -71,7 +71,10 @@ class MainActivity : ComponentActivity() {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * settings.fontScale)) {
                 FamilyTheme(round = settings.rond, motion = if (settings.motion == "Expressive") MotionScheme.expressive() else MotionScheme.standard(), dark = dark) {
-                    CompositionLocalProvider(LocalPowerSave provides settings.powerSave) { LabRoot(settings, verdict, topics, Modifier.splashReveal(reveal)) }
+                    CompositionLocalProvider(LocalPowerSave provides settings.powerSave) {
+                        if (intent.getBooleanExtra("theme_continuity", false)) ThemeContinuityGallery()
+                        else LabRoot(settings, verdict, topics, Modifier.splashReveal(reveal))
+                    }
                 }
             }
         }

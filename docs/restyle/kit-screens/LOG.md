@@ -11,3 +11,5 @@ S3. Measured 20 light roles including the switch glyphs, outline and back ink. R
 S4. Computed black scrims fit DNS 0.60, picker 0.60, sheet 0.32 within rounding. Applied dialog and sheet scrims and the inferred 0.21 light Settings row press. Calculator 08/09 have zero changed pixels inside the sampled key rectangle.
 
 S5. Added reusable item editor, time picker and swipe deletion, recorded the snackbar/FAB gap and produced seven numeric-outline comparisons from fourteen local Compose captures. Full component tolerances remain open.
+
+S6. Scaffold and gallery handle uiMode in place. The emulator job enters a draft on a scrolled list, flips night yes/no with the sheet open, checks both scroll coordinates and the draft, and scans every encoded frame for a blank viewport.

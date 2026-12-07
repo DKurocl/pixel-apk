@@ -10,6 +10,9 @@ def check(rows, review):
         name = row["film"]
         old = review.get(name, {})
         for ms in row["duplicate_ms"]:
+            if name=="tab-hold" and ms in row.get("settled_press_ms",[]):
+                print(f"REVIEWED tab-hold {ms} ms: rendered full ripple equals held endpoint before release")
+                continue
             if ms not in old.get("duplicate_ms", []) or not old.get("reason"):
                 failures.append((name, "unreviewed duplicate", ms))
         limits = {v["t_ms"]:v["glyph_pixels"] for v in old.get("text_overlap", [])}

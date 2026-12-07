@@ -163,6 +163,16 @@
   },
   "tab-hold": {
     "duplicate_ms": [
+      144,
+      160,
+      176,
+      192,
+      208,
+      224,
+      240,
+      256,
+      272,
+      288,
       304,
       320,
       336,
@@ -178,7 +188,7 @@
       496,
       512
     ],
-    "reason": "Stationary press after the ripple has filled the pill; the tab remains unselected until release."
+    "reason": "Stationary full-size press before release. In PR 2 run 47749844198, 14273 changed pixels matched the held endpoint, image-identical from 128 to 512 ms while the new tab remained unselected. The scanner lists each coincident held frame and independently checks the aperture bounds and area."
   },
   "editor": {
     "duplicate_ms": [

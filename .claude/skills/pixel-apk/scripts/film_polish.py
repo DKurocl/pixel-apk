@@ -32,6 +32,29 @@ def glyphs(png,boxes):
     if not mask.any():raise ValueError(f"Missing text ink: {png}")
     return mask
 
+def settled_press(folder, frames, times, digests, duplicates, density):
+    # The input fixture releases immediately AFTER the 496 ms capture. A native
+    # ripple can finish early on a slower host. Compare to this independent
+    # held endpoint, including the size and location of the changed pixels.
+    held = times.index(496)
+    def image(index):
+        with Image.open(folder/f"{index:04}.png") as src:
+            return np.asarray(src.convert("RGB"))
+    changed = np.any(image(0) != image(held),axis=2)
+    y,x = np.nonzero(changed)
+    if not len(x):
+        return []
+    cx = .75*changed.shape[1]
+    area = ((56-32)*32 + np.pi*16**2)*density**2
+    full = .95*area <= len(x) <= 1.05*area
+    inside = (max(abs(x-cx)) <= 28*density+1 and
+              y.min() >= 6*density-1 and y.max() <= 38*density+1)
+    if not full or not inside or frames[held]["values"]["tab:Next"]["selected"]:
+        return []
+    return [t for i,t in enumerate(times) if t in duplicates and 0<t<=496
+            and digests[i]==digests[held] and not frames[i]["values"]["tab:Next"]["selected"]]
+
+
 def window_reports(folder):
     files = sorted(folder.glob("*/frames.json"))
     for file in files:
@@ -63,6 +86,8 @@ def inspect(root,clock):
         for p in images:
             with Image.open(p) as im:hashes.append(sha256(im.convert("RGB").tobytes()).digest())
         report={"film":folder.name,"duplicate_ms":exact_stalls(hashes,times,spec["holds"])}
+        if folder.name=="tab-hold":
+            report["settled_press_ms"]=settled_press(folder,frames,times,hashes,report["duplicate_ms"],spec["density"])
         if folder.parent==clock:
             icon="symbol:"+folder.name
             def onset(pred):

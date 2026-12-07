@@ -61,7 +61,7 @@ jobs:
           disable-animations: false
           script: bash .agents/skills/pixel-apk/scripts/performance_device.sh
       - name: Compare with latest successful main run
-        if: ${{ !cancelled() && hashFiles('**/*benchmarkData.json') != '' }}
+        if: ${{ !cancelled() && (success() || hashFiles('**/*benchmarkData.json') != '') }}
         run: |
           mkdir -p evidence
           previous=$(gh run list --branch main --event push --status success --limit 100 --json databaseId,workflowName --jq '[.[]|select(.workflowName=="Kit performance")][0].databaseId // empty' )

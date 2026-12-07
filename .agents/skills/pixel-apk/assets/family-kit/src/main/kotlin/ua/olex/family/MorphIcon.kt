@@ -65,8 +65,14 @@ class MorphIcon(val name: String, val contours: List<GlyphContour>, val on: Part
         ((minX + maxX) / 2f) to ((minY + maxY) / 2f)
     }
 
-    /** Builds the whole icon for [fill] (0 outline, 1 filled) with each part's matrix from [matrices] (6 floats per part). */
-    fun build(fill: Float, matrices: FloatArray, into: Path) {
+    private val globe = if (name == "language") ClockGlobe() else null
+
+    /** Build the displayed glyph, including projected meridians during the globe gesture. */
+    fun build(fill: Float, matrices: FloatArray, into: Path, gesturePhase: Float = 1f) {
+        if (globe != null) {
+            globe.build(into.asAndroidPath(), gesturePhase)
+            return
+        }
         into.reset()
         contours.forEachIndexed { index, c ->
             val o = index * 6
@@ -147,11 +153,8 @@ object MorphIcons {
      */
     private val gestures: Map<String, Pair<PartFn, Int>> = mapOf(
         // Five Material Symbols serve the Clock roles. Alarm and bedtime select by fill.
-        // The globe turns around its vertical axis. The silhouette returns to its rest shape.
-        "language" to ({ _: Int, t: Float, p: PartPose ->
-            p.px = 480f
-            p.sx = kotlin.math.abs(1f - 2f * FamilyMotion.clockProgress(t))
-        } to FamilyMotion.globeDuration),
+        // The globe's meridians are projected by ClockGlobe; its outer circle stays fixed.
+        "language" to (NONE to FamilyMotion.globeDuration),
         "hourglass_empty" to ({ _: Int, t: Float, p: PartPose ->
             p.px = 480f; p.py = -480f
             p.rotation = 180f * FamilyMotion.clockProgress(t)
@@ -202,7 +205,7 @@ object MorphIcons {
  */
 @Composable
 fun MorphSymbol(icon: MorphIcon, active: Boolean, modifier: Modifier = Modifier, size: Dp = 24.dp, color: Color = LocalContentColor.current) {
-    val still = LocalPowerSave.current
+    val still = decorationOff
     val n = icon.contours.size
     val fill = remember { Animatable(if (active) 1f else 0f) }
     val time = remember { Animatable(1f) }
@@ -235,11 +238,12 @@ fun MorphSymbol(icon: MorphIcon, active: Boolean, modifier: Modifier = Modifier,
             val w = seg(t, 0f, 0.2f).let { it * it * (3f - 2f * it) }
             for (i in now.indices) now[i] = from[i] + (now[i] - from[i]) * w
         }
-        icon.build(fill.value.coerceIn(0f, 1f), now, path)
+        icon.build(fill.value.coerceIn(0f, 1f), now, path, if (phaseOn.value) t else 1f)
         paint.color = color.toArgb()
         val native = drawContext.canvas.nativeCanvas
         native.save(); native.scale(this.size.minDimension / 960f, this.size.minDimension / 960f); native.translate(0f, 960f)
-        native.drawPath(path.asAndroidPath(), paint); native.restore()
+        native.drawPath(path.asAndroidPath(), paint)
+        native.restore()
     }
 }
 

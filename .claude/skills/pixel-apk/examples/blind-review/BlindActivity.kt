@@ -81,23 +81,11 @@ class BlindActivity : Activity() {
         frame.addView(video, android.widget.FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
         val playRow = row()
         val choices = row()
-        val optionButtons = mutableListOf<Button>()
-        fun unlock() {
-            val watched = listOf("A", "B").all { answers.getBoolean("seen" + pair + it, false) }
-            optionButtons.forEach { it.isEnabled = watched }
-        }
         for (side in listOf("A", "B")) {
             button(playRow, "Play " + side) {
                 val token = ++generation
                 video.stopPlayback()
-                status.text = "Playing " + side
-                video.setOnCompletionListener {
-                    if (token == generation) {
-                        answers.edit().putBoolean("seen" + pair + side, true).apply()
-                        status.text = "Finished " + side + ". Choose after watching both."
-                        unlock()
-                    }
-                }
+                // Playback never changes the answer controls, prompt or clip framing.
                 video.setOnErrorListener { _, _, _ ->
                     if (token == generation) status.text = "Playback failed. Tap Play to retry."
                     true
@@ -105,14 +93,13 @@ class BlindActivity : Activity() {
                 video.setVideoURI(Uri.fromFile(clip(side)))
                 video.start()
             }
-            optionButtons += button(choices, "Google is " + side) {
+            button(choices, "Google is " + side) {
                 answers.edit().putString("choice" + pair, side).apply()
                 pair = (pair + 1).coerceAtMost(10)
                 answers.edit().putInt("pair", pair).apply()
                 drawPair()
             }
         }
-        unlock()
         val nav = row()
         button(nav, "Previous") {
             pair--

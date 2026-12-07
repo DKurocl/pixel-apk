@@ -60,7 +60,7 @@ data class NavItem(val label: String, val icon: MorphIcon) {
  * The bottom bar, as Google Clock draws it on the owner's Pixel (measured frame by frame, 120 Hz; numbers in references/google-motion.md):
  *  - 64 dp of bar plus the gesture inset; a 56 x 32 dp pill 6 dp from the top; 24 dp Material Symbols Outlined icon; an 11 sp label;
  *  - on the tap the ink of both tabs (icon fill, icon and label colour) changes in one frame; no haptic;
- *  - the new pill appears with the ink, then grows sideways on the fitted Clock width curve to 56 dp;
+ *  - the new pill first appears about 26 ms after the ink changes, then grows to 56 dp;
  *    the old pill fades in about 40 ms, narrowing only a tenth; pills never slide;
  *  - the platform ripple (with its sparkle) spreads in the full 56 x 32 pill shape, over the pill as it grows; no grey underlay;
  *  - a few icons then make one calm move of their own ([MorphIcons]); interruptible, no jumps when tabs are switched quickly.
@@ -97,14 +97,13 @@ private fun NavTab(item: NavItem, selected: Boolean, onClick: () -> Unit, modifi
         if (still) { width.snapTo(if (selected) 1f else 0f); alpha.snapTo(if (selected) 1f else 0f); return@LaunchedEffect }
         if (!changed) return@LaunchedEffect
         if (selected) {
-            // Reveal the surface with the selection ink. Its calibrated width spring starts later.
+            // Clock section 8: select the ink immediately, then reveal the new capsule.
             val fresh = alpha.value <= 0f
             if (fresh) {
                 widthVelocity = 0f
                 width.snapTo(0f)
-                alpha.snapTo(FamilyMotion.pillFirstFrameAlpha)
             }
-            launch { alpha.animateTo(1f, tween(FamilyMotion.pillFade, easing = LinearEasing)) }
+            launch { alpha.animateTo(1f, FamilyMotion.pillReveal(fresh)) }
             if (fresh) delay(FamilyMotion.pillEnterDelay)
             width.animateTo(1f, FamilyMotion.pillSpring, initialVelocity = widthVelocity) { widthVelocity = velocity }
         } else {

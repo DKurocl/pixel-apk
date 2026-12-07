@@ -15,7 +15,7 @@ jobs:
   measure:
     needs: enumerate
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -56,6 +56,25 @@ jobs:
           bash gradlew "-PmeasureApp=$APP" "-PtargetPackage=$PACKAGE" --max-workers=1 \
             ":apps:$APP:assembleNonMinifiedRelease" ":apps:$APP:assembleBenchmarkRelease" \
             :benchmark:assembleNonMinifiedRelease :benchmark:assembleBenchmarkRelease
+      - name: Build the main reference for a same-emulator comparison
+        run: |
+          set -euo pipefail
+          previous=$(gh run list --branch main --event push --status success --limit 100 --json workflowName,headSha --jq '[.[]|select(.workflowName=="Kit performance")][0].headSha // empty')
+          if [[ -z "$previous" ]]; then
+            echo "No previous successful main performance run"
+            exit 0
+          fi
+          git fetch --depth=1 origin "$previous"
+          root="$RUNNER_TEMP/perf-reference"
+          git worktree add --detach "$root" "$previous"
+          if ! jq -e --arg name "$APP" --arg pkg "$PACKAGE" 'any(.[]; .name == $name and .package == $pkg)' "$root/apps.json" >/dev/null; then
+            echo "First main comparison pending for $APP"
+            exit 0
+          fi
+          mkdir -p evidence
+          echo "$previous" > evidence/main-sha.txt
+          cd "$root"
+          bash gradlew "-PmeasureApp=$APP" "-PtargetPackage=$PACKAGE" ":apps:$APP:assembleBenchmarkRelease" --max-workers=1
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -71,24 +90,12 @@ jobs:
           unzip -p "${apk[0]}" assets/dexopt/baseline.prof > evidence/packaged.prof
           test -s evidence/packaged.prof
           python3 .agents/skills/pixel-apk/scripts/apk_cost.py "${apk[0]}"
-      - name: Compare with latest successful main run
-        if: ${{ !cancelled() && (success() || hashFiles('**/*benchmarkData.json') != '') }}
+      - name: Compare paired startup and frame samples
+        if: ${{ !cancelled() && (success() || hashFiles('**/candidate-1-benchmarkData.json') != '') }}
         run: |
-          mkdir -p evidence
-          previous=$(gh run list --branch main --event push --status success --limit 100 --json databaseId,headSha,workflowName --jq '[.[] | select(.workflowName == "Kit performance")][:1]')
           args=()
-          if [[ $(jq length <<< "$previous") -gt 0 ]]; then
-            id=$(jq -r '.[0].databaseId' <<< "$previous")
-            sha=$(jq -r '.[0].headSha' <<< "$previous")
-            registry=$(gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/apps.json?ref=$sha")
-            if jq -e --arg name "$APP" --arg pkg "$PACKAGE" 'any(.[]; .name == $name and .package == $pkg)' <<< "$registry" >/dev/null; then
-              gh run download "$id" -n "performance-$APP" -D "$RUNNER_TEMP/main-cost"
-              metrics=$(find "$RUNNER_TEMP/main-cost" -name metrics.json -print -quit)
-              test -s "$metrics"
-              args=(--main "$metrics")
-            fi
-          fi
-          python3 .agents/skills/pixel-apk/scripts/benchmark_cost.py evidence evidence/metrics.json "${args[@]}"
+          if [[ -s evidence/main-sha.txt ]]; then args=(--paired); fi
+          python3 .agents/skills/pixel-apk/scripts/paired_cost.py evidence "${args[@]}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

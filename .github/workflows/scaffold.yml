@@ -55,6 +55,11 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/sample"
           ./gradlew :apps:counter:assembleDebug :apps:lab:assembleDebug :apps:devices:assembleDebug :apps:devices:testDebugUnitTest :family:testDebugUnitTest :apps:counter:testDebugUnitTest :apps:lab:testDebugUnitTest --continue --max-workers=1
+      - name: Compile the optional offline paired-review APK
+        run: |
+          python3 .agents/skills/pixel-apk/scripts/stage_blind.py "$RUNNER_TEMP/sample"
+          cd "$RUNNER_TEMP/sample"
+          ./gradlew :apps:lab:assembleDebug --max-workers=1
       - name: Make the contact sheet
         run: |
           python3 -m venv "$RUNNER_TEMP/gallery-tools"

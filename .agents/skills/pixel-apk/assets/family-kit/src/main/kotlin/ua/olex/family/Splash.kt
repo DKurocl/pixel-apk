@@ -45,6 +45,11 @@ object SplashHandoff {
         reveal.value = 0f
         splash.iconView?.animate()?.alpha(0f)?.setDuration(FamilyMotion.splashIcon)?.setInterpolator(accelerate)?.start()
         splash.animate().alpha(0f).setStartDelay(FamilyMotion.splashFadeDelay).setDuration(FamilyMotion.splashFade).setInterpolator(decelerate).withEndAction { splash.remove() }.start()
+        revealContent(reveal)
+    }
+
+    /** Play the same content handoff when the splash window is supplied by a review scene. */
+    fun revealContent(reveal: RevealState) {
         ValueAnimator.ofFloat(0f, 1f).apply {
             startDelay = FamilyMotion.revealDelay; duration = FamilyMotion.reveal; interpolator = android.view.animation.LinearInterpolator()
             addUpdateListener { reveal.value = it.animatedValue as Float }

@@ -13,3 +13,5 @@ S4. Computed black scrims fit DNS 0.60, picker 0.60, sheet 0.32 within rounding.
 S5. Added reusable item editor, time picker and swipe deletion, recorded the snackbar/FAB gap and produced seven numeric-outline comparisons from fourteen local Compose captures. Full component tolerances remain open.
 
 S6. Scaffold and gallery handle uiMode in place. The emulator job enters a draft on a scrolled list, flips night yes/no with the sheet open, checks both scroll coordinates and the draft, and scans every encoded frame for a blank viewport.
+
+S7. Recorded the final ten-row evidence inventory and known gaps. Release v1.1.0 targets the green merge; the kit archive contains numeric references only for the private inputs.

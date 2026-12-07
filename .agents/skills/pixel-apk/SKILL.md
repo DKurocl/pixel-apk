@@ -68,6 +68,11 @@ For original gesture artwork run `python scripts/screen_recipe.py motion`. Choos
 - After changing a token, part or motion test, run `scripts/check_motion_map.py` to verify names, source labels and anchors in the [motion map](references/motion-map.md).
 - Run `scripts/check_motion.py <repo>` on app changes for off-kit motion, layout and premature empty state. Use `--strict` on the generated sample. Owner apps run in report mode.
 
+## Lossless Pixel references
+
+For static geometry, type, colours and pressed surfaces use references/lossless-{parts,type,light,layers}.json. Use PNG bounds as measurements and fitted font axes or opacity as inferences. Keep private owner pixels outside the project.
+Use FamilyItemEditor, FamilyTimePickerDialog and FamilySwipeDelete for item actions. Follow system uiMode live and preserve the active draft, scroll and open surface. See references/family-style.md for the scaffold and fixture rules.
+
 ## Resources
 
 The archive includes a standalone QuickFocus reference project at examples/quickfocus. Its README covers the device checks and the manual promotion of a signed CI artifact into an Obtainium release. Treat it as uncompiled until CI produces evidence.

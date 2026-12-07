@@ -257,9 +257,9 @@ private fun StatusPageDemo() {
 
 @Composable
 internal fun InstrumentControlsDemo() {
-    var open by remember { mutableStateOf(false) }
-    var on by remember { mutableStateOf(true) }
-    var level by remember { androidx.compose.runtime.mutableFloatStateOf(2f) }
+    var open by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var on by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }
+    var level by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableFloatStateOf(2f) }
     if (!open) {
         ua.olex.family.DestinationTile("Light", "Adjust the lamp", Glyph.LIGHT_MODE, ua.olex.family.Accent.DISPLAY, { open = true })
     } else {
@@ -268,7 +268,7 @@ internal fun InstrumentControlsDemo() {
             val reading = if (on) "${level.toInt()} of 5" else "Off"
             ua.olex.family.FamilyReading(reading, if (on) "Lamp on" else "Lamp off", good = on)
             ua.olex.family.FamilySlider("Brightness", reading, level, { level = it }, range = 1f..5f, steps = 3)
-            var filter by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+            var filter by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
             ua.olex.family.ConnectedChoice(listOf("Normal", "High contrast", "Inverted"), filter, { filter = it })
             ua.olex.family.FamilyButton("Back", { open = false })
         }

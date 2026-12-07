@@ -44,7 +44,13 @@ class AuthoredSymbolFilmTest {
             changed = changed || !initial.sameAs(current)
             val age = compose.mainClock.currentTime - start
             save(current, folder, "$age.png")
-            if (i == tapAgain) action()
+            if (i == tapAgain && tapAgain >= 0) {
+                assertFalse("Interrupt a moving pose", initial.sameAs(current))
+                action()
+            }
+            if (name == "reference-repeat" && i == 15) {
+                assertTrue("Second tap must reverse back to rest before a full stroke", initial.sameAs(current))
+            }
         }
         assertTrue("The action never changed its symbol", changed)
         save(capture(compose.onRoot()), folder, "screen.png")
@@ -58,11 +64,11 @@ class AuthoredSymbolFilmTest {
         val symbol = compose.onNodeWithTag("reference-mark-symbol", useUnmergedTree = true)
         compose.mainClock.advanceTimeBy(500)
         val rest = capture(symbol)
-        film("reference", symbol, 30) { button.performClick() }
+        film("reference", symbol, 30) { button.performSemanticsAction(SemanticsActions.OnClick) }
         compose.onNodeWithText("Relative to 32°").assertExists()
         assertTrue("One-shot did not settle", rest.sameAs(capture(symbol)))
         compose.onNodeWithContentDescription("Instrument angle").performSemanticsAction(SemanticsActions.SetProgress) { it(46f) }
-        film("reference-repeat", symbol, 55, tapAgain = 5) { button.performClick() }
+        film("reference-repeat", symbol, 55, tapAgain = 5) { button.performSemanticsAction(SemanticsActions.OnClick) }
         compose.onNodeWithText("Relative to 46°").assertExists()
         assertTrue(rest.sameAs(capture(symbol)))
         restore.emulateSavedInstanceStateRestore()
@@ -73,9 +79,10 @@ class AuthoredSymbolFilmTest {
     @Test fun torchReversesAndSnapsUnderReducedMotion() {
         compose.mainClock.autoAdvance = false
         val reduced = mutableStateOf(false)
-        compose.setContent {
+        val restore = StateRestorationTester(compose)
+        restore.setContent {
             FamilyTheme(dark = true) {
-                CompositionLocalProvider(LocalPowerSave provides reduced.value) { InstrumentControlsDemo() }
+                CompositionLocalProvider(LocalAnimationsDisabled provides reduced.value) { InstrumentControlsDemo() }
             }
         }
         compose.onNodeWithText("Light").performClick()
@@ -83,29 +90,34 @@ class AuthoredSymbolFilmTest {
         val switch = compose.onNodeWithContentDescription("Lamp")
         switch.assertIsOn()
         val on = capture(switch)
-        switch.performClick()
-        compose.mainClock.advanceTimeBy(600)
+        switch.performSemanticsAction(SemanticsActions.OnClick) { click -> check(click()) }
+        compose.waitForIdle()
+        repeat(40) { compose.mainClock.advanceTimeByFrame(); compose.waitForIdle() }
+        compose.onNodeWithText("Lamp off").assertExists()
         switch.assertIsOff()
         val off = capture(switch)
         assertFalse(on.sameAs(off))
-        film("torch", switch, 32) { switch.performClick() }
+        film("torch", switch, 32) { switch.performSemanticsAction(SemanticsActions.OnClick) }
         assertTrue(on.sameAs(capture(switch)))
-        film("torch-reverse", switch, 34, tapAgain = 4) { switch.performClick() }
+        film("torch-reverse", switch, 34, tapAgain = 4) { switch.performSemanticsAction(SemanticsActions.OnClick) }
         switch.assertIsOn()
         assertTrue(on.sameAs(capture(switch)))
         compose.runOnIdle { reduced.value = true }
-        switch.performClick()
+        switch.performSemanticsAction(SemanticsActions.OnClick)
         compose.mainClock.advanceTimeBy(48)
         switch.assertIsOff()
         assertTrue("Reduced motion left an intermediate torch pose", off.sameAs(capture(switch)))
+        restore.emulateSavedInstanceStateRestore()
+        switch.assertIsOff()
     }
 
     @Test fun reducedMotionStillCommitsTheReference() {
         compose.mainClock.autoAdvance = false
-        compose.setContent { FamilyTheme { CompositionLocalProvider(LocalPowerSave provides true) { ReferenceMarkDemo() } } }
+        compose.setContent { FamilyTheme { CompositionLocalProvider(LocalAnimationsDisabled provides true) { ReferenceMarkDemo() } } }
         val mark = compose.onNodeWithTag("reference-mark-symbol", useUnmergedTree = true)
+        compose.mainClock.advanceTimeBy(500)
         val rest = capture(mark)
-        compose.onNodeWithText("Set zero").performClick()
+        compose.onNodeWithText("Set zero").performSemanticsAction(SemanticsActions.OnClick)
         repeat(25) { compose.mainClock.advanceTimeByFrame(); assertTrue(rest.sameAs(capture(mark))) }
         compose.onNodeWithText("Relative to 32°").assertExists()
     }

@@ -1,7 +1,6 @@
 package ua.olex.family
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -22,7 +21,10 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /** Draw original artwork in a centred 24-unit square. The parent owns the action and its accessible name. */
 typealias SymbolDrawing = DrawScope.(progress: Float, ink: Color) -> Unit
@@ -39,7 +41,7 @@ fun StateSymbol(active: Boolean, modifier: Modifier = Modifier, size: Dp = 24.dp
 }
 
 /** One committed action. Both ends of the drawing should have the same resting pose.
- * Finish the current gesture during a burst of actions, then play once for the latest event. */
+ * Reverse from the current pose when the next event interrupts a gesture. */
 @Composable
 fun ActionSymbol(event: Int, modifier: Modifier = Modifier, size: Dp = 24.dp,
     ink: Color = LocalContentColor.current, durationMillis: Int = FamilyMotion.actionGesture, draw: SymbolDrawing) {
@@ -52,9 +54,16 @@ fun ActionSymbol(event: Int, modifier: Modifier = Modifier, size: Dp = 24.dp,
     }
     val phase = remember { Animatable(1f) }
     LaunchedEffect(phase) {
-        snapshotFlow { latestEvent }.drop(1).collect {
-            phase.snapTo(0f)
-            phase.animateTo(1f, tween(duration, easing = LinearEasing))
+        var target = 1f
+        snapshotFlow { latestEvent }.drop(1).collectLatest {
+            if (phase.value == target) {
+                phase.snapTo(0f)
+                target = 1f
+            } else {
+                target = 1f - target
+            }
+            val remaining = (duration * abs(target - phase.value)).roundToInt().coerceAtLeast(1)
+            phase.animateTo(target, tween(remaining, easing = FamilyMotion.actionEasing))
         }
     }
     SymbolCanvas(modifier, size, ink, { phase.value }, draw)

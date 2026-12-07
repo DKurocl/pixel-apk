@@ -52,8 +52,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 /** One destination: a label and the icon that morphs for it (see [MorphIcons]). */
-data class NavItem(val label: String, val icon: MorphIcon) {
-    constructor(label: String, iconName: String) : this(label, MorphIcons.of(iconName))
+data class NavItem(val label: String, val icon: MorphIcon, val replayOnTap: Boolean = false) {
+    constructor(label: String, iconName: String, replayOnTap: Boolean = false) :
+        this(label, MorphIcons.of(iconName), replayOnTap)
 }
 
 /**
@@ -86,6 +87,7 @@ private fun NavTab(item: NavItem, selected: Boolean, onClick: () -> Unit, modifi
     val clickNow by rememberUpdatedState(onClick)
     val still = decorationOff
     val press = remember { MutableInteractionSource() }
+    var reselect by remember(item.icon) { androidx.compose.runtime.mutableIntStateOf(0) }
     // The pill's width (0 = the icon's own width, 1 = 56 dp) and its opacity, each on its own clock.
     val width = remember { Animatable(if (selected) 1f else 0f) }
     val alpha = remember { Animatable(if (selected) 1f else 0f) }
@@ -124,7 +126,10 @@ private fun NavTab(item: NavItem, selected: Boolean, onClick: () -> Unit, modifi
     // The ink of the chosen tab changes in the first frame; only the pill and the icon take time.
     val ink = if (selected) cs.onSecondaryContainer else cs.onSurfaceVariant
     Column(modifier.fillMaxHeight().semantics { this.selected = selected }
-        .clickable(interactionSource = press, indication = null, role = Role.Tab) { clickNow() }.padding(top = 6.dp),
+        .clickable(interactionSource = press, indication = null, role = Role.Tab) {
+            if (selected && item.replayOnTap) reselect++
+            clickNow()
+        }.padding(top = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Top) {
         // The platform's own ripple (with its sparkle on Android 12 and later), clipped to the full 56 x 32 pill even while the pill is still
         // growing, as on Clock; there is no grey underlay before the choice.
@@ -143,7 +148,7 @@ private fun NavTab(item: NavItem, selected: Boolean, onClick: () -> Unit, modifi
                 }
             }
             // The icon fills at once; a few then make one calm move of their own (see MorphIcons).
-            MorphSymbol(item.icon, selected, size = 24.dp, color = ink)
+            MorphSymbol(item.icon, selected, size = 24.dp, color = ink, replay = reselect)
         }
         // Measured on Clock: the pill 6 dp from the bar's top, the label's baseline 52.3 dp from it.
         Spacer(Modifier.height(2.7.dp))

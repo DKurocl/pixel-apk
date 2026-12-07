@@ -209,17 +209,35 @@ object MorphIcons {
  * Saver it only changes fill.
  */
 @Composable
-fun MorphSymbol(icon: MorphIcon, active: Boolean, modifier: Modifier = Modifier, size: Dp = 24.dp, color: Color = LocalContentColor.current) {
+fun MorphSymbol(icon: MorphIcon, active: Boolean, modifier: Modifier = Modifier, size: Dp = 24.dp,
+    color: Color = LocalContentColor.current, replay: Int = 0) {
     val still = decorationOff
     val n = icon.contours.size
     val fill = remember { Animatable(if (active) 1f else 0f) }
     val time = remember { Animatable(1f) }
     val phaseOn = remember { mutableStateOf(active) }
     val seen = remember { mutableStateOf(active) }
+    val lastReplay = remember { androidx.compose.runtime.mutableIntStateOf(replay) }
+    val destination = remember { androidx.compose.runtime.mutableFloatStateOf(1f) }
     val from = remember { FloatArray(n * 6).also { identity(it) } }
     val handing = remember { mutableStateOf(false) }
-    LaunchedEffect(active, still) {
+    LaunchedEffect(active, still, replay) {
+        val repeated = lastReplay.intValue != replay
+        lastReplay.intValue = replay
+        if (active && active == seen.value && repeated && !still && icon.onMs > 0) {
+            if (time.value == destination.floatValue) {
+                time.snapTo(0f)
+                destination.floatValue = 1f
+            } else {
+                destination.floatValue = 1f - destination.floatValue
+            }
+            val remaining = kotlin.math.abs(destination.floatValue - time.value)
+            time.animateTo(destination.floatValue, FamilyMotion.repeatGesture(icon.onMs, remaining))
+            handing.value = false
+            return@LaunchedEffect
+        }
         if (active == seen.value && !still) return@LaunchedEffect
+        destination.floatValue = 1f
         if (still) { fill.snapTo(if (active) 1f else 0f); time.snapTo(1f); seen.value = active; phaseOn.value = active; return@LaunchedEffect }
         // Freeze where the running gesture is, so the next one starts from there.
         icon.evaluate(if (phaseOn.value) icon.on else icon.off, time.value, from)

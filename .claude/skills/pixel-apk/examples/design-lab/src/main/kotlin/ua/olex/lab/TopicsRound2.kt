@@ -54,6 +54,11 @@ import ua.olex.family.rememberFabState
 
 private val three = listOf(NavItem("Home", "home"), NavItem("Playlists", "queue_music"), NavItem("Search", "search"))
 private val five = listOf(NavItem("Home", "home"), NavItem("Apps", "apps"), NavItem("Books", "menu_book"), NavItem("Files", "folder"), NavItem("Settings", "settings"))
+private val alertsTabs = listOf(
+    NavItem("Now", "notifications", true), NavItem("Map", "radar", true),
+    NavItem("Power", "emoji_objects", true), NavItem("Classes", "school", true),
+    NavItem("History", "bar_chart", true),
+)
 
 @Composable
 private fun NavDemo(items: List<NavItem>, floating: Boolean) {
@@ -103,6 +108,7 @@ fun round2Topics(): List<Topic> {
             Variant("Floating, 3 tabs") { _ -> NavDemo(three, true) },
             Variant("Full width, 5 tabs") { _ -> NavDemo(five, false) },
             Variant("Floating, 5 tabs") { _ -> NavDemo(five, true) },
+            Variant("Alerts: tap the selected icon again to reverse its gesture") { _ -> NavDemo(alertsTabs, false) },
         )),
         Topic("r2.top", cat, "Top bar: one component for every page", listOf(
             Variant("Root page: no back button") { _ -> FamilyTopBar("Home", null, actions = { HeaderAction(Glyph.SEARCH, "Search", {}) }, overflow = {}) },

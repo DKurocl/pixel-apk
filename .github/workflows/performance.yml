@@ -71,6 +71,15 @@ jobs:
           target: default
           disable-animations: false
           script: cd perf-sample && bash .agents/skills/pixel-apk/scripts/performance_device.sh
+      - name: Verify final APK with the generated profile
+        run: |
+          cd perf-sample
+          cp evidence/baseline-prof.txt evidence/startup-prof.txt "apps/$APP/src/main/"
+          bash gradlew ":apps:$APP:assembleRelease" --max-workers=1
+          apk=(apps/"$APP"/build/outputs/apk/release/*-unsigned.apk)
+          unzip -p "${apk[0]}" assets/dexopt/baseline.prof > evidence/packaged.prof
+          test -s evidence/packaged.prof
+          python3 .agents/skills/pixel-apk/scripts/apk_cost.py "${apk[0]}"
       - name: Compare with latest successful main run
         if: ${{ !cancelled() && (success() || hashFiles('**/*benchmarkData.json') != '') }}
         run: |

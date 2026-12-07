@@ -6,4 +6,4 @@ P5. Kernel socket snapshots cannot exclude short-lived connections. Endpoint UID
 
 P6. Phone only. ADB listed an emulator and no connected physical Pixel. No phone smoothness or battery figure.
 
-P7. Alerts remains over budget. Local AndroidX timings are in alerts-emulator.json. No new Alerts baseline profile was collected. Device-mode-specific allowances require review; a single default-mode run cannot characterize Live and Saver.
+P7. Alerts remains over budget. Local AndroidX timings are in alerts-emulator.json. The local emulator generated both Alerts profiles. Linux CI and physical-device results are tracked independently. Device-mode-specific allowances require review; a single default-mode run cannot characterize Live and Saver.

@@ -11,3 +11,5 @@ Source revision 2e4f9f1. Isolated checkout; the owning app repository was not mo
 | Background | Started the installed emulator app. Deep idle was disabled by the emulator; the gate now enables it temporarily and restores the previous setting. The emulator disconnected before the final alarm dump; this attempt produced no verdict. A package must explicitly account for its SPEC-authorized foreground service, partial lock, polling, WorkManager job and alarms. |
 
 The repeated local forced-Doze audit measured 600.45 seconds. Computed UID transmit delta: 80 bytes in two packets, without a matching allowance. The endpoint dumps contain no active app job or lock. UID state summaries and process lists were false positives; the shared parser now distinguishes them from active and attributed history records. See alerts-idle.json.
+
+AndroidX BaselineProfileRule completed both local emulator journeys and exported its startup and baseline rules. No profile rules were authored by hand.

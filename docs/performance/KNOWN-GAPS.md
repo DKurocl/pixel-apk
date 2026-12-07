@@ -1,0 +1,1 @@
+P2. A first successful main CI report is required to establish regression evidence. Instrumented gallery journeys exercise shared components; replace them with production-specific actions where an app differs.

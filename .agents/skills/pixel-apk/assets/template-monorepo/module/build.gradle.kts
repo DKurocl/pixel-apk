@@ -1,4 +1,5 @@
 plugins {
+    alias(libs.plugins.baselineprofile)
     alias(libs.plugins.android)
     alias(libs.plugins.compose)
 }
@@ -27,6 +28,8 @@ android {
 }
 dependencies {
     implementation(project(":family"))
+    implementation(libs.profileinstaller)
+    if (providers.gradleProperty("measureApp").orNull == project.name) baselineProfile(project(":benchmark"))
     implementation(platform(libs.compose.bom))
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
@@ -35,3 +38,11 @@ dependencies {
     debugImplementation(libs.compose.ui.test.manifest)
 }
 
+baselineProfile {
+    automaticGenerationDuringBuild = false
+    saveInSrc = true
+}
+if (providers.gradleProperty("measureApp").orNull == project.name) {
+    android.sourceSets["main"].java.srcDir("src/performance/java")
+    android.sourceSets["release"].manifest.srcFile("src/performance/AndroidManifest.xml")
+}

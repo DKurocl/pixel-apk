@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from bar_timing import matches_clock
 
 HISTORY=[(66,32),(75,36),(84,41),(93,44),(101,46),(109,47),(118,49),(127,50),(143,53),(159,54),(185,55.7),(193,56)]
 
@@ -64,7 +65,7 @@ def analyse(folder):
                 elif widths[i] is not None and widths[j] is not None:w=float(np.interp(at,times[i:j+1],widths[i:j+1]))
             result.append({"clock_ms":age,"kit_ms":at,"clock_dp":width,"kit_dp":None if w is None else round(w,3),"within":None if w is None else bool(abs(w-width)<=1)})
         return result
-    return {"ink_ms":label,"icon_ms":symbol,"spread_ms":max(label,symbol,visible)-min(label,symbol,visible),"first_visible_ms":visible,"visible_delay_ms":visible-label,"samples":len(times),
+    return {"ink_ms":label,"icon_ms":symbol,"clock_timing_pass":matches_clock(label,symbol,visible),"first_visible_ms":visible,"visible_delay_ms":visible-label,"samples":len(times),
         "common_ink_origin":table(label,0),"first_visible_origin":table(visible,26),
         "motion_origin":"Not identifiable from a fully transparent surface; the numeric family probe supplies this origin."}
 
@@ -73,4 +74,4 @@ if __name__=="__main__":
     result=analyse(a.film);s=json.dumps(result,indent=2)
     print(s)
     if a.json:a.json.write_text(s+"\n",encoding="utf8")
-    if result["spread_ms"] > 1000/120:raise SystemExit("App tab onset spread exceeds one phone frame")
+    if not result["clock_timing_pass"]:raise SystemExit("App icon selection or +26 ms capsule timing outside one phone frame")

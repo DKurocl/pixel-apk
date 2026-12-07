@@ -10,6 +10,9 @@ from phone_measure.globe_ink import COLUMNS, coverage
 
 GLYPHS={"alarm":"alarm","world":"language","timer":"hourglass_empty","stopwatch":"timer","bedtime":"bedtime"}
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/".agents/skills/pixel-apk/scripts"))
+from bar_timing import matches_clock
+
 def glyph_image(folder, index):
     with Image.open(folder/f"{index:04}.png") as frame:
         if frame.size != (540, 192):
@@ -100,7 +103,7 @@ def compare(root,refs,out):
             lambda v:v["tab:Next"]["selected"],lambda v:v["symbol:"+folder]["fill"]>.01,
             lambda v:v["tab:Next"]["opacity"]>.04)]
         print("Measured family onset (label, icon, capsule)",folder,starts)
-        if max(starts)-min(starts)>1000/120:raise AssertionError("Family tab onset spread")
+        if not matches_clock(*starts):raise AssertionError("Family tab timing against Clock")
     ink_pass = compare_globe_ink(root/"language", refs/"globe-ink.csv", out)
     globes = [r for r in results if r["event"].endswith("-world")]
     if len(globes) != 2 or any(abs(r["start_error_ms"]) > 1000/120 for r in globes):

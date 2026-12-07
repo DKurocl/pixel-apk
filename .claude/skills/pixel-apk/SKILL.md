@@ -42,7 +42,7 @@ For original gesture artwork run `python scripts/screen_recipe.py motion`. Choos
 
 - Use `StateSymbol` for hardware state and `ActionSymbol` for a confirmed event. Draw one meaningful gesture, as in the torch or angle mark, from family tokens.
   Reverse a repeat from the current pose, show the endpoint with Remove animations and restore the saved value. Use `FamilyButton(leadingIcon = ...)` for the action.
-- Use `FamilyNavBar` for tab ink, glyph selection and the capsule. Check both the family and generated app films for the same rendered onset.
+- Use `FamilyNavBar` for tab ink, glyph selection and the capsule. Check ink and icon fill together, then the first visible capsule at +26 ms within one phone frame in both the family and generated app films.
   Preserve the fitted width clock. The globe's onset is measured; Bedtime has only a reliable selection fill.
 - Use `PixelSwitch` or `SwitchRow` so colour and thumb position follow the same fitted travel. Route nested pages through `PageHost`.
   Check both page layers at matching times. Record the origin, tolerance and any interpolation.

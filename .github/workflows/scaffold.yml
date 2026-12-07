@@ -98,6 +98,8 @@ jobs:
           appfilm="$RUNNER_TEMP/sample/apps/counter/build/reports/app-tab-film"
           "$RUNNER_TEMP/gallery-tools/bin/python" .agents/skills/pixel-apk/scripts/app_bar.py "$appfilm" --json "$film/phone-tables/app-bar.json"
           "$RUNNER_TEMP/gallery-tools/bin/python" tests/compare_pixel_type.py "$RUNNER_TEMP/sample/apps/lab/build/reports/lab/pixel-parts" .agents/skills/pixel-apk/references/pixel-text.json "$film/phone-tables/type.json"
+          "$RUNNER_TEMP/gallery-tools/bin/python" .agents/skills/pixel-apk/scripts/app_bar.py "$RUNNER_TEMP/sample/apps/counter/build/reports/light/app-tab-film" --json "$film/phone-tables/light-app-bar.json"
+          "$RUNNER_TEMP/gallery-tools/bin/python" tests/check_interruptions.py "$reports"
           python3 tests/check_film_values.py "$film"
           python3 tests/compare_film_references.py "$film"
           "$RUNNER_TEMP/gallery-tools/bin/python" tests/compare_pill_outline.py "$film/tab-bar" docs/restyle/kit-motion/phone/clock-outline.json
@@ -115,6 +117,8 @@ jobs:
             ${{ runner.temp }}/sample/family/build/reports/tests/
             ${{ runner.temp }}/sample/family/build/reports/film/
             ${{ runner.temp }}/sample/family/build/reports/clock-films/
+            ${{ runner.temp }}/sample/family/build/reports/light/
+            ${{ runner.temp }}/sample/family/build/reports/interruptions/
             ${{ runner.temp }}/sample/family/build/reports/window-films/
             ${{ runner.temp }}/sample/family/build/reports/phone-films/
 

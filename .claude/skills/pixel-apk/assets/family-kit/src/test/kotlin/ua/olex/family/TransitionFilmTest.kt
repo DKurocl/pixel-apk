@@ -34,15 +34,16 @@ import ua.olex.family.film.film
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w360dp-h300dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class TransitionFilmTest {
+open class TransitionFilmTest {
+    protected open val dark = true
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
-    private val probe = ua.olex.family.film.FilmProbe()
+    private val probe by lazy { ua.olex.family.film.FilmProbe(if (dark) "" else "light/") }
     private var pageColor = 0
 
     private fun scene(content: @Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            FamilyTheme(dark = true) {
+            FamilyTheme(dark = dark) {
                 pageColor = Surfaces.page.toArgb()
                 CompositionLocalProvider(LocalMotionProbe provides probe, androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
                     Box(Modifier.fillMaxSize().background(Surfaces.page)) { content() }
@@ -84,6 +85,35 @@ class TransitionFilmTest {
         }
         compose.film(FilmSpec(icon, "move", 640, pageColor, region = "clock-area", collection = "clock-films"), probe) { click("Next") }
     }
+
+    private fun interrupt(part: String, at: Long) {
+        var active by mutableStateOf(false)
+        val fab = FabState()
+        scene {
+            Box(Modifier.fillMaxSize().testTag("interrupt")) {
+                when (part) {
+                    "pill" -> FamilyNavBar(listOf(NavItem("Home","home"), NavItem("Apps","apps")),
+                        if (active) 1 else 0, { active = it == 1 })
+                    "page" -> PageHost(if (active) "Child" else null, { null }, { if (it == null) 0 else 1 }, { active = false }) {
+                        Text(it ?: "Home", Modifier.padding(16.dp))
+                    }
+                    "switch" -> PixelSwitch(active, onCheckedChange = { active = it })
+                    "fab" -> FamilyFab("Create entry", Glyph.ADD, fab, {})
+                    "expand" -> Box(Modifier.familyExpand().background(Surfaces.card)
+                        .size(140.dp, if (active) 112.dp else 40.dp))
+                }
+            }
+        }
+        fun change(value: Boolean) = compose.runOnUiThread { active = value; fab.expanded = !value }
+        compose.film(FilmSpec(part, "move", 640, pageColor, region = "interrupt",
+            collection = "interruptions"), probe, atTime = { if (it == at) change(false) }) { change(true) }
+        check(!active)
+    }
+    @Test fun interruptPill() = interrupt("pill",96)
+    @Test fun interruptPage() = interrupt("page",128)
+    @Test fun interruptSwitch() = interrupt("switch",192)
+    @Test fun interruptFab() = interrupt("fab",128)
+    @Test fun interruptExpand() = interrupt("expand",96)
 
     @Test fun globeTurn() = clockTab("language")
     @Test fun hourglassFlip() = clockTab("hourglass_empty")
@@ -383,3 +413,5 @@ class TransitionFilmTest {
         }) { compose.runOnUiThread { busy = true } }
     }
 }
+
+class LightTransitionFilmTest : TransitionFilmTest() { override val dark = false }

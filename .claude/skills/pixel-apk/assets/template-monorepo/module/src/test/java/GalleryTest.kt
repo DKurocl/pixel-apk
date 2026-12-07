@@ -52,13 +52,18 @@ class GalleryTest {
 
     /** Capture the incoming tab in this app at the Compose clock's actual timestamps. */
     @Test @Config(qualifiers = "w448dp-h997dp-xxhdpi")
-    fun appTabFilm() {
-        compose.setContent { FamilyTheme(dark = true) { CounterApp("Counter") } }
+    fun appTabFilm() = recordTab(true)
+
+    @Test @Config(qualifiers = "w448dp-h997dp-xxhdpi")
+    fun appTabFilmLight() = recordTab(false)
+
+    private fun recordTab(dark: Boolean) {
+        compose.setContent { FamilyTheme(dark = dark) { CounterApp("Counter") } }
         compose.waitForIdle()
         compose.mainClock.autoAdvance = false
         val tab = compose.onNode(androidx.compose.ui.test.hasText("Settings") and androidx.compose.ui.test.isSelectable())
         val bounds = tab.fetchSemanticsNode().boundsInRoot
-        val folder = File("build/reports/app-tab-film").apply { mkdirs() }
+        val folder = File(if (dark) "build/reports/app-tab-film" else "build/reports/light/app-tab-film").apply { mkdirs() }
         val times = mutableListOf<Long>()
         val origin = compose.mainClock.currentTime
         fun captureTab() {

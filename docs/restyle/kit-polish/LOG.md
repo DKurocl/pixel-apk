@@ -23,3 +23,5 @@ F5. Fitted the two switch trajectories to measured Settings centres. Track, bord
 F6. At the original half-alpha alignment, six of six measured phone PTS pass on each layer. Largest computed X error 0.954 dp and opacity error 0.0451. One fit for both layers, with linear interpolation between 16 ms rendered samples. CI gates all three sets.
 
 F7. Reviewed every remaining duplicate and all six crossfade mask intersections against the film states. reviewed-frames.json records exact times, areas and reasons. Both raw reports stay visible; CI blocks new duplicate times or larger overlaps.
+
+F8. Seven interrupted controls film both paths in dark and light (14 films). A second sheet request now keeps the same window alive. The pill carries its spring velocity, and bounded expansion uses the family spatial spring. All seven return to their original rendered rest. Light Settings and instrument surfaces use container/bright/highest roles; the dark instrument palette uses surface and blended card. Original light phone RGB and continuous internal velocity for Material-owned motion remain unmeasured.

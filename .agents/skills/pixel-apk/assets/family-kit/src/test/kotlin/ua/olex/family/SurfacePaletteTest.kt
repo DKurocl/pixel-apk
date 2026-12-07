@@ -50,6 +50,22 @@ class SurfacePaletteTest {
         }
     }
 
+    @Test fun lightRolesRenderInBothScreenFamilies() {
+        val palette = androidx.compose.material3.lightColorScheme()
+        compose.setContent {
+            FamilyTheme(dark = false) {
+                MaterialTheme(colorScheme = palette) {
+                    Row { samples("settings"); InstrumentSurfaces { samples("instrument") } }
+                }
+            }
+        }
+        for (screen in listOf("settings", "instrument")) {
+            checkPixel("$screen-page", palette.surfaceContainer)
+            checkPixel("$screen-card", palette.surfaceBright)
+            checkPixel("$screen-control", palette.surfaceContainerHighest)
+        }
+    }
+
     @Test fun screenRolesFollowPaletteChanges() {
         val pixel = darkColorScheme(surface = Color(0xFF0D0E12), surfaceContainer = Color(0xFF181920),
             surfaceContainerLow = Color(0xFF121318), surfaceBright = Color(0xFF2A2C34),

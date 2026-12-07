@@ -89,6 +89,7 @@ private fun NavTab(item: NavItem, selected: Boolean, onClick: () -> Unit, modifi
     // The pill's width (0 = the icon's own width, 1 = 56 dp) and its opacity, each on its own clock.
     val width = remember { Animatable(if (selected) 1f else 0f) }
     val alpha = remember { Animatable(if (selected) 1f else 0f) }
+    var widthVelocity by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     var previous by remember { mutableStateOf(selected) }
     LaunchedEffect(selected, still) {
         val changed = previous != selected
@@ -97,15 +98,20 @@ private fun NavTab(item: NavItem, selected: Boolean, onClick: () -> Unit, modifi
         if (!changed) return@LaunchedEffect
         if (selected) {
             // Reveal the surface with the selection ink. Its calibrated width spring starts later.
-            if (alpha.value <= 0f) {
+            val fresh = alpha.value <= 0f
+            if (fresh) {
+                widthVelocity = 0f
                 width.snapTo(0f)
                 alpha.snapTo(FamilyMotion.pillFirstFrameAlpha)
             }
             launch { alpha.animateTo(1f, tween(FamilyMotion.pillFade, easing = LinearEasing)) }
-            delay(FamilyMotion.pillEnterDelay)
-            width.animateTo(1f, FamilyMotion.pillSpring)
+            if (fresh) delay(FamilyMotion.pillEnterDelay)
+            width.animateTo(1f, FamilyMotion.pillSpring, initialVelocity = widthVelocity) { widthVelocity = velocity }
         } else {
             // The old pill keeps its width for about 20 ms (6 ms here plus the effect's own frame), then fades in about 40 ms, narrowing only a tenth.
+            if (width.value < 1f && widthVelocity != 0f) launch {
+                width.animateTo(width.value * .9f, FamilyMotion.pillSpring, initialVelocity = widthVelocity) { widthVelocity = velocity }
+            }
             delay(FamilyMotion.pillExitDelay)
             alpha.animateTo(0f, tween(FamilyMotion.pillFade, easing = LinearEasing))
             width.snapTo(0f)
@@ -113,7 +119,7 @@ private fun NavTab(item: NavItem, selected: Boolean, onClick: () -> Unit, modifi
     }
     LocalMotionProbe.current?.observe("tab:" + item.label) {
         val a = alpha.value
-        mapOf("selected" to if (selected) 1 else 0, "opacity" to a,
+        mapOf("selected" to if (selected) 1 else 0, "opacity" to a, "springVelocity" to widthVelocity,
             "widthDp" to pillWidth(56f, width.value, a, selected))
     }
     // The ink of the chosen tab changes in the first frame; only the pill and the icon take time.

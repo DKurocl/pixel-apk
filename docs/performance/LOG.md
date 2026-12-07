@@ -11,3 +11,5 @@ P5. Add forced-idle evidence collection and the physical-day drain procedure
 P6. Document the 120 Hz physical Pixel check and parse framestats
 
 P7. Record Alerts gate failures and fix shared compiler and Doze checks
+
+P8. Connect the generated emulator gates and main regression comparison to CI

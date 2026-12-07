@@ -45,7 +45,9 @@ baselineProfile {
 }
 if (providers.gradleProperty("measureApp").orNull == project.name) {
     android.sourceSets["main"].java.srcDir("src/performance/java")
-    android.sourceSets["release"].manifest.srcFile("src/performance/AndroidManifest.xml")
+    android.sourceSets.matching { it.name == "benchmarkRelease" || it.name == "nonMinifiedRelease" }.all {
+        manifest.srcFile("src/performance/AndroidManifest.xml")
+    }
 }
 
 composeCompiler {

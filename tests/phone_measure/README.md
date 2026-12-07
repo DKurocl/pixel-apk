@@ -39,3 +39,11 @@ python tests/compare_phone_back.py "$PREVIEW_FILM" docs/restyle/kit-motion/phone
 ```
 
 Scaffold gallery requires all 123 registered layer samples. The strict comparison fails on a missing sample or any width/centre pair outside 1 dp at every common time within one 16 ms film frame. Each row reports the best time offset, both signed errors and the verdict. The artifact upload also runs on failure.
+
+Reproduce the numeric globe coverage on the two Clock recordings, then check the generated Clock film set from the same checkout. The local 40%, 50% and 60% contrast masks use the 35th and 95th percentiles of the same 24 dp crop. Polar opening counts use the outer silhouette as their origin. The film comparison gates both optical endpoints for the hourglass and stopwatch within one 120 Hz frame. Its separate regression limits are 0.03 optical phase RMS for the globe and stopwatch, 3% for settled and peak globe ink area and a minimum 80% of the smallest measured polar opening. These are regression thresholds chosen for the synthetic renderer.
+
+```sh
+refs=docs/restyle/kit-polish/icon-traces
+python tests/phone_measure/globe_ink.py "$refs/summary.json" globe-ink.csv "$CLOCK_122250" "$CLOCK_203212"
+python tests/compare_clock_icons.py "$CLOCK_FILMS" "$refs" clock-tables
+```

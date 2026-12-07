@@ -6,8 +6,15 @@ import sys
 
 import numpy as np
 from PIL import Image, ImageFilter
+from phone_measure.globe_ink import COLUMNS, coverage
 
 GLYPHS={"alarm":"alarm","world":"language","timer":"hourglass_empty","stopwatch":"timer","bedtime":"bedtime"}
+
+def glyph_image(folder, index):
+    with Image.open(folder/f"{index:04}.png") as frame:
+        if frame.size != (540, 192):
+            raise ValueError(f"Unexpected Clock film geometry {frame.size}")
+        return frame.crop((369, 30, 441, 102)).convert("L")
 
 def phase(folder):
     frames=json.loads((folder/"frames.json").read_text())["frames"]
@@ -15,12 +22,9 @@ def phase(folder):
     ink=next(i for i,r in enumerate(frames) if r["values"]["tab:Next"]["selected"])
     masks=[]
     for r in frames:
-        with Image.open(folder/f"{r['index']:04}.png") as frame:
-            # 180 dp, two tabs. Sample the 24 dp glyph of the second.
-            if frame.size!=(540,192):raise ValueError(f"Unexpected Clock film geometry {frame.size}")
-            glyph=frame.crop((369,30,441,102)).convert("L")
-            binary=glyph.point(lambda v:255 if v>135 else 0)
-            masks.append(np.asarray(binary.filter(ImageFilter.GaussianBlur(1)),dtype=float)/255)
+        glyph = glyph_image(folder, r["index"])
+        binary = glyph.point(lambda v:255 if v>135 else 0)
+        masks.append(np.asarray(binary.filter(ImageFilter.GaussianBlur(1)),dtype=float)/255)
     distances=np.abs(np.diff(masks,axis=0)).sum(axis=(1,2))
     distances[:ink]=0
     measured=np.r_[0,np.cumsum(np.maximum(0,distances-1))]
@@ -28,6 +32,45 @@ def phase(folder):
     measured/=measured[-1]
     start,end=np.searchsorted(measured,[.025,.975])
     return times-times[ink],measured,int(times[start]-times[ink]),int(times[end]-times[ink])
+
+def compare_globe_ink(folder, source, out):
+    frames = json.loads((folder/"frames.json").read_text())["frames"]
+    origin = next(r["t_ms"] for r in frames if r["values"]["tab:Next"]["selected"])
+    samples = []
+    for frame in frames:
+        image = np.asarray(glyph_image(folder, frame["index"]))
+        samples.append([frame["t_ms"]-origin, *coverage(image)])
+
+    columns = ["age_from_label_ms", *COLUMNS]
+    with (out/"globe-ink-film.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(columns)
+        writer.writerows(samples)
+    with source.open() as stream:
+        observations = list(csv.DictReader(stream))
+    summary = []
+    def metrics(rows):
+        resting = [r["ink50_px"] for r in rows if r["age_from_label_ms"] >= 500]
+        moving = [r["ink50_px"] for r in rows if 0 <= r["age_from_label_ms"] <= 450]
+        return {"settled_px": float(np.median(resting)), "peak_px": max(moving),
+                "min_open_px": min(min(r["upper_clear_px"], r["lower_clear_px"]) for r in rows)}
+    target = [dict(zip(columns, row)) for row in samples]
+    kit = metrics(target)
+    for event in sorted({r["event"] for r in observations}):
+        rows = [{k: float(r[k]) for k in columns} for r in observations if r["event"] == event]
+        phone = metrics(rows)
+        if any(r["width_px"] != 60 or r["height_px"] != 60 for r in [*rows, *target]):
+            raise AssertionError("Globe silhouette changed")
+        # Separate regression limits for ink coverage and a filled-in polar opening.
+        ok = (all(abs(kit[k]-phone[k]) <= .03*phone[k] for k in ("settled_px", "peak_px"))
+              and kit["min_open_px"] >= .8*phone["min_open_px"])
+        summary.append({"event": event, "phone": phone, "kit": kit, "pass": ok})
+    if len(summary) != 2:
+        raise ValueError("Expected both independent globe recordings")
+    (out/"globe-ink-comparison.json").write_text(json.dumps(summary, indent=2)+"\n")
+    for row in summary:
+        print("Globe ink", row)
+    return all(row["pass"] for row in summary)
 
 def compare(root,refs,out):
     out.mkdir(exist_ok=True,parents=True)
@@ -51,4 +94,11 @@ def compare(root,refs,out):
         results.append(row)
     (out/"icon-comparison.json").write_text(json.dumps(results,indent=2)+"\n")
     for r in results:print(r)
+    ink_pass = compare_globe_ink(root/"language", refs/"globe-ink.csv", out)
+    timed = [r for r in results if r["event"].endswith(("-timer", "-stopwatch"))]
+    if len(timed) != 3 or not all(r.get("timing_within_phone_frame") for r in timed):
+        raise AssertionError("Hourglass or stopwatch timing outside one recorded phone frame")
+    sweeps = [r for r in results if r["event"].endswith(("-world", "-stopwatch"))]
+    if len(sweeps) != 3 or not all(r.get("phase_rms", 1) <= .03 for r in sweeps) or not ink_pass:
+        raise AssertionError("Clock sweep or globe ink regression")
 if __name__=="__main__":compare(*map(Path,sys.argv[1:]))

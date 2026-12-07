@@ -501,6 +501,10 @@ The five glyph masters come from Material Symbols Outlined, Apache-2.0, upstream
 
 The first physical blind round exposed a collapsing world-clock silhouette. The language symbol now keeps its 800-unit rim fixed and projects moving meridians. Its initial 400 ms timeline is inferred from the two visible 366 and 391 ms optical endpoints. The rendered glyph and the animation timer are measured separately.
 
+In the subsequent bar film the stopwatch reached the early high-speed part before Clock. At 101 ms from label selection the old normalized optical motion was .240 and the phone trace was .076. The revised 542 ms hand sweep uses two joined monotone cubic segments. Alternating PTS from the single stopwatch recording guided the initial curve fit. Its early control points were then adjusted against the rendered glyph, so this recording is calibration evidence. The 60 Hz film reaches the 2.5 and 97.5 percent landmarks at 32 and 496 ms (phone 33.67 and 493.96 ms). Whole-curve RMS falls from .0750 to .0182. The hourglass still uses the original curve.
+
+The explicit globe geometry keeps a fixed rim and latitude strokes and projects three meridians over 424 ms. The stroke widths and perspective are inferred from optical coverage. At a local midpoint threshold two original visits both have median settled area 2035 px and peak areas 2203 and 2205 px. The revised kit film gives 2030 and 2207 px. All 157 reference samples and 43 kit frames keep a 60 x 60 px silhouette. No foreground mask or original artwork is distributed. The optical start still occurs at 32 ms (phone 15.39 and 14.72 ms). The 384 ms finish lies between the two measured endpoints (366.11 and 390.60 ms). Such an interval exceeds the width of a single common +/-8.33 ms endpoint tolerance.
+
 <a id="44"></a>
 
 ## 44. Clock launch

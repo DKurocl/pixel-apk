@@ -70,7 +70,7 @@ class MorphIcon(val name: String, val contours: List<GlyphContour>, val on: Part
     /** Build the displayed glyph, including projected meridians during the globe gesture. */
     fun build(fill: Float, matrices: FloatArray, into: Path, gesturePhase: Float = 1f) {
         if (globe != null) {
-            globe.build(into.asAndroidPath(), gesturePhase)
+            globe.build(into.asAndroidPath(), gesturePhase, fill)
             return
         }
         into.reset()
@@ -162,7 +162,7 @@ object MorphIcons {
         "timer" to ({ i: Int, t: Float, p: PartPose ->
             if (i == 1) {
                 p.px = 480f; p.py = -440f
-                p.rotation = 360f * FamilyMotion.clockProgress(t)
+                p.rotation = 360f * FamilyMotion.stopwatchSweep.getInterpolation(t)
             }
         } to FamilyMotion.stopwatchDuration),
         // The bell rings: two swings from its top that die away; the clapper swings against it.

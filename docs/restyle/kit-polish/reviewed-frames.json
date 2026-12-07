@@ -3,25 +3,25 @@
     "duplicate_ms": [
       48
     ],
-    "reason": "Selected ink and capsule already visible. The width spring is still at its fitted start and the fade holds its initial sample."
+    "reason": "Selection ink and fill already changed. The new capsule is still hidden at this frame, inside the measured interval before its reveal."
   },
   "bedtime": {
     "duplicate_ms": [
       48
     ],
-    "reason": "Selected ink and capsule already visible. The width spring is still at its fitted start and the fade holds its initial sample."
+    "reason": "Selection ink and fill already changed. The new capsule is still hidden at this frame, inside the measured interval before its reveal."
   },
   "hourglass_empty": {
     "duplicate_ms": [
       48
     ],
-    "reason": "Selected ink and capsule already visible. The width spring is still at its fitted start and the fade holds its initial sample."
+    "reason": "Selection ink and fill already changed. The new capsule is still hidden at this frame, inside the measured interval before its reveal."
   },
   "timer": {
     "duplicate_ms": [
       48
     ],
-    "reason": "Selected ink and capsule already visible. The width spring is still at its fitted start and the fade holds its initial sample."
+    "reason": "Selection ink and fill already changed. The new capsule is still hidden at this frame, inside the measured interval before its reveal."
   },
   "choice-change": {
     "duplicate_ms": [
@@ -138,7 +138,7 @@
     "duplicate_ms": [
       48
     ],
-    "reason": "Selected ink and capsule already visible. The width spring is still at its fitted start and the fade holds its initial sample."
+    "reason": "Selection ink and fill already changed. The new capsule is still hidden at this frame, inside the measured interval before its reveal."
   },
   "hold-left": {
     "duplicate_ms": [

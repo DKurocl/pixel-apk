@@ -72,6 +72,8 @@ def bar(root):
     kit_motion_start = next(t0 for (t0, w0), (_, w1) in zip(samples, samples[1:]) if w1 > w0)
     width_table("First visible alignment", clock, samples, new_start, 26, ink)
     all_widths_match = width_table("Motion start alignment", clock, samples, kit_motion_start, 30, ink)
+    if abs(new_start-ink-26)>1000/120:
+        raise AssertionError("First visible capsule must be within one phone frame of Clock +26 ms")
     if not all_widths_match or abs((kit_motion_start - ink) - 30) > 1000 / 120:
         raise AssertionError("Clock motion-start tolerance: 1 dp at every PTS and one phone frame at onset")
 

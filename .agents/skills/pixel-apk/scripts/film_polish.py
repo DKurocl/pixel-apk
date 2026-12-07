@@ -5,16 +5,13 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from bar_timing import matches_clock
 
 def exact_stalls(digests, times, holds):
     active=[i for i in range(1,len(digests)) if digests[i]!=digests[i-1]]
     if not active:return []
     return [times[i] for i in range(active[0]+1,active[-1]) if digests[i]==digests[i-1]
             and not any(a<=times[i-1] and times[i]<=b for a,b in holds)]
-
-def coupling(starts,step):
-    if any(v is None for v in starts):return False
-    return max(starts)-min(starts)<=step
 
 def overlap(a,b,dx_a,dx_b,alpha_a,alpha_b):
     if min(alpha_a,alpha_b)<=.2:return 0
@@ -72,8 +69,8 @@ def inspect(root,clock):
                 return next((t for t,f in zip(times,frames) if pred(f["values"])),None)
             ink=onset(lambda v:v["tab:Next"]["selected"])
             changed=onset(lambda v:v[icon]["fill"]>.01)
-            pill=onset(lambda v:v["tab:Next"]["opacity"]>.001)
-            report.update(ink_ms=ink,icon_fill_ms=changed,pill_ms=pill,coupled_one_frame=coupling([ink,changed,pill],1000/120))
+            pill=onset(lambda v:v["tab:Next"]["opacity"]>.04)
+            report.update(ink_ms=ink,icon_fill_ms=changed,pill_ms=pill,clock_timing_pass=matches_clock(ink,changed,pill))
         if folder.name in ("page-forward","page-back"):
             first="root" if folder.name=="page-forward" else "Child"
             last="Child" if first=="root" else "root"
@@ -88,7 +85,7 @@ def inspect(root,clock):
                 if hit:intersections.append({"t_ms":t,"glyph_pixels":hit})
             report["text_overlap"]=intersections
         reports.append(report)
-    if {v["film"] for v in reports if "coupled_one_frame" in v}!={"alarm","language","hourglass_empty","timer","bedtime"}:raise ValueError("Clock selection films missing")
+    if {v["film"] for v in reports if "clock_timing_pass" in v}!={"alarm","language","hourglass_empty","timer","bedtime"}:raise ValueError("Clock selection films missing")
     if {v["film"] for v in reports if "text_overlap" in v}!={"page-forward","page-back"}:raise ValueError("Missing two-page text coverage")
     reports.extend(window_reports(root.parent / "window-films"))
     names = {r["film"] for r in reports}
@@ -101,4 +98,4 @@ def cli(args):
     reports=inspect(args.films,args.icons)
     for r in reports:print(json.dumps(r))
     args.json.write_text(json.dumps(reports,indent=2)+"\n",encoding="utf8")
-    return int(any(r["duplicate_ms"] or r.get("text_overlap") or r.get("coupled_one_frame") is False for r in reports))
+    return int(any(r["duplicate_ms"] or r.get("text_overlap") or r.get("clock_timing_pass") is False for r in reports))

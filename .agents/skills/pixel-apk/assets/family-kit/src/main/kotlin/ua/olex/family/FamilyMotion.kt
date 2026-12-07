@@ -169,7 +169,7 @@ internal object FamilyMotion {
     // motion: MM-16 choice none
     const val splashWaitMax = 900L
     // motion: MM-03 fit motion-sources.md#43
-    const val globeDuration = 432
+    const val globeDuration = 400
     // motion: MM-03 fit motion-sources.md#43
     const val timerDuration = 404
     // motion: MM-03 fit motion-sources.md#43

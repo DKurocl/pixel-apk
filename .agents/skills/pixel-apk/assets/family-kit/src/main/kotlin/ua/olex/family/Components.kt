@@ -137,7 +137,9 @@ fun PixelSwitch(
     MaterialTheme(motionScheme = MotionScheme.standard()) {
         Switch(
             checked = checked, onCheckedChange = onCheckedChange, modifier = modifier, enabled = enabled, interactionSource = interactionSource,
-            colors = SwitchDefaults.colors(uncheckedThumbColor = cs.outline, uncheckedIconColor = cs.surfaceContainerHighest),
+            colors = SwitchDefaults.colors(uncheckedThumbColor = cs.outline,
+                uncheckedTrackColor = if (LocalFamilyDark.current) cs.surfaceContainerHigh else cs.surfaceContainerHighest,
+                uncheckedIconColor = cs.surfaceContainerHighest),
             thumbContent = {
                 Symbol(if (checked) Glyph.CHECK else Glyph.CLOSE,
                     modifier = if (inspecting) Modifier.testTag("film-switch-thumb") else Modifier,
@@ -274,9 +276,18 @@ fun FamilyGroup(title: String?, rows: List<@Composable (RowPlace) -> Unit>, modi
  */
 @Composable
 fun FamilyTopBar(title: String, onBack: (() -> Unit)?, modifier: Modifier = Modifier, actions: @Composable RowScope.() -> Unit = {}, overflow: (() -> Unit)? = null, subtitle: String? = null) {
-    Row(modifier.fillMaxWidth().padding(horizontal = UiTokens.pageGutter).heightIn(min = 64.dp),
+    Row(modifier.fillMaxWidth().padding(start = if (onBack == null) 24.dp else 20.dp, end = UiTokens.pageGutter)
+        .heightIn(min = if (onBack == null) 64.dp else 56.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (onBack != null) HeaderAction(Glyph.ARROW_BACK, "Back", onBack)
+        if (onBack != null) {
+            val haptics = rememberHaptics()
+            androidx.compose.material3.IconButton(onClick = { haptics.tick(); onBack() },
+                modifier = Modifier.size(48.dp).semantics { contentDescription = "Back" }) {
+                Box(Modifier.size(40.dp).background(Surfaces.control, CircleShape), contentAlignment = Alignment.Center) {
+                    Symbol(Glyph.ARROW_BACK, color = MaterialTheme.colorScheme.onSurface)
+                }
+            }
+        }
         Column(Modifier.weight(1f)) {
             Text(title, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Normal),
                 maxLines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1f) 2 else 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
@@ -330,7 +341,7 @@ fun PageScaffold(
             alpha = (p * 1.6f).coerceIn(0f, 1f)
             if (enter == PageEnter.FORWARD) translationX = (1f - p) * shift * (if (rtl) -1f else 1f)
         }) {
-            FamilyTopBar(title, onBack, Modifier.statusBarsPadding().padding(top = 4.dp), actions, overflow, subtitle)
+            FamilyTopBar(title, onBack, Modifier.statusBarsPadding(), actions, overflow, subtitle)
             val page: @Composable (Modifier) -> Unit = { m ->
                 Column(m.let { if (fab != null) it.fabScroll(fab) else it }.let { if (scroll) it.verticalScroll(rememberScrollState()) else it }
                     .padding(horizontal = UiTokens.pageGutter, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)

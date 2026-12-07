@@ -35,16 +35,32 @@ class BlindSceneActivity : ComponentActivity() {
         if (intent.getBooleanExtra("play", false)) take++
     }
 
+    private val secondTake get() = intent.getIntExtra("round", 1) == 2
+
+    private suspend fun pressAt(x: Float, y: Float) {
+        val down = SystemClock.uptimeMillis()
+        fun send(action: Int) {
+            val event = android.view.MotionEvent.obtain(down, SystemClock.uptimeMillis(), action,
+                window.decorView.width * x, window.decorView.height * y, 0)
+            try { dispatchTouchEvent(event) } finally { event.recycle() }
+        }
+        send(android.view.MotionEvent.ACTION_DOWN)
+        delay(64)
+        send(android.view.MotionEvent.ACTION_UP)
+    }
+
     private fun gesture(progress: Float) = BackEventCompat(
-        resources.displayMetrics.widthPixels * (1f - .55f * progress),
+        resources.displayMetrics.widthPixels * (if (secondTake && intent.getStringExtra("scene") == "cancel") .55f * progress else 1f - .55f * progress),
         resources.displayMetrics.heightPixels * .5f, progress,
-        BackEventCompat.EDGE_RIGHT, SystemClock.uptimeMillis()
+        if (secondTake && intent.getStringExtra("scene") == "cancel") BackEventCompat.EDGE_LEFT else BackEventCompat.EDGE_RIGHT, SystemClock.uptimeMillis()
     )
 
     @Composable
     private fun Scene(scene: String) {
         var route by remember { mutableStateOf(if (scene in setOf("back", "cancel")) "detail" else null) }
         var shown by remember { mutableStateOf(false) }
+        var selectedTab by remember { mutableIntStateOf(if (secondTake) 2 else 0) }
+        var checked by remember { mutableStateOf(!secondTake) }
         val messages = remember { Messages() }
         val reveal = remember { RevealState(0f) }
         LaunchedEffect(scene) {
@@ -64,6 +80,8 @@ class BlindSceneActivity : ComponentActivity() {
                     repeat(4) { withFrameNanos {}; onBackPressedDispatcher.dispatchOnBackProgressed(gesture((it + 1) * .017f)) }
                     onBackPressedDispatcher.onBackPressed()
                 }
+                "tab" -> pressAt(.30f, .935f)
+                "switch" -> pressAt(.87f, .5f)
                 "snack" -> messages.show("Alarm deleted", "Undo") {}
                 "launch" -> SplashHandoff.revealContent(reveal)
                 else -> shown = true
@@ -74,8 +92,8 @@ class BlindSceneActivity : ComponentActivity() {
                 "open", "back", "cancel" -> PageHost(route, { null }, { if (it == null) 0 else 1 },
                     { route = null }, Modifier.fillMaxSize()) { page ->
                     val title = when (scene) {
-                        "open" -> if (page == null) "Network and Internet" else "Adaptive connectivity"
-                        "back" -> if (page == null) "Network and Internet" else "Internet"
+                        "open" -> if (page == null) "Network and Internet" else if (secondTake) "Internet" else "Adaptive connectivity"
+                        "back" -> if (page == null) "Network and Internet" else if (secondTake) "Adaptive connectivity" else "Internet"
                         else -> if (page == null) "Settings" else "Apps"
                     }
                     val rows = when (title) {
@@ -93,20 +111,21 @@ class BlindSceneActivity : ComponentActivity() {
                 "tab" -> Box(Modifier.align(Alignment.BottomCenter)) {
                     FamilyNavBar(listOf(NavItem("Alarms", "alarm"), NavItem("World clock", "language"),
                         NavItem("Timers", "hourglass_empty"), NavItem("Stopwatch", "timer"), NavItem("Bedtime", "bedtime")),
-                        if (shown) 1 else 0, {})
+                        selectedTab, { selectedTab = it })
                 }
                 "switch" -> Box(Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 16.dp)) {
-                    SwitchRow(RowPlace.Alone, "Always-on display", null, !shown) {}
+                    SwitchRow(RowPlace.Alone, "Always-on display", null, checked) { checked = it }
                 }
                 "menu" -> Box(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 12.dp, end = 12.dp)) {
                     Box(Modifier.size(48.dp))
-                    FamilyMenu(shown, {}, listOf("Clear history", "Choose theme", "Privacy Policy", "Send feedback", "Help")) {}
+                    FamilyMenu(shown, {}, listOf("Clear history", "Choose theme", "Privacy Policy", "Send feedback", "Help"),
+                        leading = { i -> Symbol(listOf(Glyph.HISTORY, Glyph.PALETTE, Glyph.SHIELD, Glyph.INFO, Glyph.HELP)[i]) }) {}
                 }
-                "dialog" -> if (shown) FamilyDialog("Select Private DNS Mode", {}, {
+                "dialog" -> if (shown) FamilyDialog(if (secondTake) "Choose theme" else "Select Private DNS Mode", {}, {
                     FamilyButton("Save", {})
                 }, { FamilyButton("Cancel", {}, kind = ButtonKind.TEXT) }) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        listOf("Off", "Automatic", "Private DNS provider hostname").forEachIndexed { i, s ->
+                        (if (secondTake) listOf("Light", "Dark", "System default") else listOf("Off", "Automatic", "Private DNS provider hostname")).forEachIndexed { i, s ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 androidx.compose.material3.RadioButton(selected = i == 1, onClick = null)
                                 Spacer(Modifier.width(12.dp))

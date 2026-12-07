@@ -21,3 +21,5 @@ F4. Globe onset measured at +16 ms in the film, +15.39 and +14.72 ms on the phon
 F5. Fitted the two switch trajectories to measured Settings centres. Track, border, thumb and icon colours share the travel fraction. Computed 212/212 recorded centre samples within 1 dp, largest error 0.592 dp after aligning the midpoint. The six coverage and error checks block CI. Colour interpolation is inferred; the recording has no original RGB series.
 
 F6. At the original half-alpha alignment, six of six measured phone PTS pass on each layer. Largest computed X error 0.954 dp and opacity error 0.0451. One fit for both layers, with linear interpolation between 16 ms rendered samples. CI gates all three sets.
+
+F7. Reviewed every remaining duplicate and all six crossfade mask intersections against the film states. reviewed-frames.json records exact times, areas and reasons. Both raw reports stay visible; CI blocks new duplicate times or larger overlaps.

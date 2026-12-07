@@ -197,6 +197,14 @@ internal object FamilyMotion {
     const val splashWaitMax = 900L
     // motion: MM-03 fit motion-sources.md#43
     const val globeDuration = 424
+    // The renderer samples the first tween frame one display tick after selection.
+    // Fit the early optical pose, then rejoin the measured whole-turn trajectory.
+    // motion: MM-03 fit motion-sources.md#43
+    val globeTurn = androidx.compose.animation.core.keyframes<Float> {
+        durationMillis = globeDuration
+        .041f at 0
+        .1f at (globeDuration / 10)
+    }
     // motion: MM-03 fit motion-sources.md#43
     const val timerDuration = 404
     // motion: MM-03 fit motion-sources.md#43

@@ -24,3 +24,7 @@ The strict detector exits with status 1 when it finds quality issues. Scaffold g
 - [Input recordings and measurement methods](../kit-motion/PHONE_CHECKS.md) and [historical Back samples](../kit-motion/PHONE_BACK_FRAMES.md).
 - [Clock icon measurements](icon-traces/summary.json) and [independent Tea Shelf trial](TRIAL.md).
 - CI publishes pixel-reference-sheets, the 60 Hz family / icon / window films, strict polish.json, and phone-tables. Numeric exports report each retained phone PTS, the alignment, observable, threshold and residual, including failures.
+
+## Known gaps
+
+- F4. Bedtime at PTS 9.03693 s in recording 122250 has a visible selection, but the residual shape energy after removing the fill step and settled noise gives no reproducible start/end across luma thresholds 115, 135 and 155. Keep the measured selection fill. The two globe endpoints also differ from one another by 24.49 ms; a single finish cannot meet both 8.33 ms windows.

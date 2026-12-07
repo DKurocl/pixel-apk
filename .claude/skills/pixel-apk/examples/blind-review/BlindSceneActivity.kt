@@ -29,7 +29,13 @@ class BlindSceneActivity : ComponentActivity() {
         enableEdgeToEdge()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val scene = intent.getStringExtra("scene") ?: "open"
-        setContent { FamilyTheme(dark = true) { Scene(scene) } }
+        setContent {
+            FamilyTheme(dark = true) {
+                if (scene in setOf("tab", "menu", "snack", "expand", "launch", "clock-card")) {
+                    InstrumentSurfaces { Scene(scene) }
+                } else Scene(scene)
+            }
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -111,6 +117,11 @@ class BlindSceneActivity : ComponentActivity() {
                         }
                     }
                 }
+                "clock-card" -> androidx.compose.material3.Surface(
+                    color = Surfaces.card,
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(UiTokens.outerCorner),
+                    modifier = Modifier.align(Alignment.Center).fillMaxWidth().padding(16.dp).height(144.dp)
+                ) { Box(Modifier.padding(24.dp)) { Text("07:00") } }
                 "tab" -> Box(Modifier.align(Alignment.BottomCenter).onGloballyPositioned {
                     val bounds = it.boundsInWindow()
                     tabTarget = androidx.compose.ui.geometry.Offset(bounds.left + bounds.width * .30f,

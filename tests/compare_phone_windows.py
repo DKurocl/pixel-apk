@@ -17,7 +17,7 @@ def first_after(t,v,level):
 def role_windows(base,phone,out,details):
     for role in ("menu","dialog","editor"):
         folder=base/"window-films"/role
-        frames=json.loads((folder/"frames.json").read_text());t=clock(frames);v=[];prev=None
+        frames=json.loads((folder/"frames.json").read_text());t=clock(frames);v=[];prev=None;heights=[]
         first=next(r["t_ms"] for r in frames if r["window"]);changed=0
         for f in frames:
             if not f["window"]:v.append(np.nan);continue
@@ -25,10 +25,12 @@ def role_windows(base,phone,out,details):
             changed+=prev is not None and not np.array_equal(a,prev)
             prev=a
             if role=="menu":
-                # The colour at the bottom right is the popup's empty corner.
-                contrast=np.max(np.abs(a[:,:,:3].astype(float)-[29,27,32]),axis=2)
+                # The popup has rounded corners. Sample its actual backdrop each frame.
+                rgb = a[:, :, :3].astype(float)
+                contrast = np.max(np.abs(rgb - rgb[0, 0]), axis=2)
                 ys,xs=np.where(contrast>2)
                 v.append(xs.max()-xs.min()+1 if len(xs) else 0)
+                heights.append(int(np.ptp(ys)) + 1 if len(ys) else 0)
             elif role=="editor":
                 mid=a.shape[1]//2;ys=np.flatnonzero((a[:,mid,3]>200)&(a[:,mid,0]>15))
                 v.append(ys[0]/3 if len(ys) else a.shape[0]/3)
@@ -41,6 +43,11 @@ def role_windows(base,phone,out,details):
         elif role=="menu":
             ref=np.array([list(map(float,l.split()[1:])) for l in (phone/"calculator-menu.txt").read_text().splitlines()[1:] if l.startswith("menu ")])
             ref=ref[(ref[:,0]>=12.987)&(ref[:,0]<=13.38)]
+            extent = np.column_stack([v[vis], heights])
+            if tuple(extent[-1]) != (588, 780) or np.any(np.diff(extent, axis=0) < -1):
+                raise AssertionError(f"Menu contour or opening direction changed: {extent.tolist()}")
+            details[role]["rest_width_height_px"] = extent[-1].astype(int).tolist()
+            details[role]["peak_overrun_xy_px"] = (extent.max(axis=0) - extent[-1]).astype(int).tolist()
             size=v/v[-1];width=ref[:,3]/588
             if max(size[vis])-min(size[vis])<.1:raise ValueError("Missing menu opening")
             po=first_after(ref[:,0]*1000,width,.8);ko=first_after(t[vis],size[vis],.8)

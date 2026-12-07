@@ -106,12 +106,27 @@ private fun rememberAnimationsDisabled(): Boolean {
     return disabled
 }
 
-/** The three tones of the family: the page, a row or card on it, a control on a row. */
+private val LocalInstrumentSurfaces = staticCompositionLocalOf { false }
+
+/** Clock and Calculator use a deeper dark canvas than Settings on the same Pixel palette. */
+@Composable
+fun InstrumentSurfaces(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalInstrumentSurfaces provides true, content = content)
+}
+
 object Surfaces {
-    // The owner's pick, closest to Android's Settings: in dark, a low page under the brightest rows; in light, a grey page under white rows.
-    val page: Color @Composable get() = if (LocalFamilyDark.current) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surfaceContainer
-    val card: Color @Composable get() = if (LocalFamilyDark.current) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceBright
-    val control: Color @Composable get() = if (LocalFamilyDark.current) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerHighest
+    val page: Color @Composable get() =
+        if (LocalFamilyDark.current && LocalInstrumentSurfaces.current) MaterialTheme.colorScheme.surface
+        else MaterialTheme.colorScheme.surfaceContainer
+
+    val card: Color @Composable get() {
+        val colors = MaterialTheme.colorScheme
+        return if (LocalFamilyDark.current && LocalInstrumentSurfaces.current)
+            androidx.compose.ui.graphics.lerp(colors.surfaceContainerLow, colors.surfaceContainer, .5f)
+        else colors.surfaceBright
+    }
+
+    val control: Color @Composable get() = MaterialTheme.colorScheme.surfaceContainerHighest
 }
 
 object UiTokens {

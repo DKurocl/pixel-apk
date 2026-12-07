@@ -138,7 +138,7 @@ fun PixelSwitch(
         Switch(
             checked = checked, onCheckedChange = onCheckedChange, modifier = modifier, enabled = enabled, interactionSource = interactionSource,
             colors = SwitchDefaults.colors(uncheckedThumbColor = cs.outline,
-                uncheckedTrackColor = if (LocalFamilyDark.current) cs.surfaceContainerHigh else cs.surfaceContainerHighest,
+                uncheckedTrackColor = cs.surfaceContainerHighest,
                 uncheckedIconColor = cs.surfaceContainerHighest),
             thumbContent = {
                 Symbol(if (checked) Glyph.CHECK else Glyph.CLOSE,
@@ -284,7 +284,7 @@ fun FamilyTopBar(title: String, onBack: (() -> Unit)?, modifier: Modifier = Modi
             androidx.compose.material3.IconButton(onClick = { haptics.tick(); onBack() },
                 modifier = Modifier.size(48.dp).semantics { contentDescription = "Back" }) {
                 Box(Modifier.size(40.dp).background(Surfaces.control, CircleShape), contentAlignment = Alignment.Center) {
-                    Symbol(Glyph.ARROW_BACK, color = MaterialTheme.colorScheme.onSurface)
+                    Symbol(Glyph.ARROW_BACK, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

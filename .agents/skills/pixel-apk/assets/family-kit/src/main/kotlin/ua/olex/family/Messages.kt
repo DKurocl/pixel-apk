@@ -45,7 +45,17 @@ fun MessageHost(messages: Messages, above: Dp = 0.dp, modifier: Modifier = Modif
         }
     }
     Box(modifier) {
-        SnackbarHost(state, Modifier.align(Alignment.BottomCenter).padding(bottom = above))
+        SnackbarHost(state, Modifier.align(Alignment.BottomCenter).padding(bottom = above)) { message ->
+            if (LocalFamilyDark.current) {
+                val colors = MaterialTheme.colorScheme
+                androidx.compose.material3.Snackbar(snackbarData = message,
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(UiTokens.outerCorner),
+                    containerColor = Surfaces.control, contentColor = colors.onSurface,
+                    actionColor = colors.primary)
+            } else {
+                androidx.compose.material3.Snackbar(snackbarData = message)
+            }
+        }
     }
 }
 

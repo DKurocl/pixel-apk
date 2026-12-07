@@ -76,6 +76,24 @@ class WindowFilmTest {
         out.resolve("frames.json").writeText(frames.toString(2))
     }
 
+    @Test fun menuActionsAndDismissRemainAccessible() {
+        var open by mutableStateOf(false)
+        var selected = -1
+        compose.setContent {
+            FamilyTheme {
+                Box {
+                    FamilyButton("Actions", { open = true })
+                    FamilyMenu(open, { open = false }, listOf("Rename", "Archive")) { selected = it }
+                }
+            }
+        }
+        compose.onNodeWithText("Actions").performClick()
+        compose.onNodeWithText("Archive").assertHasClickAction().performClick()
+        compose.waitForIdle()
+        compose.runOnIdle { check(selected == 1 && !open) }
+        compose.onNodeWithText("Archive").assertDoesNotExist()
+    }
+
     @Test fun menu() = record("menu")
     @Test fun dialog() = record("dialog")
     @Test fun editor() = record("editor")

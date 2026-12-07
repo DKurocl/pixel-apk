@@ -9,3 +9,5 @@ S2. Eleven public text roles fitted on lossless screenshots with the shipped var
 S3. Measured 20 light roles including the switch glyphs, outline and back ink. Replaced the light palette fixture with the observed palette. All overlapping flat colours agree with the supplied first pass to one level.
 
 S4. Computed black scrims fit DNS 0.60, picker 0.60, sheet 0.32 within rounding. Applied dialog and sheet scrims and the inferred 0.21 light Settings row press. Calculator 08/09 have zero changed pixels inside the sampled key rectangle.
+
+S5. Added reusable item editor, time picker and swipe deletion, recorded the snackbar/FAB gap and produced seven numeric-outline comparisons from fourteen local Compose captures. Full component tolerances remain open.

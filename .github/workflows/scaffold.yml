@@ -71,6 +71,9 @@ jobs:
           python3 tests/test_screen_recipes.py "$kit"
           "$RUNNER_TEMP/gallery-tools/bin/python" tests/test_compare_screen.py
           "$RUNNER_TEMP/gallery-tools/bin/python" tests/check_gallery_navigation.py "$kit" "$RUNNER_TEMP/sample/apps/counter/build/reports/ui-previews"
+      - name: Render seven lossless comparison sheets
+        run: |
+          "$RUNNER_TEMP/gallery-tools/bin/python" tests/phone_measure/lossless_sheets.py .agents/skills/pixel-apk/references/lossless-parts.json "$RUNNER_TEMP/sample/family/build/reports/lossless-parts" "$RUNNER_TEMP/pixel-reference-sheets/lossless"
       - name: Show frame clock calibration
         run: cat "$RUNNER_TEMP/sample/family/build/reports/film/calibration.csv"
       - name: Exercise flicker detector controls

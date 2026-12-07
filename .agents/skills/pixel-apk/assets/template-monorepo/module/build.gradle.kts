@@ -46,3 +46,8 @@ if (providers.gradleProperty("measureApp").orNull == project.name) {
     android.sourceSets["main"].java.srcDir("src/performance/java")
     android.sourceSets["release"].manifest.srcFile("src/performance/AndroidManifest.xml")
 }
+
+composeCompiler {
+    reportsDestination.set(layout.buildDirectory.dir("reports/compose"))
+    metricsDestination.set(layout.buildDirectory.dir("reports/compose"))
+}

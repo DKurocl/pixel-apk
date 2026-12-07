@@ -499,6 +499,8 @@ Measured at 120 Hz using PTS and thresholded cumulative glyph change. Globe 2.5 
 
 The five glyph masters come from Material Symbols Outlined, Apache-2.0, upstream material-design-icons commit 10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7. Run family-kit/tools/morph_data.py with the upstream font, destination ClockMorphData.kt, and --clock. Keep the matching .codepoints file beside the font. No Clock artwork enters this process.
 
+The first physical blind round exposed a collapsing world-clock silhouette. The language symbol now keeps its 800-unit rim fixed and projects moving meridians. Its initial 400 ms timeline is inferred from the two visible 366 and 391 ms optical endpoints. The rendered glyph and the animation timer are measured separately.
+
 <a id="44"></a>
 
 ## 44. Clock launch
@@ -512,8 +514,6 @@ With the 83 ms delay and 266 ms duration fixed, separate fits to title translati
 ## 45. Back cancellation
 
 Measured from Settings 203119, the return from 1 to 90 percent takes 117, 125 and 125 ms. Observed maximum scale after returning was 1.00011. A critically damped unit-mass response with stiffness 1000 gives a 118 ms interval between those thresholds. It describes the visible return; the screen recording cannot separate finger reversal from release. Full left and right synthetic callbacks are filmed at 448 dp and use the captured window geometry. B1 and B2 commits retain their independent replay.
-
-The first physical blind round exposed a collapsing world-clock silhouette. The language symbol now keeps its 800-unit rim fixed and projects moving meridians. Its initial 400 ms timeline is inferred from the two visible 366 and 391 ms optical endpoints. The rendered glyph and the animation timer are measured separately.
 
 ## 46. Calculator overflow reveal
 

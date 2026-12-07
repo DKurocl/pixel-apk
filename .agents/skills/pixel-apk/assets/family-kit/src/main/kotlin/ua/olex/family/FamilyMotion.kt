@@ -11,11 +11,16 @@ internal object FamilyMotion {
     // motion: MM-16 choice none
     const val menuClose = 100
     // Calculator's visible envelope sampled at 25 ms intervals, normalized to the resting panel.
+    // motion: MM-16 fit motion-sources.md#46
     private val menuWidths = floatArrayOf(.575f, .700f, .785f, .856f, .911f, .948f, .978f, .993f, 1f)
+    // motion: MM-16 fit motion-sources.md#46
     private val menuHeights = floatArrayOf(.109f, .302f, .548f, .747f, .868f, .933f, .970f, .990f, 1f)
     fun menuExtent(phase: Float, vertical: Boolean): Float {
+        // motion: MM-16 fit motion-sources.md#46
         val samples = if (vertical) menuHeights else menuWidths
+        // motion: MM-16 fit motion-sources.md#46
         val at = phase.coerceIn(0f, 1f) * samples.lastIndex
+        // motion: MM-16 fit motion-sources.md#46
         val i = at.toInt().coerceAtMost(samples.lastIndex - 1)
         return samples[i] + (samples[i + 1] - samples[i]) * (at - i)
     }

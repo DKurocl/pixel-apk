@@ -94,6 +94,13 @@ def compare(root,refs,out):
         results.append(row)
     (out/"icon-comparison.json").write_text(json.dumps(results,indent=2)+"\n")
     for r in results:print(r)
+    for folder in GLYPHS.values():
+        frames=json.loads((root/folder/"frames.json").read_text())["frames"]
+        starts=[next(f["t_ms"] for f in frames if check(f["values"])) for check in (
+            lambda v:v["tab:Next"]["selected"],lambda v:v["symbol:"+folder]["fill"]>.01,
+            lambda v:v["tab:Next"]["opacity"]>.04)]
+        print("Measured family onset (label, icon, capsule)",folder,starts)
+        if max(starts)-min(starts)>1000/120:raise AssertionError("Family tab onset spread")
     ink_pass = compare_globe_ink(root/"language", refs/"globe-ink.csv", out)
     timed = [r for r in results if r["event"].endswith(("-timer", "-stopwatch"))]
     if len(timed) != 3 or not all(r.get("timing_within_phone_frame") for r in timed):

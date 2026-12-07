@@ -88,8 +88,11 @@ internal object FamilyMotion {
     val platformDecelerate get() = enter.platform
     // motion: MM-04 platform https://android.googlesource.com/platform/frameworks/support/+/bacd394bc5be186756fbef533089f6bed368a526/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/MotionTokens.kt
     val platformAccelerate get() = exit.platform
+    // Inferred reveal: one 120 Hz frame of the measured 40 ms fade.
+    // motion: MM-02 choice none
+    const val pillFirstFrameAlpha = 1000f / (120f * 40f)
     // motion: MM-02 fit google-motion.md#8
-    const val pillEnterDelay = 12L
+    const val pillEnterDelay = 28L
     // motion: MM-02 fit google-motion.md#8
     const val pillExitDelay = 6L
     // motion: MM-02 measured google-motion.md#8

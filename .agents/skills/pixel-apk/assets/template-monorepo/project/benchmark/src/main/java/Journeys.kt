@@ -25,7 +25,7 @@ private fun MacrobenchmarkScope.exercise(name: String) {
             device.waitForIdle()
             check(!device.hasObject(By.text("Entry 0")))
         }
-        "tab" -> { tap("Recent"); check(device.hasObject(By.selected(true).hasDescendant(By.text("Recent"))) || device.hasObject(By.text("Recent").selected(true))) }
+        "tab" -> { tap("Recent"); check(device.wait(Until.hasObject(By.text("Recent entry 0")),5000)) }
         "sheet" -> { tap("Edit item"); check(device.wait(Until.hasObject(By.text("Close editor")),5000)) }
         "page" -> { tap("Open item"); check(device.wait(Until.hasObject(By.text("Item details")),5000)) }
         else -> error(name)

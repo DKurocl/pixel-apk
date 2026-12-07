@@ -29,7 +29,7 @@ private fun Gallery() {
             FamilyButton("Open item", { detail = "detail" })
             LazyColumn(Modifier.weight(1f)) {
                 items(200, key = { it }, contentType = { "entry" }) {
-                    FamilyRow(RowPlace.Alone, "Entry $it", null)
+                    FamilyRow(RowPlace.Alone, if (tab == 0) "Entry $it" else "Recent entry $it",null)
                 }
             }
             FamilyNavBar(tabs, tab, { tab = it })

@@ -1,0 +1,29 @@
+{
+  "device": "Local x86_64 Android emulator, API 37",
+  "app": "Design Lab",
+  "source_sha256": "a9c7db980f307211cb3945c800ab1b8372a0e0edcfad30fca47cda6844044b26",
+  "coldStart": "median timeToInitialDisplayMs",
+  "frames": "frameDurationCpuMs P95",
+  "journeys": {
+    "scroll": {
+      "measured_ms": 11.597555,
+      "measured_iterations": 5
+    },
+    "tab": {
+      "measured_ms": 27.259385000000005,
+      "measured_iterations": 5
+    },
+    "page": {
+      "measured_ms": 33.4969,
+      "measured_iterations": 5
+    },
+    "sheet": {
+      "measured_ms": 30.07484,
+      "measured_iterations": 5
+    },
+    "coldStart": {
+      "measured_ms": 1298.0073,
+      "measured_iterations": 5
+    }
+  }
+}

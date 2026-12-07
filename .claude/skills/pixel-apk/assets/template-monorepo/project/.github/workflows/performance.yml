@@ -37,6 +37,10 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: ""
+      - name: Free space for emulator userdata and traces
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift
+          df -h /
       - name: Prepare Android SDK
         run: |
           sdkmanager 'platforms;android-37.1' 'build-tools;37.0.0'

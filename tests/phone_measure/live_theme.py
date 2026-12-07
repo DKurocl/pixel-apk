@@ -69,10 +69,18 @@ def exercise(apk, output):
     adb("install", "-r", str(apk))
     adb("shell", "am", "start", "-W", "-n", "ua.olex.lab/.MainActivity", "--ez", "theme_continuity", "true")
     find(lambda n: n.get("text") == "Edit item")
-    size = adb("shell", "wm", "size")
-    width, height = map(int, re.findall(r"(\d+)x(\d+)", size)[-1])
-    adb("shell", "input", "swipe", str(width//2), str(height*3//4), str(width//2), str(height//4), "320")
-    time.sleep(1)
+    listing = find(lambda n: n.get("scrollable") == "true")
+    left, top, right, bottom = map(int, re.findall(r"-?\d+", listing["bounds"]))
+    x = str((left + right) // 2)
+    height = bottom - top
+    for attempt in range(3):
+        adb("shell", "input", "swipe", x, str(top + height*3//4), x, str(top + height//4), "350")
+        time.sleep(1)
+        entries = [n.get("text", "") for n in nodes()]
+        if any(re.fullmatch(r"Entry \d+", label) for label in entries) and "Entry 1" not in entries:
+            break
+    else:
+        raise RuntimeError("Could not establish a scrolled list before opening the sheet")
     tap(find(lambda n: n.get("text") == "Edit item"))
     tap(find(lambda n: n.get("class") == "android.widget.EditText"))
     adb("shell", "input", "text", "PixelSample")

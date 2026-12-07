@@ -25,3 +25,5 @@ P8. Record the two measured AndroidX runs and reserve runner disk for traces
 P8. Distinguish active background work from UID state summaries and report measured traffic
 
 P8. Run the verified AndroidX instrumentations directly and preserve device output
+
+P8. Verify the list has scrolled before beginning the live-theme assertion

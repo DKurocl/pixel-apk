@@ -21,7 +21,7 @@ python .agents/skills/pixel-apk/scripts/check_family.py .
 ./gradlew :apps:timer:assembleDebug
 ```
 
-У Windows заміни `./gradlew` на `.\\gradlew.bat`. Потрібні JDK і Android SDK з версіями, вказаними у [посібнику зі збірки](.agents/skills/pixel-apk/references/build.md). APK з’явиться в `apps/timer/build/outputs/apk/debug/`.
+У Windows заміни `./gradlew` на `.\gradlew.bat`. Потрібні JDK і Android SDK з версіями, вказаними у [посібнику зі збірки](.agents/skills/pixel-apk/references/build.md). APK з’явиться в `apps/timer/build/outputs/apk/debug/`.
 
 ## Що подивитися
 

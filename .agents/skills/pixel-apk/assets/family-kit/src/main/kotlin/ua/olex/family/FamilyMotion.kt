@@ -188,11 +188,17 @@ internal object FamilyMotion {
     // motion: MM-16 choice none
     const val splashWaitMax = 900L
     // motion: MM-03 fit motion-sources.md#43
-    const val globeDuration = 400
+    const val globeDuration = 424
     // motion: MM-03 fit motion-sources.md#43
     const val timerDuration = 404
     // motion: MM-03 fit motion-sources.md#43
-    const val stopwatchDuration = 568
+    const val stopwatchDuration = 542
+    // motion: MM-03 fit motion-sources.md#43
+    val stopwatchSweep by lazy { android.view.animation.PathInterpolator(android.graphics.Path().apply {
+        moveTo(0f, 0f)
+        cubicTo(.082f, .097f, .201f, .012f, .298f, .404f)
+        cubicTo(.436f, .873f, .680f, .953f, 1f, 1f)
+    }) }
     // motion: MM-03 fit motion-sources.md#43
     fun clockProgress(t: Float): Float {
         // motion: MM-03 fit motion-sources.md#43

@@ -16,6 +16,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInWindow
 import kotlinx.coroutines.delay
 import ua.olex.family.*
 
@@ -59,6 +61,7 @@ class BlindSceneActivity : ComponentActivity() {
     private fun Scene(scene: String) {
         var route by remember { mutableStateOf(if (scene in setOf("back", "cancel")) "detail" else null) }
         var shown by remember { mutableStateOf(false) }
+        var tabTarget by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
         var selectedTab by remember { mutableIntStateOf(if (secondTake) 2 else 0) }
         var checked by remember { mutableStateOf(!secondTake) }
         val messages = remember { Messages() }
@@ -80,7 +83,7 @@ class BlindSceneActivity : ComponentActivity() {
                     repeat(4) { withFrameNanos {}; onBackPressedDispatcher.dispatchOnBackProgressed(gesture((it + 1) * .017f)) }
                     onBackPressedDispatcher.onBackPressed()
                 }
-                "tab" -> pressAt(.30f, .935f)
+                "tab" -> pressAt(tabTarget.x / window.decorView.width, tabTarget.y / window.decorView.height)
                 "switch" -> pressAt(.87f, .5f)
                 "snack" -> messages.show("Alarm deleted", "Undo") {}
                 "launch" -> SplashHandoff.revealContent(reveal)
@@ -108,7 +111,11 @@ class BlindSceneActivity : ComponentActivity() {
                         }
                     }
                 }
-                "tab" -> Box(Modifier.align(Alignment.BottomCenter)) {
+                "tab" -> Box(Modifier.align(Alignment.BottomCenter).onGloballyPositioned {
+                    val bounds = it.boundsInWindow()
+                    tabTarget = androidx.compose.ui.geometry.Offset(bounds.left + bounds.width * .30f,
+                        bounds.top + 24f * resources.displayMetrics.density)
+                }) {
                     FamilyNavBar(listOf(NavItem("Alarms", "alarm"), NavItem("World clock", "language"),
                         NavItem("Timers", "hourglass_empty"), NavItem("Stopwatch", "timer"), NavItem("Bedtime", "bedtime")),
                         selectedTab, { selectedTab = it })

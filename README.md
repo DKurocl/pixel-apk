@@ -1,39 +1,27 @@
-# pixel-apk
+# Pixel APK
 
-Скіл для Claude і Codex: приватні Android-апки для Pixel 10 Pro XL (Android 17). Одна апка на одну задачу, Kotlin і Compose з Material 3 Expressive, спільний ключ власника, доставка через GitHub Releases і Obtainium.
+Pixel APK допомагає Codex і Claude створювати Android-застосунки на Kotlin і Jetpack Compose. Спільний модуль Family містить навігацію, елементи керування, теми й анімації у стилі Pixel. Design Lab показує, як ці компоненти працюють разом. Це незалежний проєкт.
 
-Сам скіл лежить у двох однакових копіях:
+## Початок роботи
 
-| Папка | Хто читає |
-|---|---|
-| `.agents/skills/pixel-apk` | Codex (основна копія) |
-| `.claude/skills/pixel-apk` | Claude Code |
+Завантаж ZIP навички та SHA256SUMS зі [сторінки релізів](https://github.com/DKurocl/pixel-apk/releases/latest). Перевір контрольну суму ZIP, розпакуй його і поклади папку `pixel-apk` у `.agents/skills/` для Codex або в `.claude/skills/` для Claude Code. У клоні цього репозиторію обидві копії вже на місці.
 
-`CLAUDE.md` і `AGENTS.md` вказують на скіл, тож у цьому репозиторії обидва агенти знаходять його самі.
+Щоб створити перший проєкт із кореня клону, виконай:
 
-## Як підключити
-
-**Claude Code у хмарі (claude.ai/code).** Під час старту сесії вибери репозиторій `pixel-apk`, можна разом з репозиторієм апки. Скіл підвантажується автоматично.
-
-**Claude Code на ПК (Windows).** Один раз:
-
-```powershell
-git clone https://github.com/DKurocl/pixel-apk
-Copy-Item -Recurse pixel-apk\.claude\skills\pixel-apk $env:USERPROFILE\.claude\skills\
+```sh
+python .agents/skills/pixel-apk/scripts/new_app.py --root ../my-tools --name timer --title Timer --package org.example.timer
 ```
 
-Після цього скіл доступний у всіх проєктах. Щоб оновити, зроби `git pull` і скопіюй папку ще раз.
+Генератор створить застосунок у `../my-tools/apps/timer`, додасть спільний модуль Family та Gradle wrapper. Підписування релізу потребує власного Android keystore.
 
-**Codex.** Відкрий цей репозиторій або скопіюй `.agents/skills/pixel-apk` у `.agents/skills/` свого репозиторію.
+## Що подивитися
 
-## Що всередині
+| Матеріал | Для чого |
+| --- | --- |
+| [Design Lab](.agents/skills/pixel-apk/examples/design-lab) | Екрани, переходи та стани компонентів у Compose |
+| [Посібник зі стилю](.agents/skills/pixel-apk/references/family-style.md) | Вибір компонентів, руху і кольорів для нового екрана |
+| [Навичка](.agents/skills/pixel-apk/SKILL.md) | Робота агента від специфікації до APK |
+| [Перевірки продуктивності](docs/performance) | Виміри на емуляторі, бюджет розміру та відомі прогалини |
+| [GitHub Actions](https://github.com/DKurocl/pixel-apk/actions) | Збірки, галерея, профілі ART та результати тестів |
 
-- `SKILL.md`: порядок роботи від перевірки середовища до підписаного APK.
-- `references/`: збірка й доставка (`build.md`), дизайн (`design.md`), системні API (`system-apis.md`), перевірки перед релізом (`quality.md`).
-- `scripts/`: перевірка середовища й версій, створення нової апки в монорепо, локальний підпис.
-- `assets/template-monorepo/`: шаблон монорепо з однією апкою.
-- `examples/quickfocus/`: приклад апки (таймер фокусу з плиткою і віджетом), ще не зібраний.
-
-## Оновлення скіла
-
-Змінюй основну копію в `.agents/skills/pixel-apk`, потім повтори зміну в `.claude/skills/pixel-apk`. Перевірка в CI (`.github/workflows/check.yml`) падає, якщо копії розійшлися.
+Для змін у навичці редагуй `.agents/skills/pixel-apk` і синхронізуй `.claude/skills/pixel-apk`. CI перевіряє їхню тотожність. Для порівнянь із фізичним пристроєм публікуй виміри та схеми. Зберігай вихідні записи, скриншоти й ключі підпису за межами репозиторію.

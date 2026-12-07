@@ -87,7 +87,10 @@ jobs:
         with:
           name: performance-${{ matrix.app.name }}
           path: |
-            evidence/
+            evidence/*.txt
+            evidence/*.json
+            evidence/packaged.prof
+            evidence/idle/result.json
             family/build/reports/compose/
             family/build/test-results/
             benchmark/build/outputs/connected_android_test_additional_output/

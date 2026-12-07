@@ -61,6 +61,9 @@ jobs:
           bash gradlew -I "$kit/scripts/runtime-libraries.gradle" checkRuntimeLibraries ":apps:$APP:assembleRelease" :family:testDebugUnitTest --tests '*ScrollCostTest'
           python3 "$kit/scripts/apk_cost.py" apps/"$APP"/build/outputs/apk/release/*-unsigned.apk
           python3 "$kit/scripts/compose_cost.py" family/build/reports/compose
+          bash gradlew "-PmeasureApp=$APP" "-PtargetPackage=$PACKAGE" --max-workers=1 \
+            ":apps:$APP:assembleNonMinifiedRelease" ":apps:$APP:assembleBenchmarkRelease" \
+            :benchmark:assembleNonMinifiedRelease :benchmark:assembleBenchmarkRelease
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -79,7 +82,7 @@ jobs:
             gh run download "$previous" -n "performance-$APP" -D "$RUNNER_TEMP/main-cost"
             args=(--main "$(find "$RUNNER_TEMP/main-cost" -name metrics.json -print -quit)")
           fi
-          python3 .agents/skills/pixel-apk/scripts/benchmark_cost.py benchmark/build/outputs evidence/metrics.json "${args[@]}"
+          python3 .agents/skills/pixel-apk/scripts/benchmark_cost.py evidence evidence/metrics.json "${args[@]}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

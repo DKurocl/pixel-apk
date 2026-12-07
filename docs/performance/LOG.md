@@ -23,3 +23,5 @@ P8. Keep the benchmark detail visible and preserve timing evidence when idle che
 P8. Record the two measured AndroidX runs and reserve runner disk for traces
 
 P8. Distinguish active background work from UID state summaries and report measured traffic
+
+P8. Run the verified AndroidX instrumentations directly and preserve device output

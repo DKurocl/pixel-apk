@@ -38,6 +38,21 @@ Run `python scripts/screen_recipe.py` to list screen types and `python scripts/s
 
 For original gesture artwork run `python scripts/screen_recipe.py motion`. Choose persistent state or a completed action, author the moving parts in the app, and film the actual control. See the two instrument examples in Design Lab.
 
+## Family motion and layout rules
+
+- Use `StateSymbol` for hardware state and `ActionSymbol` for a confirmed event. Draw one meaningful gesture, as in the torch or angle mark, from family tokens.
+  Reverse a repeat from the current pose, show the endpoint with Remove animations and restore the saved value. Use `FamilyButton(leadingIcon = ...)` for the action.
+- Use `FamilyNavBar` for tab ink, glyph selection and the capsule. Check both the family and generated app films for the same rendered onset.
+  Preserve the fitted width clock. The globe's onset is measured; Bedtime has only a reliable selection fill.
+- Use `PixelSwitch` or `SwitchRow` so colour and thumb position follow the same fitted travel. Route nested pages through `PageHost`.
+  Check both page layers at matching times. Record the origin, tolerance and any interpolation.
+- Leave `FamilyEditorSheet(visible = ...)` and `FamilyMenu(expanded = ...)` mounted across reversals. Use `FamilyFab` and `Modifier.familyExpand()` for resizing.
+  Retarget from the current pose, carrying spring velocity. Interrupt each part mid-motion and inspect the return in both render themes.
+- Use `PageScaffold`, `FamilyGroup` and `GroupTitle` for measured section spacing. Keep system font scaling and the family's light and dark surface roles.
+  Check actual title ink and section baseline against the first row. Mark weight and tracking estimated from video without original PNGs.
+- Run the strict frame scan. Keep each remaining duplicate or glyph overlap visible with its timestamp and review reason.
+  Label numbers measured, computed or inferred. Record skipped checks and open differences alongside the result.
+
 ## Checks
 
 - Run `LoadHostTest` after changing data presentation or busy actions. Its frame-stepped assertions cover first load, cache, refresh, retry, late fields and fixed bounds.

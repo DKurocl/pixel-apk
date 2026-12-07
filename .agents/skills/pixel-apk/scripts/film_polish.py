@@ -73,7 +73,7 @@ def inspect(root,clock):
             ink=onset(lambda v:v["tab:Next"]["selected"])
             changed=onset(lambda v:v[icon]["fill"]>.01)
             pill=onset(lambda v:v["tab:Next"]["opacity"]>.001)
-            report.update(ink_ms=ink,icon_fill_ms=changed,pill_ms=pill,coupled_one_frame=coupling([ink,changed,pill],times[1]-times[0]))
+            report.update(ink_ms=ink,icon_fill_ms=changed,pill_ms=pill,coupled_one_frame=coupling([ink,changed,pill],1000/120))
         if folder.name in ("page-forward","page-back"):
             first="root" if folder.name=="page-forward" else "Child"
             last="Child" if first=="root" else "root"

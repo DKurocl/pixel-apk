@@ -60,7 +60,7 @@ data class NavItem(val label: String, val icon: MorphIcon) {
  * The bottom bar, as Google Clock draws it on the owner's Pixel (measured frame by frame, 120 Hz; numbers in references/google-motion.md):
  *  - 64 dp of bar plus the gesture inset; a 56 x 32 dp pill 6 dp from the top; 24 dp Material Symbols Outlined icon; an 11 sp label;
  *  - on the tap the ink of both tabs (icon fill, icon and label colour) changes in one frame; no haptic;
- *  - about 28 ms later the new pill shows at the icon's width, fades in over 40 ms and grows sideways to 56 dp by about 170 ms;
+ *  - the new pill appears with the ink, then grows sideways on the fitted Clock width curve to 56 dp;
  *    the old pill fades in about 40 ms, narrowing only a tenth; pills never slide;
  *  - the platform ripple (with its sparkle) spreads in the full 56 x 32 pill shape, over the pill as it grows; no grey underlay;
  *  - a few icons then make one calm move of their own ([MorphIcons]); interruptible, no jumps when tabs are switched quickly.
@@ -96,14 +96,13 @@ private fun NavTab(item: NavItem, selected: Boolean, onClick: () -> Unit, modifi
         if (still) { width.snapTo(if (selected) 1f else 0f); alpha.snapTo(if (selected) 1f else 0f); return@LaunchedEffect }
         if (!changed) return@LaunchedEffect
         if (selected) {
-            // Measured frame by frame on Clock (120 Hz): the ink changes at once; about 28 ms later the new pill shows at about the icon's width
-            // and full height, fades in over 40 ms while it grows sideways to 56 dp, done at about 170 ms (a least-squares fit gives a spring of
-            // stiffness 2300, damping 1.2, from 12 dp, 30 ms late).
-            // The effect starts a frame after the ink changes and an animation shows its first step a frame after it starts, so 12 ms here
-            // lands the first visible pill at about +26 ms on a 120 Hz screen, as on Clock.
-            if (alpha.value <= 0f) width.snapTo(0f)
-            delay(FamilyMotion.pillEnterDelay)
+            // Reveal the surface with the selection ink. Its calibrated width spring starts later.
+            if (alpha.value <= 0f) {
+                width.snapTo(0f)
+                alpha.snapTo(FamilyMotion.pillFirstFrameAlpha)
+            }
             launch { alpha.animateTo(1f, tween(FamilyMotion.pillFade, easing = LinearEasing)) }
+            delay(FamilyMotion.pillEnterDelay)
             width.animateTo(1f, FamilyMotion.pillSpring)
         } else {
             // The old pill keeps its width for about 20 ms (6 ms here plus the effect's own frame), then fades in about 40 ms, narrowing only a tenth.

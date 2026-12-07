@@ -1,5 +1,7 @@
 # Kit polish
 
+F9. Measured Settings Display title ink to first group at 70.000 dp; kit film 70.333 dp. Inferred section baseline to group is 16.333 dp and the kit layout measures 16.333 dp. CI gates both at 1 dp. Owner has no original PNG; font weight and tracking remain estimated from video.
+
 F3. Measured spread is 0 ms in all five family films and in the generated counter film (16 ms sampling). Icon, ink and capsule appear on the same rendered frame. Computed Clock widths are 12/12 at fitted movement origin and 0/12 at first-visible origin under the new simultaneous-reveal rule.
 
 F1. Saved the authored torch and angle mark as received. The local debug APK builds. The initial authored film unit suite failed. Its checks are addressed in F2.

@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -172,7 +173,9 @@ fun PixelSwitch(
 @Composable
 fun GroupTitle(text: String, modifier: Modifier = Modifier) {
     Text(text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.semantics { heading() }.padding(start = 16.dp, top = 20.dp, bottom = 8.dp))
+        modifier = modifier.padding(start = 16.dp)
+            .paddingFromBaseline(top = UiTokens.sectionBaselineFromTop, bottom = UiTokens.sectionBaselineToGroup)
+            .semantics { heading() })
 }
 
 /** Where a row sits in its group: the group's outer corners are round, the inner ones tight. */

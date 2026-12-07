@@ -69,6 +69,10 @@ class MorphIcon(val name: String, val contours: List<GlyphContour>, val on: Part
 
     /** Build the displayed glyph, including projected meridians during the globe gesture. */
     fun build(fill: Float, matrices: FloatArray, into: Path, gesturePhase: Float = 1f) {
+        if (name == "bedtime") {
+            ClockBedtime.build(into.asAndroidPath(), fill, gesturePhase)
+            return
+        }
         if (globe != null) {
             globe.build(into.asAndroidPath(), gesturePhase, fill)
             return
@@ -155,6 +159,7 @@ object MorphIcons {
         // Five Material Symbols serve the Clock roles. Alarm and bedtime select by fill.
         // The globe's meridians are projected by ClockGlobe; its outer circle stays fixed.
         "language" to (NONE to FamilyMotion.globeDuration),
+        "bedtime" to (NONE to FamilyMotion.bedtimeMarkDuration),
         "hourglass_empty" to ({ _: Int, t: Float, p: PartPose ->
             p.px = 480f; p.py = -480f
             p.rotation = 180f * FamilyMotion.clockProgress(t)

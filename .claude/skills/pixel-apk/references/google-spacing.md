@@ -1,6 +1,6 @@
 # Pixel Settings and Clock geometry
 
-Measured from video-derived 1344 x 2992 Pixel frames at 3 px/dp. Coordinates are pixel edges, right and bottom exclusive. Component boundaries were extracted at three colour tolerances. For circular fits the result at 50 percent contrast is primary; the other two levels are a sensitivity check. Video compression prevents a lossless RGB certification. No personal image, text, or account identifier is needed to use the tables.
+Historical measurements below from video-derived 1344 x 2992 Pixel frames at 3 px/dp. Coordinates are pixel edges, right and bottom exclusive. Component boundaries were extracted at three colour tolerances. For circular fits the result at 50 percent contrast is primary; the other two levels are a sensitivity check. Video compression prevents a lossless RGB certification. No personal image, text, or account identifier is needed to use the tables.
 
 The Settings group outer corners use 20 dp, with a separate 4 dp join and 2 dp gap. An independent Clock timer card uses 28 dp. Similar components may serve different roles. The source frames, including the alarm editor, remain private. A cropped edge gives a lower bound only.
 
@@ -146,3 +146,45 @@ The adjoining Settings rows have a measured vertical gap of (590 - 584) / 3 = 2 
 ## Text roles
 
 Five public labels were fitted against the kit's bundled variable font. pixel-text.json records their crop coordinates, ink edges, inferred font size, weight, tracking, baseline and mask overlap. The fit does not expose a private label. On the Settings display row, the kit and phone title ink now have identical width and height. Summary width differs by 1 px. Both rested baselines match the fitted reference. The section title has only 0.55 mask overlap; it cannot certify a font weight. The Clock label remains 11 sp. Original colour values cannot be recovered within two levels from this lossy source.
+
+## Lossless replacements
+
+Use these PNG measurements for the identified screen and theme. The historical tables above remain video references. Bounds are the connected flat interior; antialiased edge pixels can extend by one pixel. Radius is fitted to that interior.
+
+| Part | PNG | Bounds px | Size dp | Fitted radius dp |
+|---|---:|---|---|---:|
+| display-first | 03 | [48, 532, 1296, 748] | [416.0, 72.0] | 20.93 |
+| display-second | 03 | [48, 754, 1296, 970] | [416.0, 72.0] | 4.57 |
+| checked-track | 03 | [1093, 814, 1247, 910] | [51.333, 32.0] | 16.47 |
+| checked-thumb | 03 | [1165, 827, 1235, 897] | [23.333, 23.333] | 11.8 |
+| off-track | 03 | [1099, 2311, 1241, 2395] | [47.333, 28.0] | 14.27 |
+| off-thumb | 03 | [1105, 2318, 1175, 2388] | [23.333, 23.333] | 11.73 |
+| back-disc | 03 | [72, 224, 192, 344] | [40.0, 40.0] | 20.73 |
+| dns-light | 04 | [82, 945, 1262, 2174] | [393.333, 409.667] | 28.83 |
+| dns-field | 04 | [139, 1527, 1214, 1691] | [358.333, 54.667] | 4.57 |
+| dns-save | 04 | [998, 1982, 1190, 2102] | [64.0, 40.0] | 20.83 |
+| root-search | 05 | [51, 227, 1293, 437] | [414.0, 70.0] | 35.87 |
+| root-account | 05 | [48, 482, 1296, 704] | [416.0, 74.0] | 20.73 |
+| root-first | 05 | [48, 752, 1296, 974] | [416.0, 74.0] | 20.93 |
+| security-first | 06 | [48, 794, 1296, 1116] | [416.0, 107.333] | 20.93 |
+| menu | 10 | [708, 386, 1296, 1166] | [196.0, 260.0] | 28.83 |
+| picker | 12 | [216, 810, 1128, 2310] | [304.0, 500.0] | 28.83 |
+| dial | 12 | [288, 1320, 1056, 2088] | [256.0, 256.0] | unresolved |
+| editor | 13 | [0, 1153, 1344, 2992] | [448.0, 613.0] | unresolved |
+| editor-row | 13 | [48, 1870, 1296, 2014] | [416.0, 48.0] | 12.77 |
+| editor-delete | 13 | [48, 2752, 268, 2872] | [73.333, 40.0] | 20.83 |
+| editor-save | 13 | [1110, 2752, 1295, 2872] | [61.667, 40.0] | 20.17 |
+| day-chip | 13 | [231, 1486, 381, 1630] | [50.0, 48.0] | 24.8 |
+| snackbar | 14 | [24, 2246, 1320, 2392] | [432.0, 48.667] | 25.17 |
+| snackbar-fab | 14 | [1056, 2447, 1296, 2680] | [80.0, 77.667] | 20.93 |
+| swipe-delete | 15 | [553, 548, 1296, 1013] | [247.667, 155.0] | 33.13 |
+| stopwatch-action | 16 | [48, 1556, 1296, 1940] | [416.0, 128.0] | unresolved |
+| stopwatch-bar | 16 | [0, 2728, 1344, 2992] | [448.0, 88.0] | unresolved |
+| timer-card | 17 | [48, 404, 1296, 2009] | [416.0, 535.0] | 28.77 |
+| timer-bar | 17 | [0, 2728, 1344, 2992] | [448.0, 88.0] | unresolved |
+| world-bar | 18 | [0, 2728, 1344, 2992] | [448.0, 88.0] | unresolved |
+| alarm-card | 19 | [48, 548, 1296, 1013] | [416.0, 155.0] | 24.73 |
+| alarm-fab | 19 | [1056, 2440, 1296, 2680] | [80.0, 80.0] | 24.83 |
+| alarm-bar | 19 | [0, 2728, 1344, 2992] | [448.0, 88.0] | unresolved |
+| alarm-pill | 19 | [50, 2746, 218, 2842] | [56.0, 32.0] | 16.8 |
+| dns-dark | 20 | [82, 945, 1262, 2174] | [393.333, 409.667] | 28.8 |

@@ -64,11 +64,17 @@ class GalleryTest {
         val tab = compose.onNode(androidx.compose.ui.test.hasText("Settings") and androidx.compose.ui.test.isSelectable())
         val bounds = tab.fetchSemanticsNode().boundsInRoot
         val folder = File(if (dark) "build/reports/app-tab-film" else "build/reports/light/app-tab-film").apply { mkdirs() }
+        val contentFolder = folder.resolve("content").apply { mkdirs() }
         val times = mutableListOf<Long>()
         val origin = compose.mainClock.currentTime
         fun captureTab() {
             val t = compose.mainClock.currentTime - origin
             val root = compose.onRoot().captureToImage().asAndroidBitmap()
+            // Compare only the page body. Omit the moving FAB, bar, system insets and status text.
+            val body = Bitmap.createBitmap(root, root.width / 10, root.height / 5,
+                root.width * 4 / 5, root.height / 3)
+            val reduced = Bitmap.createScaledBitmap(body, 180, 180 * body.height / body.width, true)
+            contentFolder.resolve("$t.png").outputStream().use { check(reduced.compress(Bitmap.CompressFormat.PNG, 100, it)) }
             val b = Bitmap.createBitmap(root, bounds.left.toInt(), bounds.top.toInt(), bounds.width.toInt(), bounds.height.toInt())
             folder.resolve("$t.png").outputStream().use { check(b.compress(Bitmap.CompressFormat.PNG, 100, it)) }
             check(t == compose.mainClock.currentTime - origin)

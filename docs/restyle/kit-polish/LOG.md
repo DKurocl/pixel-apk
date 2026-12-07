@@ -27,3 +27,5 @@ F6. At the original half-alpha alignment, six of six measured phone PTS pass on 
 F7. Reviewed every remaining duplicate and all six crossfade mask intersections against the film states. reviewed-frames.json records exact times, areas and reasons. Both raw reports stay visible; CI blocks new duplicate times or larger overlaps.
 
 F8. Seven interrupted controls film both paths in dark and light (14 films). A second sheet request now keeps the same window alive. The pill carries its spring velocity, and bounded expansion uses the family spatial spring. All seven return to their original rendered rest. Light Settings and instrument surfaces use container/bright/highest roles; the dark instrument palette uses surface and blended card. Original light phone RGB and continuous internal velocity for Material-owned motion remain unmeasured.
+
+F10. Closed the scorecard and updated both portable skill copies. Release gate requires Check skill and Scaffold gallery for the exact PR head before merging. The release tag identifies the verified main merge.

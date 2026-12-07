@@ -51,17 +51,17 @@ fun FamilyTimePickerDialog(initialHour: Int, initialMinute: Int, use24Hour: Bool
 }
 
 @Composable
-internal fun DeleteBackground() {
+internal fun DeleteBackground(fromStart: Boolean = false) {
     val colors = MaterialTheme.colorScheme
-    Box(Modifier.fillMaxSize().background(colors.error, RoundedCornerShape(32.dp)).padding(end = 24.dp),
-        contentAlignment = Alignment.CenterEnd) { Symbol(Glyph.DELETE, color = colors.onError) }
+    Box(Modifier.fillMaxSize().background(colors.error, RoundedCornerShape(32.dp)).padding(horizontal = 24.dp),
+        contentAlignment = if (fromStart) Alignment.CenterStart else Alignment.CenterEnd) { Symbol(Glyph.DELETE, color = colors.onError) }
 }
 
 /** Place inside a keyed list item. The caller removes the item and provides undo. */
 @Composable
-fun FamilySwipeDelete(onDelete: () -> Unit, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+fun FamilySwipeDelete(onDelete: () -> Unit, modifier: Modifier = Modifier, bothDirections: Boolean = false, content: @Composable RowScope.() -> Unit) {
     val state = rememberSwipeToDismissBoxState()
-    SwipeToDismissBox(state = state, modifier = modifier, enableDismissFromStartToEnd = false,
-        onDismiss = { if (it == SwipeToDismissBoxValue.EndToStart) onDelete() },
-        backgroundContent = { DeleteBackground() }, content = content)
+    SwipeToDismissBox(state = state, modifier = modifier, enableDismissFromStartToEnd = bothDirections,
+        onDismiss = { if (it != SwipeToDismissBoxValue.Settled) onDelete() },
+        backgroundContent = { DeleteBackground(state.dismissDirection == SwipeToDismissBoxValue.StartToEnd) }, content = content)
 }

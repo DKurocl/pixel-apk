@@ -83,7 +83,7 @@ open class TransitionFilmTest {
                 FamilyNavBar(listOf(NavItem("First", "home"), NavItem("Next", icon)), selected, { selected = it })
             }
         }
-        compose.film(FilmSpec(icon, "move", 640, pageColor, region = "clock-area", collection = "clock-films"), probe) { click("Next") }
+        compose.film(FilmSpec(icon, "move", if (icon == "bedtime") 880 else 640, pageColor, region = "clock-area", collection = "clock-films"), probe) { click("Next") }
     }
 
     private fun interrupt(part: String, at: Long) {

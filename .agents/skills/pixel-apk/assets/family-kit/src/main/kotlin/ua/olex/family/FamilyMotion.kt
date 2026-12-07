@@ -243,6 +243,9 @@ internal object FamilyMotion {
     // motion: MM-03 fit motion-sources.md#43
     const val timerDuration = 404
     // motion: MM-03 fit motion-sources.md#43
+    // Inferred end of the Bedtime mark from four Clock visits, 065209.
+    const val bedtimeMarkDuration = 744
+    const val bedtimePhaseLead = 16
     const val stopwatchDuration = 542
     // motion: MM-03 fit motion-sources.md#43
     val stopwatchSweep by lazy { android.view.animation.PathInterpolator(android.graphics.Path().apply {

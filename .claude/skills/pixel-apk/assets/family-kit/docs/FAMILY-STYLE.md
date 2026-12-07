@@ -198,3 +198,8 @@ Use FamilySwipeDelete on a keyed item and provide an undo message. Shot 14 measu
 
 Use FamilyTheme() with the system default. Add an app preference only when its SPEC requests it, with System as its initial value.
 The scaffold activity handles uiMode so Compose recomputes the palette in place. Keep page, scroll, drafts and open surfaces outside theme-dependent keys.
+
+## Destination changes
+
+Selecting a bottom destination swaps its root content immediately. Independently animate its navigation glyph and pill, and present a delayed list through the normal loading state.
+Use PageHost for a deeper page and for predictive Back. Follow the app counts and exceptions in references/google-median.md. For the Clock-style alarm recipe, FamilySwipeDelete(bothDirections = true) supports either edge.

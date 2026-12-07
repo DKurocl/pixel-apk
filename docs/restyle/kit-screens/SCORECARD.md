@@ -34,3 +34,11 @@ S6: Design Lab assembled locally. Headless emulator acceptance runs in Scaffold 
 ## Later
 
 Translate floating three-item bar; no implementation or palette extraction in this phase.
+
+## December 7 motion amendment
+
+Rows 6, 8 and 9: Clock Bedtime now renders a bed and an isolated rising Z. The numeric camera mask yielded four independent traces. The generated 16 ms film shows optical onset/end at 192/736 ms; maximum absolute endpoint error is 16.22 ms across the four visits. No 1-phone-frame claim. Seven destination changes were measurable; the supplied index counted eight. Rows 7 and 8 add per-PTS observations of light Back, dark dialog, editor, Calculator menu and held press, swipe, snackbar and Undo. See dec7-motion/ and tab-traces/; compare scripts write resolved comparisons into the film artifacts.
+
+Known gaps: the new archive contained six Dec 7 recordings. Drive 065634 was indexed but absent. Drive 153833 was measured instead. Phone-to-kit fixed-time comparisons for key ripple release, the complete delete/Undo/empty sequence, sheet dismissal by gesture, and separate light Back layers are incomplete. The low-resolution position scan uses an 8 px grid and omits the final occluded sheet edge. The seven new comparison sheets do not certify every 1 dp contour or every 2-level colour. The cross-app evidence does not establish an Expressive majority for the whole-page tab transition.
+
+Later: Drive FAB menu and Translate floating navigation. Acquisition requests are collected once in references/google-median.md.

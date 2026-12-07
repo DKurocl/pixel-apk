@@ -21,11 +21,11 @@ adb -e shell input keyevent KEYCODE_WAKEUP
 adb -e shell wm dismiss-keyguard
 install_variant nonMinifiedRelease
 suite Profile 2
-for journey in startup journeys; do
-  adb -e pull "$media/Profile_$journey-baseline-prof.txt" "evidence/$journey-baseline-prof.txt"
-  test -s "evidence/$journey-baseline-prof.txt"
-done
-LC_ALL=C sort -u evidence/{startup,journeys}-baseline-prof.txt > evidence/baseline-prof.txt
+adb -e pull "$media/Profile_startup-startup-prof.txt" evidence/startup-prof.txt
+adb -e pull "$media/Profile_journeys-baseline-prof.txt" evidence/journeys-prof.txt
+test -s evidence/startup-prof.txt
+test -s evidence/journeys-prof.txt
+LC_ALL=C sort -u evidence/startup-prof.txt evidence/journeys-prof.txt > evidence/baseline-prof.txt
 install_variant benchmarkRelease
 suite Timing 5
 adb -e pull "$media/$bench-benchmarkData.json" evidence/

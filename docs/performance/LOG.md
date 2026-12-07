@@ -27,3 +27,7 @@ P8. Distinguish active background work from UID state summaries and report measu
 P8. Run the verified AndroidX instrumentations directly and preserve device output
 
 P8. Verify the list has scrolled before beginning the live-theme assertion
+
+P8. Local Design Lab measured 3045843 release bytes and 5537 packaged ART profile bytes after collecting with AndroidX on the emulator; computed SHA256 003b86513ee90aee181bb5c94ce4ef8ac50a42e65fde652b3f6bc8e43abec6d0.
+
+P8. Collect the actual AndroidX startup and journey profile files for release

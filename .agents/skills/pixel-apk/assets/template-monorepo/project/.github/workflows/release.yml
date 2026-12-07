@@ -47,6 +47,9 @@ jobs:
           profile=$(find "$RUNNER_TEMP/performance" -name baseline-prof.txt -print -quit)
           test -s "$profile"
           cp "$profile" "apps/$APP/src/main/baseline-prof.txt"
+          startup=$(dirname "$profile")/startup-prof.txt
+          test -s "$startup"
+          cp "$startup" "apps/$APP/src/main/startup-prof.txt"
       - run: |
           [[ "$APP" =~ ^[a-z][a-z0-9-]*$ ]]
           gradle ":family:testDebugUnitTest" ":apps:$APP:testDebugUnitTest" ":apps:$APP:lintRelease" ":apps:$APP:assembleRelease" -Pheavy=true

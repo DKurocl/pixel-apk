@@ -49,7 +49,7 @@ fun MessageHost(messages: Messages, above: Dp = 0.dp, modifier: Modifier = Modif
             if (LocalFamilyDark.current) {
                 val colors = MaterialTheme.colorScheme
                 androidx.compose.material3.Snackbar(snackbarData = message,
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(UiTokens.outerCorner),
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
                     containerColor = Surfaces.control, contentColor = colors.onSurface,
                     actionColor = colors.primary)
             } else {

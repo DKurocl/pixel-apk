@@ -73,13 +73,13 @@ fun FamilyMenu(expanded: Boolean, onDismiss: () -> Unit, actions: List<String>,
                 val pivot = position.transformOrigin
                 val left = (size.width - w) * pivot.pivotFractionX
                 val top = (size.height - h) * pivot.pivotFractionY
-                val radius = minOf(24.dp.toPx(), w / 2f, h / 2f)
+                val radius = minOf(UiTokens.outerCorner.toPx(), w / 2f, h / 2f)
                 aperture.reset()
                 aperture.addRoundRect(RoundRect(left, top, left + w, top + h, CornerRadius(radius)))
                 clipPath(aperture) { this@onDrawWithContent.drawContent() }
             }
         }
-        Surface(modifier = reveal, shape = RoundedCornerShape(24.dp), color = Surfaces.control) {
+        Surface(modifier = reveal, shape = RoundedCornerShape(UiTokens.outerCorner), color = Surfaces.control) {
             Column(Modifier.widthIn(min = 196.dp).width(IntrinsicSize.Max)
                 .verticalScroll(scroll).padding(vertical = 10.dp)) {
                 actions.forEachIndexed { index, label ->
@@ -91,13 +91,23 @@ fun FamilyMenu(expanded: Boolean, onDismiss: () -> Unit, actions: List<String>,
     }
 }
 
+/** The platform owns the dialog scrim. Run inside the dialog composition. */
+@Composable
+internal fun PixelDialogDim() {
+    val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.SideEffect {
+        val window = (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
+        window?.setDimAmount(.60f)
+    }
+}
+
 /** A short decision or edit with a title and the family's normal button and field semantics. */
 @Composable
 fun FamilyDialog(title: String, onDismiss: () -> Unit, confirmButton: @Composable () -> Unit,
     dismissButton: @Composable () -> Unit, content: @Composable () -> Unit) {
     // Text-entry and confirmation dialogs use the standard Material headline. It scales
     // with system type and keeps the existing large-font layout for generated apps.
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(title) }, text = content,
+    AlertDialog(onDismissRequest = onDismiss, title = { PixelDialogDim(); Text(title) }, text = content,
         confirmButton = confirmButton, dismissButton = dismissButton)
 }
 
@@ -106,7 +116,7 @@ fun FamilyDialog(title: String, onDismiss: () -> Unit, confirmButton: @Composabl
 fun FamilyChoiceDialog(title: String, onDismiss: () -> Unit, confirmButton: @Composable () -> Unit,
     dismissButton: @Composable () -> Unit, content: @Composable () -> Unit) {
     val titleStyle = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp, lineHeight = 24.sp)
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(title, style = titleStyle) },
+    AlertDialog(onDismissRequest = onDismiss, title = { PixelDialogDim(); Text(title, style = titleStyle) },
         modifier = Modifier.padding(horizontal = 27.dp).widthIn(max = 560.dp).fillMaxWidth(),
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
         text = content, confirmButton = confirmButton, dismissButton = dismissButton)
@@ -144,7 +154,7 @@ fun FamilyEditorSheet(visible: Boolean, onDismiss: () -> Unit, content: @Composa
 @Composable
 private fun EditorSheetWindow(state: androidx.compose.material3.SheetState, onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state,
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, scrimColor = androidx.compose.ui.graphics.Color.Black.copy(alpha = .32f),
         dragHandle = { BottomSheetDefaults.DragHandle(width = 60.dp, height = 4.dp, color = MaterialTheme.colorScheme.outline) },
         modifier = Modifier.fillMaxWidth(), content = content)
 }

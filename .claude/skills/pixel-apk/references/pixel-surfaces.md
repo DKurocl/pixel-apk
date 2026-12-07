@@ -27,3 +27,9 @@ The original RGB samples were decoded in memory from Android screencap for the e
 Use InstrumentSurfaces around Clock and Calculator style screens. Settings uses the default. Nav ink and the Clock indicator already used the measured roles. The inactive alarm card midpoint is inferred from the two nearest dynamic roles and verified independently in a rendered card. The snackbar now takes the measured dark menu tone. Its correspondence to Clock is inferred from the older movie. The standalone editor, all enabled states and every light-theme role have not been compared in lossless sources.
 
 In CI, SurfacePaletteTest renders the core surfaces against the sampled dark colors and changes the active palette while both screen styles are visible. The second palette is synthetic and verifies that a generated app follows a theme change. Absolute phone comparisons above are from one real wallpaper.
+
+The original dark RGB table is from lossless screencap. lossless-parts.json supplies the new PNG flat-fill samples, coordinates and shot number per part. Dark Settings root and light Clock have no new matching still.
+
+## Physical light palette
+
+Measured from shots 03 through 06. lossless-light.json lists twenty named roles, coordinates, RGB and counts of matching pixels. Use the active system palette on the device. The light surface test now injects the captured wallpaper roles. The off outline shares the thumb ink; the cross shares its track colour. The on check shares the track. Search white and dialog field are different surface roles.

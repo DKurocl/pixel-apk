@@ -24,7 +24,13 @@
       21.5,
       21.75
     ],
-    "threshold_extent_spread_px": 0
+    "threshold_extent_spread_px": 0,
+    "source": "video",
+    "png_measurement": {
+      "file": "lossless-type.json",
+      "role": "page title",
+      "shot": 3
+    }
   },
   {
     "role": "section",
@@ -51,7 +57,13 @@
       12.75,
       13.5
     ],
-    "threshold_extent_spread_px": 1
+    "threshold_extent_spread_px": 1,
+    "source": "video",
+    "png_measurement": {
+      "file": "lossless-type.json",
+      "role": "section",
+      "shot": 3
+    }
   },
   {
     "role": "row title",
@@ -78,7 +90,13 @@
       15.75,
       16.0
     ],
-    "threshold_extent_spread_px": 0
+    "threshold_extent_spread_px": 0,
+    "source": "video",
+    "png_measurement": {
+      "file": "lossless-type.json",
+      "role": "row title",
+      "shot": 3
+    }
   },
   {
     "role": "summary",
@@ -105,7 +123,13 @@
       14.0,
       14.0
     ],
-    "threshold_extent_spread_px": 0
+    "threshold_extent_spread_px": 0,
+    "source": "video",
+    "png_measurement": {
+      "file": "lossless-type.json",
+      "role": "summary",
+      "shot": 3
+    }
   },
   {
     "role": "bar label",
@@ -132,6 +156,12 @@
       10.25,
       11.0
     ],
-    "threshold_extent_spread_px": 1
+    "threshold_extent_spread_px": 1,
+    "source": "video",
+    "png_measurement": {
+      "file": "lossless-type.json",
+      "role": "bar label",
+      "shot": 18
+    }
   }
 ]

@@ -187,3 +187,19 @@ Pick one detail that carries the meaning and give each action one gesture. In th
 Use `StateSymbol` for a persistent condition or `ActionSymbol` for a confirmed event. Take the duration and curve from the family motion tokens. A second tap reverses from the current pose. With Remove animations, draw the settled result immediately. Save the underlying value across recreation and start restored artwork at rest.
 
 Run `python scripts/screen_recipe.py motion` for the compiled example. Film the real control at its final size, interrupt it with a second tap, then test Remove animations and recreation. Label original gesture timing as an authored choice.
+
+## Editing an item
+
+Open FamilyItemEditor for edits that end in Delete or Save. Use inline expand for read-only details. For an alarm, keep the selected days and draft time in the caller, use 48 dp editor rows, and open FamilyTimePickerDialog for the dial.
+
+Use FamilySwipeDelete on a keyed item and provide an undo message. Shot 14 measures a 55 px clear gap above the FAB (computed 18.33 dp at density 3). Pass the appropriate bottom inset to MessageHost when overlaying a FAB.
+
+## Live system theme
+
+Use FamilyTheme() with the system default. Add an app preference only when its SPEC requests it, with System as its initial value.
+The scaffold activity handles uiMode so Compose recomputes the palette in place. Keep page, scroll, drafts and open surfaces outside theme-dependent keys.
+
+## Destination changes
+
+Selecting a bottom destination swaps its root content immediately. Independently animate its navigation glyph and pill, and present a delayed list through the normal loading state.
+Use PageHost for a deeper page and for predictive Back. Follow the app counts and exceptions in references/google-median.md. For the Clock-style alarm recipe, FamilySwipeDelete(bothDirections = true) supports either edge.

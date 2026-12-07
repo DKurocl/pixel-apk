@@ -51,7 +51,14 @@ class SurfacePaletteTest {
     }
 
     @Test fun lightRolesRenderInBothScreenFamilies() {
-        val palette = androidx.compose.material3.lightColorScheme()
+        // Numeric fixture measured on the owner palette, shots 03 through 06.
+        val palette = androidx.compose.material3.lightColorScheme(
+            surfaceContainer = Color(0xFFEDEDF6), surfaceBright = Color(0xFFFAF8FE),
+            surfaceContainerHighest = Color(0xFFE1E2ED), primary = Color(0xFF4D5E8B),
+            onPrimary = Color(0xFFF9F8FF), onSurface = Color(0xFF30323B),
+            onSurfaceVariant = Color(0xFF5D5F68), outline = Color(0xFF797A84),
+            surfaceContainerHigh = Color(0xFFE7E7F1), surfaceContainerLow = Color(0xFFF1F0F8),
+            surfaceContainerLowest = Color.White)
         compose.setContent {
             FamilyTheme(dark = false) {
                 MaterialTheme(colorScheme = palette) {

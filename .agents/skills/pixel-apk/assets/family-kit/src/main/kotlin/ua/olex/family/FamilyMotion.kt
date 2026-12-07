@@ -27,6 +27,22 @@ internal object FamilyMotion {
 
     // motion: MM-03 choice none
     const val actionGesture = 360
+    // motion: MM-13 fit motion-sources.md#29
+    const val switchDuration = 288
+    // Median travelled dp at 16 ms intervals, aligned at the 10 dp crossing.
+    // motion: MM-13 fit motion-sources.md#29
+    private val switchOn = floatArrayOf(0f,0f,.01f,.34f,1.78f,3.42f,5.07f,6.71f,8.36f,10f,11.64f,13.33f,15.21f,16.81f,18.04f,19.02f,19.67f,20f,20f)
+    // motion: MM-13 fit motion-sources.md#29
+    private val switchOff = floatArrayOf(0f,0f,.27f,.81f,2.01f,3.73f,4.58f,6.31f,8.19f,10f,11.81f,13.62f,15.42f,17.23f,18.49f,19.50f,19.88f,20f,20f)
+    fun switchCurve(on: Boolean) = androidx.compose.animation.core.Easing { fraction ->
+        // motion: MM-13 fit motion-sources.md#29
+        val points = if (on) switchOn else switchOff
+        // motion: MM-13 fit motion-sources.md#29
+        val at = fraction.coerceIn(0f, 1f) * points.lastIndex
+        // motion: MM-13 fit motion-sources.md#29
+        val i = at.toInt().coerceAtMost(points.lastIndex - 1)
+        (points[i] + (points[i + 1] - points[i]) * (at - i)) / 20f
+    }
     // motion: MM-03 choice none
     val actionEasing = androidx.compose.animation.core.LinearEasing
 

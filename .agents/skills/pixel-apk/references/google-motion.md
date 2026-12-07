@@ -77,9 +77,9 @@ special cases. Where they disagree, copy Settings, then Clock.
 |---|---|---|
 | Tab change | Clock: the page is cut in one frame; the content may fill in about 30 ms later. Contacts (old): fade out about 120 ms, fade in about 200 ms. Copy Clock. | tab-fade-contacts-old.jpg |
 | Haptic on a tab | Not visible in video; the owner feels none in Google's apps. Give none. | |
-| Open a deeper page (Settings) | The tapped row shows its press for about 80 ms. Then the new page comes in from about 48 dp toward the end and fades in; its travel is nearly done in 60 to 100 ms. The page left only fades out in place, about 70 ms. Still about 160 ms after the tap. | page-open-settings.jpg |
-| Predictive Back (Settings) | While held: the page shrinks to about 90 %, rounds its corners and follows the finger, the edge arrow shows. On release the page before is there in about 130 ms (cross-fade). | predictive-back-settings.jpg |
-| Expand in place (Clock alarm) | Ripple from the touch point for about 80 ms, then the card grows into the full editor where it is in 150 to 200 ms, the bottom bar and FAB leave. About 300 ms in all. | expand-in-place-clock.jpg |
+| Open a deeper page (Settings) | Measured on seven opens: both pages move horizontally, with a 96 dp separation in the mixed frames. See [the two-layer measurements](pixel-measurements.md#2-settings-navigation). | page-open-settings.jpg |
+| Predictive Back (Settings) | At full hold the scale was .851 on either edge of this Pixel. The centre moved +25.32 dp from the left edge and -0.10 dp from the right. After release the previous page continues to settle for roughly 450 ms. [Phone measurements](pixel-measurements.md#2-settings-navigation) | predictive-back-settings.jpg |
+| Expand in place (Clock alarm) | The alarm card and its bottom editor show two distinct corner outlines as the editor rises. [Phone measurements](pixel-measurements.md#3-launch-press-and-controls) | expand-in-place-clock.jpg |
 | Menu (overflow) | Grows from the anchor's corner down and toward the start, items fade in as it opens, about 150 ms. | menu-from-anchor.jpg |
 | Dialog | Scrim and dialog fade in with a small scale, about 120 ms. | |
 | Snackbar | Fades in about 70 ms; the FAB lifts above it on a spring in about 100 ms. | |
@@ -88,7 +88,7 @@ special cases. Where they disagree, copy Settings, then Clock.
 
 Layout read from stills (newest apps):
 
-1. Every row is its own block: outer corners about 24 dp, inner about 4 dp, gap about 3 dp (Settings, Contacts, Clock, Messages).
+1. Every row is its own block: Settings row groups measure 20 dp outside, with 4 dp inner corners and 2 dp gaps. Independent Clock timer cards measure 28 dp. See google-spacing.md.
 2. Section title: small primary text above the group.
 3. Top bar: title about 22 sp regular (Clock tabs, Settings pages); back in a round tonal button. A root may put a search pill with the
    avatar there instead (Settings, Contacts, Messages). No 28 sp or larger titles.
@@ -145,22 +145,18 @@ Motion:
 |---|---|
 | 0 | Both tabs change ink in one frame: the new icon is filled and coloured, its label coloured; the old icon is outlined and grey. No haptic. |
 | +17 to +26 | The old pill starts to fade. It keeps its width (56, then 55, 54, 52 dp) and is gone at +58: about 40 ms, narrowing a tenth. |
-| +26 | The new pill shows: about the icon's width, full height, an upright capsule (corner radius = half its width while narrower than 32 dp), faint. |
+| +26 | The new pill shows: about the icon's width, faint and full height. A later high-contrast frame resolves the contour as the full pill scaled horizontally. See [the Pixel outline](pixel-measurements.md#1-clock-navigation). |
 | +26 to +66 | It fades in to full colour while it grows sideways. |
 | width | +66 32 dp, +75 36, +84 41, +93 44, +101 46, +109 47, +118 49, +127 50, +143 53, +159 54, +185 55.7, +193 56. No overshoot. |
 | +100 | The icon's own move starts (stopwatch hand, hourglass turn); see section 7. |
 | press | The platform ripple, with its sparkle, spreads in the full 56 x 32 pill shape (visible outside the still-growing pill), lifting the pill colour about 14 levels by +200 ms and fading slowly. No grey underlay before the choice. |
 
-The kit (`FamilyNavBar`) does exactly this: ink at once; the old pill waits, fades 40 ms, narrows a tenth; the new pill shows at +26,
-fades in 40 ms and opens on `spring(dampingRatio = 1.2f, stiffness = 2200f)` from 12 dp; Compose's `ripple()` (the platform
-RippleDrawable) clipped to the pill. In the kit's Robolectric film the opening curve has the same shape as Clock's, 10 to 20 ms apart
-at each width (the harness quantises to 16 ms frames).
+In the 16 ms Robolectric film both the first old-pill fade and the new visible pill occur 48 ms after the ink selects the new tab. Clock shows the old fade at +17 to +26 ms and the new pill at +26 ms. Each scheduled effect and animation start in Nav.kt can wait a whole test frame. Aligned to each new pill's first visible frame, 4 of the 12 measured Clock widths have a kit sample within both 16 ms and 1 dp. At equal interpolated ages the first-visible comparison gives 4/12 within 1 dp. At the start of width motion (kit +32 ms from ink, Clock fitted +30 ms), 11/12 widths are within 1 dp. At Clock +193 ms the interpolated kit width is 54.975 dp versus 56 dp. The kit's first visible sample is already one 16 ms spring frame old. See the 1.4b tables in the kit motion log.
 
 How to check a bar against this (do it for every bar change):
 
 1. Render the bar at density 3 (`qualifiers = "w448dp-...-xxhdpi"`) with Clock's five labels and compare a still frame with the
    recording crop row by row: pill top and bottom, label cap top and baseline, every label's width. Within 1 to 4 px is the bar.
-2. For motion, never capture consecutive frames in Robolectric (each capture shifts the clock). Stack N bars, switch bar k at
-   k x 16 ms and capture once; read each bar's pill width.
+2. Consecutive captures with autoAdvance disabled add zero virtual time. The default advanceTimeBy rounds upward to whole 16 ms frames. Read the before image, advance by frame and capture again. [Measured calibration CSV in the Scaffold artifact](https://github.com/DKurocl/pixel-apk/actions/runs/47666664065).
 3. Images: google-motion/bar-icons-outlined-vs-rounded.jpg (Clock's icons are Outlined), google-motion/bar-label-fit.jpg (Clock's
    labels above, the kit's fitted label below).

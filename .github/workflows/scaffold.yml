@@ -1,0 +1,141 @@
+name: Scaffold gallery
+on:
+  push:
+    paths:
+      - '.agents/skills/pixel-apk/**'
+      - '.github/workflows/scaffold.yml'
+      - 'tests/**'
+  pull_request:
+    paths:
+      - '.agents/skills/pixel-apk/**'
+      - '.github/workflows/scaffold.yml'
+      - 'tests/**'
+permissions:
+  contents: read
+jobs:
+  scaffold:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://maven-central.storage-download.googleapis.com/maven2
+    steps:
+      - uses: actions/checkout@v5
+      - name: Exercise drift detection and repair in a temporary app
+        run: python3 tests/test_family_sync.py
+      - name: Exercise motion map and Kotlin rule controls
+        run: |
+          python3 tests/test_motion_map.py
+          python3 tests/test_motion_checks.py
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: ""
+      - name: Install pinned Android SDK
+        run: sdkmanager 'platforms;android-37.1' 'build-tools;37.0.0'
+      - name: Generate the counter and Design Lab
+        run: |
+          kit=.agents/skills/pixel-apk
+          python3 "$kit/scripts/new_app.py" --root "$RUNNER_TEMP/sample" --name counter --title Counter --package ua.olex.counter
+          python3 "$kit/scripts/check_family.py" "$RUNNER_TEMP/sample"
+          python3 "$kit/scripts/new_app.py" --root "$RUNNER_TEMP/sample" --name lab --title "Design Lab" --package ua.olex.lab
+          python3 "$kit/scripts/new_app.py" --root "$RUNNER_TEMP/sample" --name devices --title Devices --package ua.olex.devices --starter directory
+          mv "$RUNNER_TEMP/sample/apps/lab/src" "$RUNNER_TEMP/lab-template-src"
+          cp -r "$kit/examples/design-lab/src" "$RUNNER_TEMP/sample/apps/lab/src"
+      - name: Check motion evidence and the generated sample
+        run: |
+          python3 .agents/skills/pixel-apk/scripts/check_motion_map.py
+          python3 .agents/skills/pixel-apk/scripts/check_motion.py --strict "$RUNNER_TEMP/sample"
+      - name: Compile the apps and render counter and family tests
+        run: |
+          cd "$RUNNER_TEMP/sample"
+          ./gradlew :apps:counter:assembleDebug :apps:lab:assembleDebug :apps:devices:assembleDebug :apps:devices:testDebugUnitTest :family:testDebugUnitTest :apps:counter:testDebugUnitTest :apps:lab:testDebugUnitTest --continue --max-workers=1
+      - name: Compile the optional offline paired-review APK
+        run: |
+          python3 .agents/skills/pixel-apk/scripts/stage_blind.py "$RUNNER_TEMP/sample"
+          cd "$RUNNER_TEMP/sample"
+          ./gradlew :apps:lab:assembleDebug --max-workers=1
+      - name: Make the contact sheet
+        run: |
+          python3 -m venv "$RUNNER_TEMP/gallery-tools"
+          "$RUNNER_TEMP/gallery-tools/bin/pip" install Pillow
+          "$RUNNER_TEMP/gallery-tools/bin/python" .agents/skills/pixel-apk/scripts/gallery_sheet.py "$RUNNER_TEMP/sample" "$RUNNER_TEMP/design-gallery.png"
+      - name: Check portable screen recipes and settled navigation
+        run: |
+          kit="$RUNNER_TEMP/sample/.agents/skills/pixel-apk"
+          python3 tests/test_screen_recipes.py "$kit"
+          "$RUNNER_TEMP/gallery-tools/bin/python" tests/test_compare_screen.py
+          "$RUNNER_TEMP/gallery-tools/bin/python" tests/check_gallery_navigation.py "$kit" "$RUNNER_TEMP/sample/apps/counter/build/reports/ui-previews"
+      - name: Show frame clock calibration
+        run: cat "$RUNNER_TEMP/sample/family/build/reports/film/calibration.csv"
+      - name: Exercise flicker detector controls
+        run: |
+          "$RUNNER_TEMP/gallery-tools/bin/pip" install numpy
+          "$RUNNER_TEMP/gallery-tools/bin/python" tests/test_flicker_scan.py
+      - name: Scan exported transition films
+        run: |
+          film="$RUNNER_TEMP/sample/family/build/reports/film"
+          rc=0
+          "$RUNNER_TEMP/gallery-tools/bin/python" .agents/skills/pixel-apk/scripts/flicker_scan.py film "$film" --json "$film/scan.json" || rc=$?
+          if [ "$rc" -gt 1 ]; then exit "$rc"; fi
+          "$RUNNER_TEMP/gallery-tools/bin/python" tests/pixel_reference_sheets.py "$RUNNER_TEMP/sample/apps/lab/build/reports/lab/pixel-parts" .agents/skills/pixel-apk/references/google-spacing.json "$RUNNER_TEMP/pixel-reference-sheets"
+          "$RUNNER_TEMP/gallery-tools/bin/python" tests/test_polish_films.py
+          icons="$RUNNER_TEMP/sample/family/build/reports/clock-films"
+          "$RUNNER_TEMP/gallery-tools/bin/python" tests/compare_clock_icons.py "$icons" docs/restyle/kit-polish/icon-traces "$film/phone-tables"
+          reports="$RUNNER_TEMP/sample/family/build/reports"
+          "$RUNNER_TEMP/gallery-tools/bin/python" tests/compare_phone_motion.py "$reports" docs/restyle/kit-motion/phone "$film/phone-tables"
+          "$RUNNER_TEMP/gallery-tools/bin/python" tests/compare_phone_windows.py "$reports" docs/restyle/kit-motion/phone "$film/phone-tables"
+          rc=0
+          "$RUNNER_TEMP/gallery-tools/bin/python" .agents/skills/pixel-apk/scripts/flicker_scan.py polish "$film" "$icons" --json "$film/polish.json" || rc=$?
+          if [ "$rc" -gt 1 ]; then exit "$rc"; fi
+          if [ "$rc" -eq 1 ]; then echo "::warning::Polish scorecard row 9 has observed violations; inspect polish.json"; fi
+          python3 tests/phone_measure/check_polish_review.py "$film/polish.json" docs/restyle/kit-polish/reviewed-frames.json
+          appfilm="$RUNNER_TEMP/sample/apps/counter/build/reports/app-tab-film"
+          "$RUNNER_TEMP/gallery-tools/bin/python" .agents/skills/pixel-apk/scripts/app_bar.py "$appfilm" --json "$film/phone-tables/app-bar.json"
+          "$RUNNER_TEMP/gallery-tools/bin/python" tests/compare_pixel_type.py "$RUNNER_TEMP/sample/apps/lab/build/reports/lab/pixel-parts" .agents/skills/pixel-apk/references/pixel-text.json "$film/phone-tables/type.json"
+          "$RUNNER_TEMP/gallery-tools/bin/python" .agents/skills/pixel-apk/scripts/app_bar.py "$RUNNER_TEMP/sample/apps/counter/build/reports/light/app-tab-film" --json "$film/phone-tables/light-app-bar.json"
+          "$RUNNER_TEMP/gallery-tools/bin/python" tests/phone_measure/check_interruptions.py "$reports"
+          python3 tests/check_film_values.py "$film"
+          python3 tests/compare_film_references.py "$film"
+          "$RUNNER_TEMP/gallery-tools/bin/python" tests/compare_pill_outline.py "$film/tab-bar" docs/restyle/kit-motion/phone/clock-outline.json
+          python3 tests/check_reviewed_films.py "$film/scan.json" docs/restyle/kit-motion/film-findings.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scaffold-gallery
+          path: |
+            ${{ runner.temp }}/sample/apps/devices/build/reports/ui-previews/
+            ${{ runner.temp }}/design-gallery.png
+            ${{ runner.temp }}/pixel-reference-sheets/
+            ${{ runner.temp }}/sample/apps/counter/build/reports/
+            ${{ runner.temp }}/sample/apps/lab/build/reports/lab/
+            ${{ runner.temp }}/sample/family/build/reports/tests/
+            ${{ runner.temp }}/sample/family/build/reports/film/
+            ${{ runner.temp }}/sample/family/build/reports/clock-films/
+            ${{ runner.temp }}/sample/family/build/reports/light/
+            ${{ runner.temp }}/sample/family/build/reports/interruptions/
+            ${{ runner.temp }}/sample/family/build/reports/window-films/
+            ${{ runner.temp }}/sample/family/build/reports/phone-films/
+
+      - name: Compare the generated directory to the Contacts phone contour
+        run: |
+          kit="$RUNNER_TEMP/sample/.agents/skills/pixel-apk"
+          "$RUNNER_TEMP/gallery-tools/bin/python" "$kit/scripts/search_geometry.py" "$RUNNER_TEMP/sample/apps/devices/build/reports/ui-previews/browse-dark.png" --density 3 --reference "$kit/references/contacts-search.json"
+      - name: Verify both Pixel Settings gestures in the generated family
+        run: |
+          film="$RUNNER_TEMP/sample/family/build/reports/film"
+          test_src="$RUNNER_TEMP/sample/family/src/test/kotlin/ua/olex/family/TransitionFilmTest.kt"
+          "$RUNNER_TEMP/gallery-tools/bin/python" tests/phone_measure/replay_input.py docs/restyle/kit-motion/phone --check-source "$test_src"
+          set -o pipefail
+          python3 tests/compare_phone_back.py "$film" docs/restyle/kit-motion/phone --require-match | tee "$RUNNER_TEMP/phone-comparison.md"
+          tail -n +3 docs/restyle/kit-motion/PHONE_BACK_FRAMES.md | diff -B - "$RUNNER_TEMP/phone-comparison.md"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phone-comparison
+          path: ${{ runner.temp }}/phone-comparison.md

@@ -89,6 +89,7 @@ fun round2Topics(): List<Topic> {
     return listOf(
         Topic("r2.instruments", cat, "Instrument controls", listOf(
             Variant("Open the instrument and adjust the reading") { _ -> InstrumentControlsDemo() },
+            Variant("Set a reference angle") { _ -> ReferenceMarkDemo() },
         )),
         Topic("r2.status", cat, "Status cards and their detail page", listOf(
             Variant("Open a status card, change its state and go back") { _ -> StatusPageDemo() },
@@ -255,7 +256,7 @@ private fun StatusPageDemo() {
 }
 
 @Composable
-private fun InstrumentControlsDemo() {
+internal fun InstrumentControlsDemo() {
     var open by remember { mutableStateOf(false) }
     var on by remember { mutableStateOf(true) }
     var level by remember { androidx.compose.runtime.mutableFloatStateOf(2f) }
@@ -263,7 +264,7 @@ private fun InstrumentControlsDemo() {
         ua.olex.family.DestinationTile("Light", "Adjust the lamp", Glyph.LIGHT_MODE, ua.olex.family.Accent.DISPLAY, { open = true })
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ua.olex.family.FamilyIconSwitch("Lamp", on, Glyph.LIGHT_MODE, { on = !on })
+            ua.olex.family.FamilyIconSwitch("Lamp", on, if (on) Glyph.FLASHLIGHT_ON else Glyph.FLASHLIGHT_OFF, { on = !on })
             val reading = if (on) "${level.toInt()} of 5" else "Off"
             ua.olex.family.FamilyReading(reading, if (on) "Lamp on" else "Lamp off", good = on)
             ua.olex.family.FamilySlider("Brightness", reading, level, { level = it }, range = 1f..5f, steps = 3)

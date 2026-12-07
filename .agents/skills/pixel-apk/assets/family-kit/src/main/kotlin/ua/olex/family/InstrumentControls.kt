@@ -81,7 +81,12 @@ fun FamilyIconSwitch(label: String, checked: Boolean, glyph: Glyph, onChange: ()
         color = if (checked) cs.primary else cs.surfaceContainerHighest,
         modifier = modifier.size(144.dp).semantics { role = Role.Switch; contentDescription = label }) {
         androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
-            Symbol(glyph, size = 64.dp, filled = checked, color = if (checked) cs.onPrimary else cs.onSurfaceVariant)
+            val ink = if (checked) cs.onPrimary else cs.onSurfaceVariant
+            if (glyph == Glyph.FLASHLIGHT_ON || glyph == Glyph.FLASHLIGHT_OFF) {
+                TorchSymbol(glyph == Glyph.FLASHLIGHT_ON, ink, 64.dp)
+            } else {
+                Symbol(glyph, size = 64.dp, filled = checked, color = ink)
+            }
         }
     }
 }

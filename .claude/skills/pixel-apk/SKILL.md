@@ -36,6 +36,8 @@ For a numeric reference use Pillow and NumPy with the supplied geometry reader. 
 
 Run `python scripts/screen_recipe.py` to list screen types and `python scripts/screen_recipe.py settings` for the compiled Kotlin usage and the rules for that screen. The examples and guide resolve locally in a generated app. Use [screen-reference.md](references/screen-reference.md) to compare the gallery, a component and a measured gesture. `scripts/compare_screen.py` provides an exact RGB and layout check with numeric JSON output. The [Pixel measurements](references/pixel-measurements.md) give the observed targets for Clock and Settings.
 
+For original gesture artwork run `python scripts/screen_recipe.py motion`. Choose persistent state or a completed action, author the moving parts in the app, and film the actual control. See the two instrument examples in Design Lab.
+
 ## Checks
 
 - Run `LoadHostTest` after changing data presentation or busy actions. Its frame-stepped assertions cover first load, cache, refresh, retry, late fields and fixed bounds.

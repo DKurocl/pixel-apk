@@ -1,5 +1,7 @@
 # Kit polish
 
+F1. Saved the authored torch and angle mark as received. The local debug APK builds. The initial authored film unit suite failed. Its checks are addressed in F2.
+
 | Step | Change and evidence |
 | --- | --- |
 | P1 | Measured 13 stills from the owner's screen recordings. Pixel coordinates, fitted curves and threshold sensitivity are in the [geometry reference](../../../.agents/skills/pixel-apk/references/google-spacing.md). RGB uncertainty remains after video encoding. |

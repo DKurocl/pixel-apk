@@ -17,3 +17,5 @@ P8. Connect the generated emulator gates and main regression comparison to CI
 P8. Install Android SDK command tools and require the measured profile in release APKs
 
 P8. Register the gallery in the measured APK through a benchmark-only library
+
+P8. Keep the benchmark detail visible and preserve timing evidence when idle checks fail

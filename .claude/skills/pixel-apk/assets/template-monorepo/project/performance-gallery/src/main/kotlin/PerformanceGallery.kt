@@ -24,7 +24,11 @@ private fun Gallery() {
     var detail by rememberSaveable { mutableStateOf<String?>(null) }
     val tabs = remember { listOf(NavItem("Library","home"), NavItem("Recent","history")) }
     PageHost(detail, { null }, { if (it == null) 0 else 1 }, { detail = null }) { page ->
-        if (page != null) Text("Item details") else Column(Modifier.fillMaxSize().systemBarsPadding()) {
+        if (page != null) {
+            Box(Modifier.fillMaxSize().systemBarsPadding(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                Text("Item details")
+            }
+        } else Column(Modifier.fillMaxSize().systemBarsPadding()) {
             FamilyButton("Edit item", { sheet = true })
             FamilyButton("Open item", { detail = "detail" })
             LazyColumn(Modifier.weight(1f)) {

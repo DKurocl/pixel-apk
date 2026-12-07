@@ -11,5 +11,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: ""
       - run: sdkmanager 'platforms;android-37.1' 'build-tools;37.0.0'
       - run: bash gradlew --init-script .agents/skills/pixel-apk/scripts/runtime-libraries.gradle checkRuntimeLibraries

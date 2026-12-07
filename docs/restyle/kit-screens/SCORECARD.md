@@ -9,3 +9,5 @@ The archive excludes light Clock and Calculator, and dark Settings root. Preserv
 S2: all eleven roles have PNG fits. Known gaps: weight and tracking are raster fits to a finite grid, not unique font settings. Single-line labels do not reveal line height. Body line height is observable on shot 06. Historical 60 percent summary and current 22 percent summary remain separately identified.
 
 S3: 20 physical light roles sourced from PNG. The role fixture verifies six rendered surfaces. Independent component-level RGB verification of all 20 roles is still incomplete.
+
+S4: observed press pairs fit different candidate alpha values. One pair cannot uniquely identify layer colour and alpha. Clock card and Calculator key models are numerical references only; overflow has a 9-level residual with its assumed ink. No engine-wide common alpha was inferred.

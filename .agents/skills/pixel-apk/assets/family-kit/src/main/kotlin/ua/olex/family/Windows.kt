@@ -41,11 +41,21 @@ fun FamilyMenu(expanded: Boolean, onDismiss: () -> Unit, actions: List<String>,
 @Composable
 fun FamilyDialog(title: String, onDismiss: () -> Unit, confirmButton: @Composable () -> Unit,
     dismissButton: @Composable () -> Unit, content: @Composable () -> Unit) {
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(title, style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp, lineHeight = 24.sp)) },
+    // Text-entry and confirmation dialogs use the standard Material headline. It scales
+    // with system type and keeps the existing large-font layout for generated apps.
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(title) }, text = content,
+        confirmButton = confirmButton, dismissButton = dismissButton)
+}
+
+/** A compact Settings-style dialog for a short list of choices. */
+@Composable
+fun FamilyChoiceDialog(title: String, onDismiss: () -> Unit, confirmButton: @Composable () -> Unit,
+    dismissButton: @Composable () -> Unit, content: @Composable () -> Unit) {
+    val titleStyle = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp, lineHeight = 24.sp)
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(title, style = titleStyle) },
         modifier = Modifier.padding(horizontal = 27.dp).widthIn(max = 560.dp).fillMaxWidth(),
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
-        text = content,
-        confirmButton = confirmButton, dismissButton = dismissButton)
+        text = content, confirmButton = confirmButton, dismissButton = dismissButton)
 }
 
 /** A transient editor entered from a Clock-style card. */

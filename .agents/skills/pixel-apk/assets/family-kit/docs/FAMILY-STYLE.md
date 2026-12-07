@@ -175,3 +175,5 @@ Use the directory starter for a collection searched by name or type. The root en
 Use FamilyIconFab for a single fixed icon action on a Clock-style tool. The measured footprint is 80 dp square and the corner is 24 dp. FamilyFab remains the action with a label that collapses during scroll.
 
 Settings rows use a 16 sp medium title on a 20 sp line without extra tracking, followed by a 14 sp body summary on a 20 sp line. The first two ink baselines follow the measured Display row. Keep the 72 dp minimum and allow wrapped text to grow.
+
+Use FamilyChoiceDialog for a short Settings-style radio list. Use FamilyDialog for text entry and ordinary decisions. The 18 sp choice title and 27 dp minimum screen insets come from the Pixel choice-dialog capture. Text entry retains the standard Material headline with accessible system scaling.

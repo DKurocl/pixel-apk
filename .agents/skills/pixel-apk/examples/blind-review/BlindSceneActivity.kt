@@ -128,7 +128,7 @@ class BlindSceneActivity : ComponentActivity() {
                     FamilyMenu(shown, {}, listOf("Clear history", "Choose theme", "Privacy Policy", "Send feedback", "Help"),
                         leading = { i -> Symbol(listOf(Glyph.HISTORY, Glyph.PALETTE, Glyph.SHIELD, Glyph.INFO, Glyph.HELP)[i]) }) {}
                 }
-                "dialog" -> if (shown) FamilyDialog(if (secondTake) "Choose theme" else "Select Private DNS Mode", {}, {
+                "dialog" -> if (shown) FamilyChoiceDialog(if (secondTake) "Choose theme" else "Select Private DNS Mode", {}, {
                     FamilyButton("Save", {})
                 }, { FamilyButton("Cancel", {}, kind = ButtonKind.TEXT) }) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

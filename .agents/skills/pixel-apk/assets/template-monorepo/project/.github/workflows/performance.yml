@@ -75,11 +75,18 @@ jobs:
         if: ${{ !cancelled() && (success() || hashFiles('**/*benchmarkData.json') != '') }}
         run: |
           mkdir -p evidence
-          previous=$(gh run list --branch main --event push --status success --limit 100 --json databaseId,workflowName --jq '[.[]|select(.workflowName=="Kit performance")][0].databaseId // empty' )
+          previous=$(gh run list --branch main --event push --status success --limit 100 --json databaseId,headSha,workflowName --jq '[.[] | select(.workflowName == "Kit performance")][:1]')
           args=()
-          if [[ -n "$previous" ]]; then
-            gh run download "$previous" -n "performance-$APP" -D "$RUNNER_TEMP/main-cost"
-            args=(--main "$(find "$RUNNER_TEMP/main-cost" -name metrics.json -print -quit)")
+          if [[ $(jq length <<< "$previous") -gt 0 ]]; then
+            id=$(jq -r '.[0].databaseId' <<< "$previous")
+            sha=$(jq -r '.[0].headSha' <<< "$previous")
+            registry=$(gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/apps.json?ref=$sha")
+            if jq -e --arg name "$APP" --arg pkg "$PACKAGE" 'any(.[]; .name == $name and .package == $pkg)' <<< "$registry" >/dev/null; then
+              gh run download "$id" -n "performance-$APP" -D "$RUNNER_TEMP/main-cost"
+              metrics=$(find "$RUNNER_TEMP/main-cost" -name metrics.json -print -quit)
+              test -s "$metrics"
+              args=(--main "$metrics")
+            fi
           fi
           python3 .agents/skills/pixel-apk/scripts/benchmark_cost.py evidence evidence/metrics.json "${args[@]}"
       - uses: actions/upload-artifact@v4

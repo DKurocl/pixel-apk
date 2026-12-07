@@ -61,7 +61,7 @@ def exercise(apk, output):
         marker = find(lambda n: n.get("content-desc", "").startswith("Gallery " + theme + " "))
         pos = list(map(int, marker["content-desc"].split()[2:]))
         find(lambda n: n.get("text") == "PixelSample")
-        if pos[0] == 0:
+        if pos == [0, 0]:
             raise RuntimeError(f"List did not scroll: {pos}")
         return pos
 

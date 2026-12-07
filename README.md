@@ -14,6 +14,15 @@ python .agents/skills/pixel-apk/scripts/new_app.py --root ../my-tools --name tim
 
 Генератор створить застосунок у `../my-tools/apps/timer`, додасть спільний модуль Family та Gradle wrapper. Підписування релізу потребує власного Android keystore.
 
+З каталогу згенерованого проєкту перевір синхронізацію компонентів і збери debug APK:
+
+```sh
+python .agents/skills/pixel-apk/scripts/check_family.py .
+./gradlew :apps:timer:assembleDebug
+```
+
+У Windows заміни `./gradlew` на `.\\gradlew.bat`. Потрібні JDK і Android SDK з версіями, вказаними у [посібнику зі збірки](.agents/skills/pixel-apk/references/build.md). APK з’явиться в `apps/timer/build/outputs/apk/debug/`.
+
 ## Що подивитися
 
 | Матеріал | Для чого |

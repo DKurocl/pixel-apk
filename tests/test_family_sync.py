@@ -1,6 +1,7 @@
 """Exercise a generated repository without touching an owner app."""
 import subprocess
 import sys
+import json
 import tempfile
 import unittest
 from xml.etree import ElementTree
@@ -15,6 +16,29 @@ class FamilySyncTest(unittest.TestCase):
                                 text=True, capture_output=True)
         self.assertEqual(expected, result.returncode, result.stdout + result.stderr)
         return result.stdout + result.stderr
+
+    def test_concurrent_app_registration(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "project"
+            prefix = [sys.executable, str(SKILL / "scripts/new_app.py"), "--root", str(root)]
+            jobs = [subprocess.Popen(prefix + ["--name", name, "--title", "Read & Write",
+                                               "--package", "org.example." + name], stdout=subprocess.PIPE,
+                                     stderr=subprocess.PIPE, text=True) for name in ("alpha", "beta")]
+            for job in jobs:
+                stdout, stderr = job.communicate(timeout=60)
+                self.assertEqual(job.returncode, 0, stdout + stderr)
+            apps = json.loads((root / "apps.json").read_text())
+            self.assertEqual({app["name"] for app in apps}, {"alpha", "beta"})
+            for app in apps:
+                strings = root / "apps" / app["name"] / "src/main/res/values/strings.xml"
+                self.assertEqual(ElementTree.parse(strings).find("string").text, "Read & Write")
+
+    def test_reject_keyword_before_creating_project(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "project"
+            self.run_script("new_app.py", "--root", root, "--name", "sample", "--title", "Sample",
+                            "--package", "org.when.example", expected=2)
+            self.assertFalse(root.exists())
 
     def test_generate_check_repair_and_check_again(self):
         with tempfile.TemporaryDirectory() as directory:

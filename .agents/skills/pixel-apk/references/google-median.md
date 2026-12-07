@@ -37,3 +37,7 @@ Decision: **no majority** among distinct verified updated apps. Keep the scaffol
 ## Later
 
 Translate's floating three-item bar and Drive's multi-action FAB menu.
+
+## Reproduce the comparison
+
+The repository stores each ROI and presentation timestamp under docs/restyle/kit-screens/tab-traces and dec7-motion. Run tests/phone_measure/tab_content.py for an isolated tab interval, bedtime_mark.py for the native-resolution mark, and dec7_motion.py for the five other local recordings. compare_tab_pages.py and compare_dec7_motion.py compare generated kit pixels with numeric observations at the phone timestamps. No reference raster is needed by CI.

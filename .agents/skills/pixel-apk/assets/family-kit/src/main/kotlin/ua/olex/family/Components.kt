@@ -232,12 +232,18 @@ fun FamilyRow(
             trailing?.invoke()
         }
     }
-    if (onClick != null && onLongClick != null) Surface(shape = shape, color = paper, modifier = modifier.fillMaxWidth().then(semantics)) {
-        Box(Modifier.combinedClickable(enabled = enabled, interactionSource = interaction, indication = androidx.compose.material3.ripple(), onClick = onClick, onLongClick = onLongClick)) { content() }
+    val ripple = androidx.compose.material3.RippleConfiguration(color = cs.onSurface,
+        rippleAlpha = androidx.compose.material.ripple.RippleAlpha(
+            draggedAlpha = .16f, focusedAlpha = .1f, hoveredAlpha = .08f,
+            pressedAlpha = if (LocalFamilyDark.current) .12f else .21f))
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalRippleConfiguration provides ripple) {
+        if (onClick != null && onLongClick != null) Surface(shape = shape, color = paper, modifier = modifier.fillMaxWidth().then(semantics)) {
+            Box(Modifier.combinedClickable(enabled = enabled, interactionSource = interaction, indication = androidx.compose.material3.ripple(), onClick = onClick, onLongClick = onLongClick)) { content() }
+        }
+        else if (onClick != null) Surface(onClick = onClick, enabled = enabled, shape = shape, color = paper, interactionSource = interaction,
+            modifier = modifier.fillMaxWidth().then(semantics), content = content)
+        else Surface(shape = shape, color = paper, modifier = modifier.fillMaxWidth().then(semantics), content = content)
     }
-    else if (onClick != null) Surface(onClick = onClick, enabled = enabled, shape = shape, color = paper, interactionSource = interaction,
-        modifier = modifier.fillMaxWidth().then(semantics), content = content)
-    else Surface(shape = shape, color = paper, modifier = modifier.fillMaxWidth().then(semantics), content = content)
 }
 
 /** The bare light-grey icon of an entry that opens a sub-page one level below the top: no container, no colour. */

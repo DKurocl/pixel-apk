@@ -224,7 +224,7 @@ fun MorphSymbol(icon: MorphIcon, active: Boolean, modifier: Modifier = Modifier,
         // Fill and outline change at once, as Google's bar does (measured: complete within one or two frames at 120 Hz).
         fill.snapTo(if (active) 1f else 0f)
         if (!active || icon.onMs <= 0) { time.snapTo(1f); handing.value = false; return@LaunchedEffect }
-        time.animateTo(1f, tween(icon.onMs, easing = LinearEasing))
+        time.animateTo(1f, if (icon.name == "language") FamilyMotion.globeTurn else tween(icon.onMs, easing = LinearEasing))
         handing.value = false
     }
     LocalMotionProbe.current?.observe("symbol:" + icon.name) { mapOf("fill" to fill.value, "phase" to time.value) }

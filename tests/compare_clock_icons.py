@@ -102,6 +102,9 @@ def compare(root,refs,out):
         print("Measured family onset (label, icon, capsule)",folder,starts)
         if max(starts)-min(starts)>1000/120:raise AssertionError("Family tab onset spread")
     ink_pass = compare_globe_ink(root/"language", refs/"globe-ink.csv", out)
+    globes = [r for r in results if r["event"].endswith("-world")]
+    if len(globes) != 2 or any(abs(r["start_error_ms"]) > 1000/120 for r in globes):
+        raise AssertionError("Globe onset outside one recorded phone frame")
     timed = [r for r in results if r["event"].endswith(("-timer", "-stopwatch"))]
     if len(timed) != 3 or not all(r.get("timing_within_phone_frame") for r in timed):
         raise AssertionError("Hourglass or stopwatch timing outside one recorded phone frame")

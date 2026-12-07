@@ -1,0 +1,11 @@
+# Alerts integration run
+
+Source revision 2e4f9f1. Isolated checkout; the owning app repository was not modified.
+
+| Gate | Result |
+| --- | --- |
+| Runtime libraries | Gradle resolved the runtime graph and rejected undocumented androidx.work:work-runtime:2.11.1. The app SPEC explicitly requires WorkManager Saver mode; a scoped DECISIONS entry is still needed. |
+| Timing and profile | Local offline benchmark assembly failed on missing UI Automator and Macrobenchmark dependencies. No timing or profile result from this attempt. |
+| Compose | Measured one explicitly unstable family parameter, MorphSymbol.icon. The shared MorphIcon kept a mutable scratch matrix; the kit now writes into the caller's output. Fixed the report parser to accept package-qualified functions. |
+| APK | Measured unsigned minified release 4,284,081 bytes. Computed excess over template budget 795,169 bytes. No exception granted. |
+| Background | Started the installed emulator app. Deep idle was disabled by the emulator; the gate now enables it temporarily and restores the previous setting. A package must explicitly account for its SPEC-authorized foreground service, partial lock, polling, WorkManager job and alarms. |

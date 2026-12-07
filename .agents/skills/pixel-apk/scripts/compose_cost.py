@@ -11,7 +11,7 @@ def findings(root):
     for file in files:
         owner = None
         for line in file.read_text().splitlines():
-            match = re.search(r"\bfun (\w+)\(", line)
+            match = re.search(r"\bfun ([\w.]+)\(", line)
             if match:
                 owner = match[1]
             elif owner and (m := re.match(r"\s*unstable (\w+):", line)):

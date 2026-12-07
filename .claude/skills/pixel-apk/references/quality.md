@@ -46,3 +46,9 @@ adb shell dumpsys power
 
 [аналіз] Discover actual tasks first. Missing task is an unimplemented gate. Initial scaffold deliberately blocks release until visual/device/profile checks are wired. Never remove that guard to make CI green.
 
+
+## Background and real battery cost
+
+On a disposable emulator run scripts/idle_cost.py PACKAGE apps/SLUG/SPEC.md OUT after installing the measured APK. The inferred idle test window is ten minutes. Review both dumps as well as attributed changes. Each permitted record requires its specific type and a narrowly matching regular expression on a SPEC line: Idle allowance: job | pattern. Endpoint samples cannot exclude a short socket or transient lock between them.
+
+Once per release on the owner's Pixel, choose the normal notification mode, fixed start/end time, network, display usage and charge range. At the start run adb shell dumpsys batterystats --reset, unplug and use the app for the same full day. At the end save adb shell dumpsys batterystats --charged and adb shell dumpsys batterystats PACKAGE. Match the UID to the package, retain its attributed consumption with units and duration and record Android build and app version. Only this physical-day reading counts as battery evidence. If Android omits the UID estimate, report unavailable.

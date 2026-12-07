@@ -4,6 +4,12 @@ package ua.olex.family
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.snap
@@ -40,12 +46,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -134,19 +138,33 @@ fun PixelSwitch(
 ) {
     val cs = MaterialTheme.colorScheme
     val inspecting = LocalMotionProbe.current != null
-    MaterialTheme(motionScheme = MotionScheme.standard()) {
-        Switch(
-            checked = checked, onCheckedChange = onCheckedChange, modifier = modifier, enabled = enabled, interactionSource = interactionSource,
-            colors = SwitchDefaults.colors(uncheckedThumbColor = cs.outline,
-                uncheckedTrackColor = cs.surfaceContainerHighest,
-                uncheckedIconColor = cs.surfaceContainerHighest),
-            thumbContent = {
-                Symbol(if (checked) Glyph.CHECK else Glyph.CLOSE,
-                    modifier = if (inspecting) Modifier.testTag("film-switch-thumb") else Modifier,
-                    size = SwitchDefaults.IconSize,
-                    color = if (checked) cs.primary else cs.surfaceContainerHighest, pressed = false)
-            },
-        )
+    val source = interactionSource ?: remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val target = if (checked) 1f else 0f
+    val position by animateFloatAsState(target,
+        if (decorationOff) snap() else tween(FamilyMotion.switchDuration, easing = FamilyMotion.switchCurve(checked)),
+        label = "Switch travel")
+    val colors = SwitchDefaults.colors(uncheckedThumbColor = cs.outline,
+        uncheckedTrackColor = cs.surfaceContainerHighest, uncheckedIconColor = cs.surfaceContainerHighest)
+    val track = lerp(if (enabled) colors.uncheckedTrackColor else colors.disabledUncheckedTrackColor,
+        if (enabled) colors.checkedTrackColor else colors.disabledCheckedTrackColor, position)
+    val thumb = lerp(if (enabled) colors.uncheckedThumbColor else colors.disabledUncheckedThumbColor,
+        if (enabled) colors.checkedThumbColor else colors.disabledCheckedThumbColor, position)
+    val border = lerp(if (enabled) colors.uncheckedBorderColor else colors.disabledUncheckedBorderColor, track, position)
+    val ink = lerp(if (enabled) colors.uncheckedIconColor else colors.disabledUncheckedIconColor,
+        if (enabled) cs.primary else colors.disabledCheckedIconColor, position)
+    val input = if (onCheckedChange == null) Modifier else Modifier.minimumInteractiveComponentSize()
+        .toggleable(value = checked, interactionSource = source, indication = androidx.compose.material3.ripple(),
+            enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+    val diameter = if (pressed && enabled) 28.dp else 24.dp
+    Box(modifier.then(input).size(52.dp, 32.dp).background(track, CircleShape).border(2.dp, border, CircleShape),
+        contentAlignment = Alignment.CenterStart) {
+        Box(Modifier.offset(x = 16.dp + 20.dp * position - diameter / 2).size(diameter).background(thumb, CircleShape),
+            contentAlignment = Alignment.Center) {
+            Symbol(if (checked) Glyph.CHECK else Glyph.CLOSE,
+                modifier = if (inspecting) Modifier.testTag("film-switch-thumb") else Modifier,
+                size = SwitchDefaults.IconSize, color = ink, pressed = false)
+        }
     }
 }
 

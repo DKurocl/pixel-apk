@@ -128,5 +128,9 @@ def main(base,phone,out):
         group=[r for r in rows if r[0]==name]
         summary[name]={"within":sum(bool(r[-1]) for r in group),"samples":len(group),"max_abs_error":round(max(abs(r[6]) for r in group),4)}
         print(name,summary[name])
+    for i,minimum in enumerate([35,35,37,34,37,34],1):
+        row=summary[f"switch-{i}"]
+        if row["samples"] < minimum or row["within"] != row["samples"]:
+            raise AssertionError(f"Switch {i}: intermediate position outside 1 dp or missing film coverage")
     (out/"phone-motion.json").write_text(json.dumps({"page_origin":origin,"scenarios":summary},indent=2)+"\n")
 if __name__=="__main__":main(*map(Path,sys.argv[1:]))

@@ -17,3 +17,5 @@ F1. Saved the authored torch and angle mark as received. The local debug APK bui
 F2. Both portable examples film their production controls, interrupt with a second tap, verify Remove animations and restore the saved value. The style guide includes the short recipe. Original gesture timing is an authored choice.
 
 F4. Globe onset measured at +16 ms in the film, +15.39 and +14.72 ms on the phone. Computed errors +0.61 and +1.28 ms. CI gates both onsets and the existing ink and phase checks. Bedtime has no three-threshold shape trace. F1 historical CI: Check skill passed, Scaffold gallery failed.
+
+F5. Fitted the two switch trajectories to measured Settings centres. Track, border, thumb and icon colours share the travel fraction. Computed 212/212 recorded centre samples within 1 dp, largest error 0.592 dp after aligning the midpoint. The six coverage and error checks block CI. Colour interpolation is inferred; the recording has no original RGB series.

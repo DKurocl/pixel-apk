@@ -177,3 +177,5 @@ Use FamilyIconFab for a single fixed icon action on a Clock-style tool. The meas
 Settings rows use a 16 sp medium title on a 20 sp line without extra tracking, followed by a 14 sp body summary on a 20 sp line. The first two ink baselines follow the measured Display row. Keep the 72 dp minimum and allow wrapped text to grow.
 
 Use FamilyChoiceDialog for a short Settings-style radio list. Use FamilyDialog for text entry and ordinary decisions. The 18 sp choice title and 27 dp minimum screen insets come from the Pixel choice-dialog capture. Text entry retains the standard Material headline with accessible system scaling.
+
+On a dark Settings screen use the default Surfaces: surfaceContainer for the canvas, surfaceBright for grouped rows and surfaceContainerHighest for header controls. In a Clock or Calculator style tool wrap its PageHost in InstrumentSurfaces so the canvas takes surface and inactive instrument cards use the tone between surfaceContainerLow and surfaceContainer. Use the live wallpaper roles. A capture of another wallpaper cannot supply reusable RGB literals. See references/pixel-surfaces.md.

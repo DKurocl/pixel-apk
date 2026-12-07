@@ -27,3 +27,13 @@ Measured: seven of ten correct. The identified scenes were switch, tabs, expand,
 | Launch | Settled Alarms ink started at (73,271) in Clock and (49,283) in the kit, with near-identical ink width. | Increase the root title inset from 16 to 24 dp and remove the extra 4 dp above the app bar. The measured reveal curve is retained. |
 
 The repeat keeps both answer buttons visible and enabled before, during and after either clip. Playback completion no longer changes the controls or the prompt. Review crops are narrowed to the named target, checked across time, and cut before unrelated actions. All kit clips are new captures. The private key and individual choices stay on the owner's computer.
+
+## Repeat and subsequent measurements
+
+The owner submitted all ten choices again. Measured result: 7/10, above the threshold of six. Both answer buttons were visible and enabled before and after A and B. Their bounds were identical on the physical Pixel. All ten kit takes were produced on an isolated display of that same phone. The phone reference used alternate actions where available; menu, snackbar and editor used new crops of the original events. No third trial was run.
+
+The owner relied mainly on colours, described the popup as springy, and still recognized the globe despite the improvement. A thresholded connected-glyph measurement at 60 Hz shows an 8 to 60 px width in the first kit take, and exactly 60 x 60 px in all 31 observable frames of the second. The Google takes held 60 x 60 in all 38 and 42 samples. This measures the rim independently of the interior artwork. Google’s closed icon was not copied.
+
+With permission, the same separate display then rendered Settings Display, Clock and Calculator, and the current kit. Only colour sample counts and rectangles were retained from the live Google surfaces. Details in [the surface table](../../../.agents/skills/pixel-apk/references/pixel-surfaces.md). The sampled dark snackbar in the kit changed from near-white to the wallpaper’s highest container. Its Google value still comes from compressed video.
+
+Menu contours were measured at original frame timestamps, against the still background and independently of input timing. The reference stayed within its settled dimensions. The earlier kit overshot its final width by 11 px and height by 14 px. The correction uses Material’s anchor and focusable popup, reveals unscaled rows through a bounded rounded aperture, and keeps outside tap, Back and scrolling. See [physical menu values](menu-contour.json), [per-frame geometry](menu-contour.csv) and [globe measurements](globe-widths.csv). The measurements after the repeat do not receive a retroactive blind pass.

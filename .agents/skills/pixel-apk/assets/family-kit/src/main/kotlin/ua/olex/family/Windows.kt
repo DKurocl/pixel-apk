@@ -7,10 +7,30 @@ import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MenuAnchorPosition
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
@@ -25,14 +45,48 @@ fun FamilyMenu(expanded: Boolean, onDismiss: () -> Unit, actions: List<String>, 
     FamilyMenu(expanded, onDismiss, actions, leading = null, onAction = onAction)
 }
 
-/** The icon slot belongs to the action. Text-only callers keep their existing API. */
+/** A focusable Material-positioned menu. The aperture grows while glyphs keep their own shape. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun FamilyMenu(expanded: Boolean, onDismiss: () -> Unit, actions: List<String>,
     leading: (@Composable (Int) -> Unit)?, onAction: (Int) -> Unit) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss, modifier = Modifier.widthIn(min = 196.dp),
-        shape = RoundedCornerShape(24.dp), containerColor = Surfaces.control) {
-        actions.forEachIndexed { index, label ->
-            DropdownMenuItem(text = { Text(label) }, leadingIcon = leading?.let { icon -> { icon(index) } }, onClick = { onDismiss(); onAction(index) })
+    val phase = remember { Animatable(0f) }
+    val still = decorationOff
+    LaunchedEffect(expanded, still) {
+        val target = if (expanded) 1f else 0f
+        if (still) phase.snapTo(target)
+        else phase.animateTo(target, tween(if (expanded) FamilyMotion.menuOpen else FamilyMotion.menuClose,
+            easing = LinearEasing))
+    }
+    if (!expanded && phase.value <= 0f) return
+    val position = MenuDefaults.rememberDropdownMenuPopupPositionProvider(MenuAnchorPosition.Below)
+    val scroll = rememberScrollState()
+    Popup(popupPositionProvider = position, onDismissRequest = onDismiss,
+        properties = PopupProperties(focusable = true)) {
+        val reveal = Modifier.graphicsLayer {
+            alpha = (phase.value * 5f).coerceIn(0f, 1f)
+        }.drawWithCache {
+            val aperture = Path()
+            onDrawWithContent {
+                val w = size.width * FamilyMotion.menuExtent(phase.value, false)
+                val h = size.height * FamilyMotion.menuExtent(phase.value, true)
+                val pivot = position.transformOrigin
+                val left = (size.width - w) * pivot.pivotFractionX
+                val top = (size.height - h) * pivot.pivotFractionY
+                val radius = minOf(24.dp.toPx(), w / 2f, h / 2f)
+                aperture.reset()
+                aperture.addRoundRect(RoundRect(left, top, left + w, top + h, CornerRadius(radius)))
+                clipPath(aperture) { this@onDrawWithContent.drawContent() }
+            }
+        }
+        Surface(modifier = reveal, shape = RoundedCornerShape(24.dp), color = Surfaces.control) {
+            Column(Modifier.widthIn(min = 196.dp).width(IntrinsicSize.Max)
+                .verticalScroll(scroll).padding(vertical = 10.dp)) {
+                actions.forEachIndexed { index, label ->
+                    DropdownMenuItem(text = { Text(label) }, leadingIcon = leading?.let { icon -> { icon(index) } },
+                        onClick = { onDismiss(); onAction(index) })
+                }
+            }
         }
     }
 }

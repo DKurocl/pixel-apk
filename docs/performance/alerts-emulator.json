@@ -1,0 +1,29 @@
+{
+  "device": "Local x86_64 Android emulator, API 37",
+  "app": "Alerts",
+  "source_sha256": "5f3dd3f2f40e1a005148c9a6ddecbb57f67519af14e6a42327463f6f7a52922e",
+  "coldStart": "median timeToInitialDisplayMs",
+  "frames": "frameDurationCpuMs P95",
+  "journeys": {
+    "scroll": {
+      "measured_ms": 37.50575,
+      "measured_iterations": 5
+    },
+    "tab": {
+      "measured_ms": 99.33563999999997,
+      "measured_iterations": 5
+    },
+    "page": {
+      "measured_ms": 94.83105999999998,
+      "measured_iterations": 5
+    },
+    "sheet": {
+      "measured_ms": 42.681654999999964,
+      "measured_iterations": 5
+    },
+    "coldStart": {
+      "measured_ms": 1148.4735,
+      "measured_iterations": 5
+    }
+  }
+}

@@ -19,3 +19,5 @@ P8. Install Android SDK command tools and require the measured profile in releas
 P8. Register the gallery in the measured APK through a benchmark-only library
 
 P8. Keep the benchmark detail visible and preserve timing evidence when idle checks fail
+
+P8. Record the two measured AndroidX runs and reserve runner disk for traces

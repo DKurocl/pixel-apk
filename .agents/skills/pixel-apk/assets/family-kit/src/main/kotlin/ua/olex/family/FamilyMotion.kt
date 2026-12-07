@@ -27,6 +27,8 @@ internal object FamilyMotion {
 
     // motion: MM-03 choice none
     const val actionGesture = 360
+    // motion: MM-03 choice none
+    val actionEasing = androidx.compose.animation.core.LinearEasing
 
     // motion: MM-15 choice none
     const val minShow = 200L

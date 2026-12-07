@@ -30,7 +30,10 @@ android {
 dependencies {
     implementation(project(":family"))
     implementation(libs.profileinstaller)
-    if (providers.gradleProperty("measureApp").orNull == project.name) baselineProfile(project(":benchmark"))
+    if (providers.gradleProperty("measureApp").orNull == project.name) {
+        implementation(project(":performance-gallery"))
+        baselineProfile(project(":benchmark"))
+    }
     implementation(platform(libs.compose.bom))
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
@@ -43,13 +46,6 @@ baselineProfile {
     automaticGenerationDuringBuild = false
     saveInSrc = true
 }
-if (providers.gradleProperty("measureApp").orNull == project.name) {
-    android.sourceSets["main"].java.srcDir("src/performance/java")
-    android.sourceSets.matching { it.name == "benchmarkRelease" || it.name == "nonMinifiedRelease" }.all {
-        manifest.srcFile("src/performance/AndroidManifest.xml")
-    }
-}
-
 composeCompiler {
     reportsDestination.set(layout.buildDirectory.dir("reports/compose"))
     metricsDestination.set(layout.buildDirectory.dir("reports/compose"))

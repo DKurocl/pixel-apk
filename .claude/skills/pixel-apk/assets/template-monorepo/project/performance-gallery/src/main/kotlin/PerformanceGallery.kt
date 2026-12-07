@@ -1,4 +1,4 @@
-package @PACKAGE@
+package owner.performance.gallery
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity

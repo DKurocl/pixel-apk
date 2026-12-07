@@ -23,3 +23,5 @@ S7 final. Updated the scorecard after S5m. Compared seven Clock title replacemen
 S7 CI repair. Restored the adjacent source annotation on each of the three MM-03 constants. Section 48 documents the inferred Bedtime duration and computed film-frame correction; section 43 retains the stopwatch fit.
 
 Release gate. The publish job now reads the tag from a head commit whose first line is "Release pixel-apk vX.Y.Z" and refuses a tag that is already published, so v1.1.0 is built and verified by CI like v1.0.0.
+
+CI repair. live-theme failed three times with "Not enough space to create userdata partition" (5.7 GB free, 7.4 GB needed); the job now removes unused runner toolchains before the emulator starts.

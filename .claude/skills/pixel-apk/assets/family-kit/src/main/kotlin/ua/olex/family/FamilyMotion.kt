@@ -25,6 +25,9 @@ internal object FamilyMotion {
         return samples[i] + (samples[i + 1] - samples[i]) * (at - i)
     }
 
+    // motion: MM-03 choice none
+    const val actionGesture = 360
+
     // motion: MM-15 choice none
     const val minShow = 200L
     // motion: MM-15 choice none

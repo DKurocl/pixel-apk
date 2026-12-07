@@ -45,7 +45,13 @@ RECIPES = {
         "Instrument tile, readout, slider and switch",
         ("Instruments and launcher grids",),
         ROUND_TWO,
-        "private fun InstrumentControlsDemo(",
+        "internal fun InstrumentControlsDemo(",
+    ),
+    "motion": (
+        "Author a symbol for an app action",
+        ("Authoring motion for an app action",),
+        LAB + "ReferenceMark.kt",
+        ("internal fun ReferenceMarkDemo(", "internal fun ReferenceMarkSymbol("),
     ),
     "statistics": (
         "Readings, units and alerts",
@@ -96,7 +102,11 @@ def example(text, selector):
 
 def recipe(name):
     title, prefixes, path, selector = RECIPES[name]
-    line, snippet = example((SKILL / path).read_text(encoding="utf8"), selector)
+    text = (SKILL / path).read_text(encoding="utf8")
+    selectors = (selector,) if isinstance(selector, str) else selector
+    blocks = [example(text, marker) for marker in selectors]
+    line = blocks[0][0]
+    snippet = "\n\n".join(block for _, block in blocks)
     guide = (SKILL / "references/family-style.md").read_text(encoding="utf8")
     sections = "\n\n".join(guide_sections(guide, prefixes))
     return f"# {title}\n\n{sections}\n\n## Kotlin example\n\n{path}:{line}\n\n```kotlin\n{snippet}\n```\n"

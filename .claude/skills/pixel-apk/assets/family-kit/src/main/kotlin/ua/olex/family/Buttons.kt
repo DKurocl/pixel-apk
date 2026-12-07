@@ -29,10 +29,11 @@ enum class ButtonKind { PRIMARY, TONAL, OUTLINED, TEXT }
  * Never write a button with `Button(...)` in a screen: this is the one, so the press, the shape and the haptic are the same everywhere.
  */
 @Composable
-fun FamilyButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, kind: ButtonKind = ButtonKind.TONAL, glyph: Glyph? = null, enabled: Boolean = true, busy: Boolean? = null) {
+fun FamilyButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, kind: ButtonKind = ButtonKind.TONAL, glyph: Glyph? = null, enabled: Boolean = true, busy: Boolean? = null,
+    leadingIcon: (@Composable () -> Unit)? = null) {
     val haptics = rememberHaptics()
     val shapes = ButtonDefaults.shapes()
-    val hasSlot = glyph != null || busy != null
+    val hasSlot = leadingIcon != null || glyph != null || busy != null
     val working = if (busy != null) timedIndicator(busy, FamilyMotion.showAfter) else false
     val sized = if (hasSlot) modifier.heightIn(min = 52.dp) else modifier
     val click = { haptics.tick(); onClick() }
@@ -40,6 +41,7 @@ fun FamilyButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifi
         if (hasSlot) {
             Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
                 if (working) BusyIndicator(Modifier.size(20.dp))
+                else if (leadingIcon != null) leadingIcon()
                 else Symbol(glyph ?: Glyph.CHECK, size = 20.dp, filled = kind == ButtonKind.PRIMARY)
             }
             Spacer(Modifier.width(ButtonDefaults.IconSpacing))

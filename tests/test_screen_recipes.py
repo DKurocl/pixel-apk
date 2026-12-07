@@ -23,6 +23,7 @@ def main(skill):
         choice="ChoicePage",
         status="HeroCard",
         instrument="FamilySlider",
+        motion="ActionSymbol",
         statistics="StatGrid",
         action="FamilyButton",
         loading="LoadHost",

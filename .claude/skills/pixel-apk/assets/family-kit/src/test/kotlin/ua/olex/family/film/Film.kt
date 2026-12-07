@@ -26,7 +26,7 @@ internal data class FilmSpec(
     val collection: String = "film",
 )
 
-internal class FilmProbe : MotionProbe {
+internal class FilmProbe(val directory: String = "") : MotionProbe {
     private val readers = mutableMapOf<String, () -> Map<String, Number>>()
     override fun register(key: String, sample: () -> Map<String, Number>) { readers[key] = sample }
     override fun remove(key: String) { readers.remove(key) }
@@ -66,7 +66,7 @@ private fun ComposeTestRule.fabValues(root: Bitmap, values: JSONObject) {
 internal fun ComposeTestRule.film(spec: FilmSpec, probe: FilmProbe, atTime: (Long) -> Unit = {}, trigger: () -> Unit) {
     require(spec.kind in listOf("cut", "move") && spec.settleMs > 0)
     require(!mainClock.autoAdvance)
-    val folder = File("build/reports/" + spec.collection, spec.name).apply { mkdirs() }
+    val folder = File("build/reports/" + probe.directory + spec.collection, spec.name).apply { mkdirs() }
     val target = spec.region?.let { onNodeWithTag(it, useUnmergedTree = true) } ?: onRoot()
     fun capture(name: String): JSONObject {
         val time = mainClock.currentTime

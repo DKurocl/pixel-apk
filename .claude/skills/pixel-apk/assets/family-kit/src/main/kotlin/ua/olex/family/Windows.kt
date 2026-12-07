@@ -117,6 +117,33 @@ fun FamilyChoiceDialog(title: String, onDismiss: () -> Unit, confirmButton: @Com
 @Composable
 fun FamilyEditorSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    EditorSheetWindow(state, onDismiss, content)
+}
+
+/** Keep the host mounted while visibility changes so a second request can reverse a running sheet. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FamilyEditorSheet(visible: Boolean, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val mounted = remember { androidx.compose.runtime.mutableStateOf(false) }
+    if (visible || mounted.value) {
+        EditorSheetWindow(state, onDismiss, content)
+        LaunchedEffect(visible) {
+            if (visible) {
+                // ModalBottomSheet starts its first show after measuring the anchors.
+                if (mounted.value) state.show() else mounted.value = true
+            } else {
+                state.hide()
+                mounted.value = false
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EditorSheetWindow(state: androidx.compose.material3.SheetState, onDismiss: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state,
         dragHandle = { BottomSheetDefaults.DragHandle(width = 60.dp, height = 4.dp, color = MaterialTheme.colorScheme.outline) },
         modifier = Modifier.fillMaxWidth(), content = content)

@@ -22,7 +22,8 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w412dp-h915dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class AuthoredSymbolFilmTest {
+open class AuthoredSymbolFilmTest {
+    protected open val dark = true
     @get:Rule val compose = createComposeRule()
 
     private fun capture(node: SemanticsNodeInteraction) = node.captureToImage().asAndroidBitmap()
@@ -32,7 +33,7 @@ class AuthoredSymbolFilmTest {
     }
 
     private fun film(name: String, node: SemanticsNodeInteraction, frames: Int, tapAgain: Int = -1, action: () -> Unit) {
-        val folder = File("build/reports/lab/authored-motion", name).apply { mkdirs() }
+        val folder = File(if (dark) "build/reports/lab/authored-motion" else "build/reports/lab/light/authored-motion", name).apply { mkdirs() }
         val start = compose.mainClock.currentTime
         val initial = capture(node)
         save(initial, folder, "before.png")
@@ -59,7 +60,7 @@ class AuthoredSymbolFilmTest {
     @Test fun referenceFollowsTheCommittedValueAndDoesNotReplayOnRestore() {
         compose.mainClock.autoAdvance = false
         val restore = StateRestorationTester(compose)
-        restore.setContent { FamilyTheme(dark = true) { ReferenceMarkDemo() } }
+        restore.setContent { FamilyTheme(dark = dark) { ReferenceMarkDemo() } }
         val button = compose.onNodeWithText("Set zero")
         val symbol = compose.onNodeWithTag("reference-mark-symbol", useUnmergedTree = true)
         compose.mainClock.advanceTimeBy(500)
@@ -81,7 +82,7 @@ class AuthoredSymbolFilmTest {
         val reduced = mutableStateOf(false)
         val restore = StateRestorationTester(compose)
         restore.setContent {
-            FamilyTheme(dark = true) {
+            FamilyTheme(dark = dark) {
                 CompositionLocalProvider(LocalAnimationsDisabled provides reduced.value) { InstrumentControlsDemo() }
             }
         }
@@ -113,7 +114,7 @@ class AuthoredSymbolFilmTest {
 
     @Test fun reducedMotionStillCommitsTheReference() {
         compose.mainClock.autoAdvance = false
-        compose.setContent { FamilyTheme { CompositionLocalProvider(LocalAnimationsDisabled provides true) { ReferenceMarkDemo() } } }
+        compose.setContent { FamilyTheme(dark = dark) { CompositionLocalProvider(LocalAnimationsDisabled provides true) { ReferenceMarkDemo() } } }
         val mark = compose.onNodeWithTag("reference-mark-symbol", useUnmergedTree = true)
         compose.mainClock.advanceTimeBy(500)
         val rest = capture(mark)
@@ -122,3 +123,5 @@ class AuthoredSymbolFilmTest {
         compose.onNodeWithText("Relative to 32°").assertExists()
     }
 }
+
+class LightAuthoredSymbolFilmTest : AuthoredSymbolFilmTest() { override val dark = false }

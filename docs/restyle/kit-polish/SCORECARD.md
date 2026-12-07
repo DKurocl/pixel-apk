@@ -28,3 +28,5 @@ The strict detector exits with status 1 when it finds quality issues. Scaffold g
 ## Known gaps
 
 - F4. Bedtime at PTS 9.03693 s in recording 122250 has a visible selection, but the residual shape energy after removing the fill step and settled noise gives no reproducible start/end across luma thresholds 115, 135 and 155. Keep the measured selection fill. The two globe endpoints also differ from one another by 24.49 ms; a single finish cannot meet both 8.33 ms windows.
+
+- F8. Interruption and settled poses are tested in both render themes. Only the kit pill exposes analytical spring velocity. The other Material components are checked through sampled frames; instantaneous internal velocity and physical light-theme RGB are unverified.

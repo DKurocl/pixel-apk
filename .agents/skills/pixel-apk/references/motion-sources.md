@@ -526,3 +526,7 @@ Measured with a 3 px/dp connected surface contour on the original Pixel recordin
 ## 47. Settings page open displacement
 
 Measured from settings-open.txt using two independent shifted reference images and their foreground contribution. Compare both X coordinates at the same six reliable PTS after the half-alpha crossing. Computed correction to Android 17 horizontal travel: residual knots in dp every 16 ms between 32 and 144 ms, zero outside that interval. The same correction drives both layers. These coefficients are fitted to this recording; opacity and reverse retain the platform clock.
+
+## 48. Clock Bedtime Z
+
+Measured on clip 065209: the last disappearance times of the small Z were 734.05, 735.12, 727.50 and 745.06 ms after the filled bed appeared. Inferred duration: 744 ms for the gesture envelope. Computed capture correction: one 16 ms Compose frame (first tween sample after selection). The corrected generated film first shows the mark at 192 ms and loses it at 736 ms. Use the calibrated film clock for this correction; the phone itself uses variable PTS. [Numeric Z measurements](https://github.com/DKurocl/pixel-apk/blob/51e244d/docs/restyle/kit-screens/dec7-motion/bedtime.csv) and [matching-time comparison](https://github.com/DKurocl/pixel-apk/blob/51e244d/tests/phone_measure/compare_dec7_motion.py).

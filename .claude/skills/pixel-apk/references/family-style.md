@@ -193,3 +193,8 @@ Run `python scripts/screen_recipe.py motion` for the compiled example. Film the 
 Open FamilyItemEditor for edits that end in Delete or Save. Use inline expand for read-only details. For an alarm, keep the selected days and draft time in the caller, use 48 dp editor rows, and open FamilyTimePickerDialog for the dial.
 
 Use FamilySwipeDelete on a keyed item and provide an undo message. Shot 14 measures a 55 px clear gap above the FAB (computed 18.33 dp at density 3). Pass the appropriate bottom inset to MessageHost when overlaying a FAB.
+
+## Live system theme
+
+Use FamilyTheme() with the system default. Add an app preference only when its SPEC requests it, with System as its initial value.
+The scaffold activity handles uiMode so Compose recomputes the palette in place. Keep page, scroll, drafts and open surfaces outside theme-dependent keys.

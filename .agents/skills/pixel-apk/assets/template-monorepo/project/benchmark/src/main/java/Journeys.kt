@@ -11,7 +11,7 @@ import org.junit.Test
 
 private val app get() = requireNotNull(InstrumentationRegistry.getArguments().getString("targetPackage"))
 private fun MacrobenchmarkScope.openGallery() {
-    startActivityAndWait(Intent().setClassName(app, "$app.PerformanceGallery").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+    startActivityAndWait(Intent().setClassName(app, "owner.performance.gallery.PerformanceGallery").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
     check(device.wait(Until.hasObject(By.text("Open item")), 5000))
 }
 private fun MacrobenchmarkScope.tap(label: String) {

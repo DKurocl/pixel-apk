@@ -24,6 +24,18 @@ def run(src,reference,out):
             kit=(v["baseline_px"]-source[tag][1])/3
             target=(ref["fit_baseline_y_px"]-y)/3
             row.update(kit_baseline_dp=round(kit,3),phone_fitted_baseline_dp=round(target,3),baseline_error_dp=round(kit-target,3))
+        if role in ("page title","section"):
+            geom=json.loads(reference.with_name("google-spacing.json").read_text())
+            group=geom["settings-display"]["features"]["first row"]["bounds_px"][1]
+            target=(group-ref["fit_baseline_y_px"])/3
+            actual=(source["type-row"][1]-v["baseline_px"])/3
+            row.update(phone_inferred_baseline_to_group_dp=round(target,3),kit_baseline_to_group_dp=round(actual,3))
+            if abs(target-actual)>1:raise AssertionError((role,"baseline to group",target,actual))
+            if role=="page title":
+                measured=(group-ref["ink_px"][3])/3
+                rendered=(source["type-row"][1]-ink[3])/3
+                row.update(phone_measured_ink_gap_dp=measured,kit_measured_ink_gap_dp=round(rendered,3))
+                if abs(measured-rendered)>1:raise AssertionError(("title ink gap",measured,rendered))
         rows.append(row)
     out.write_text(json.dumps(rows,indent=2)+"\n")
     for r in rows:print(r)

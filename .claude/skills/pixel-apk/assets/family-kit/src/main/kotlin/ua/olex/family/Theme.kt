@@ -138,6 +138,9 @@ object UiTokens {
     val innerCorner = 4.dp
     val rowMinHeight = 72.dp
     val sectionTitleGap = 8.dp
+    // Fitted Display subpage baselines, relative to the block after its 8 dp content inset.
+    val sectionBaselineFromTop = 30.dp
+    val sectionBaselineToGroup = (49f / 3f).dp
 }
 
 /** Battery Saver: decoration that costs power stops while it is on. Provided by [FamilyTheme]. */

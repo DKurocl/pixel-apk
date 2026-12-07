@@ -50,7 +50,7 @@ class StaticReferenceTest {
         render("type") {
             Column {
                 FamilyTopBar("Display and touch", {}, modifier = Modifier.testTag("title-block"))
-                Column(Modifier.padding(horizontal = 16.dp)) {
+                Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
                     GroupTitle("Brightness")
                     FamilyRow(RowPlace.Alone, "Brightness level", "60%", Modifier.testTag("type-row"))
                 }

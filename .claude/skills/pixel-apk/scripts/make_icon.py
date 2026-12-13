@@ -5,7 +5,9 @@
 <color.png> is the coloured icon on a white background (the owner's family icons live in
 assets/icons/<app>/color.png). The script
   * cuts the shape out of the white background (cut-outs inside the shape become transparent),
-  * centres it and scales it into the adaptive-icon safe zone (66 dp circle of the 108 dp canvas),
+  * centres it and scales it so its longer side is 50 dp of the 108 dp canvas (Android asks for a
+    logo of 48 to 66 dp; Google's own icons measure about 69% of the visible 72 dp), keeping every
+    part within 31 dp of the centre, inside the 66 dp circle that any launcher mask shows,
   * writes drawable-nodpi/ic_launcher_foreground.png (colour) and ic_launcher_monochrome.png (alpha
     only, for Pixel themed icons), removes the template vector foreground, points
     mipmap-anydpi/ic_launcher.xml at them and sets the white background colour,
@@ -22,7 +24,8 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 CANVAS = 648            # 108 dp at 6x
-SAFE_RADIUS = 25 / 108  # shape fits a 50 dp circle: about 70% of the visible 72 dp, as Google icons
+LOGO = 50 / 108         # the shape's longer side: 50 dp, the median of Google's icons (references/icons.md)
+REACH = 31 / 108        # no part further than 31 dp from the centre: whole under any mask (66 dp safe circle)
 
 
 def shape_alpha(rgb: np.ndarray, steep: float) -> np.ndarray:
@@ -46,8 +49,11 @@ def build_layers(src: Path):
     if len(xs) == 0:
         sys.exit("No shape found: is the background white?")
     cx, cy = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2
+    span = max(xs.max() - xs.min(), ys.max() - ys.min()) + 1
     radius = float(np.hypot(xs - cx, ys - cy).max())
-    scale = SAFE_RADIUS * CANVAS / radius
+    # Sized by the longer side, as Google sizes its icons: a circle-fit made square shapes 40 dp,
+    # under Android's 48 dp minimum, and shapes of different outlines look different sizes.
+    scale = min(LOGO * CANVAS / span, REACH * CANVAS / radius)
     out = []
     for layer in (np.dstack([colour, alpha * 255]), np.dstack([np.zeros_like(colour), hard * 255])):
         im = Image.fromarray(layer.astype(np.uint8), "RGBA")

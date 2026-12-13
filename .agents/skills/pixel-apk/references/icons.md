@@ -6,11 +6,34 @@ lilac (#A2A2F6) highlights, on a plain white background. No outline, no text, no
 
 Why this works on the phone:
 
-- The launcher icon is adaptive: a 108 dp canvas, only a 66 dp circle is guaranteed visible. The shape
-  is deliberately much smaller than that circle (it fits a 50 dp circle, about 55-60% of the mask width, like Google's own icons), so any mask keeps it whole and the icon does not look crammed.
+- The launcher icon is adaptive: a 108 dp canvas, only a 66 dp circle is guaranteed visible. The shape's
+  longer side is 50 dp, as large as Google draws its own (see Size), and no part of it is further than
+  31 dp from the centre, so any mask keeps it whole.
 - Pixel "themed icons" ignore the colour and recolour the `monochrome` layer's alpha to the wallpaper
   palette, so the shape must read as a plain silhouette with real cut-outs (not painted white details).
 - Small sizes (48 px) must still read: one shape, thick strokes, no detail thinner than a stroke.
+
+## Size
+
+Android asks for a logo of at least 48 x 48 dp and at most 66 x 66 dp on the 108 dp canvas [docs:
+developer.android.com, Adaptive icons]. Google's own icons, measured on their Play Store artwork
+(512 px, the visible 72 dp) on 2026-12-13: the longer side of the shape is 62 to 76% of the visible
+square, median 69% (50 dp):
+
+| Icon | Longer side | Icon | Longer side |
+|---|---|---|---|
+| Clock | 75% | Contacts | 62% |
+| Calculator | 72% | Messages | 66% |
+| Files | 69% | Calendar | 70% |
+| Recorder | 76% | Weather | 68% |
+| Phone | 62% | Photos | 68% |
+| Meet | 75% | YouTube Music | 69% |
+| Camera | 68% | Digital Wellbeing | 75% |
+
+So `make_icon.py` sizes every shape by its longer side (50 dp), not by a circle around it: the old
+circle fit made square shapes 40 dp (under Android's minimum) and made the family look uneven
+(TV 55%, Alerts 65% of the visible square). The 31 dp reach keeps a long diagonal shape inside the
+safe circle; it trims only the TV clapperboard (49 dp).
 
 ## Sources
 
@@ -40,7 +63,7 @@ detail, ask for "simpler, fewer details, one flat shape".
 
 `python3 scripts/make_icon.py <color.png> <module>/src/main/res --preview preview.png`
 
-It cuts the shape from the white, centres it, fits it into a 50 dp circle (`SAFE_RADIUS` in the script), writes
+It cuts the shape from the white, centres it, makes its longer side 50 dp (`LOGO`, at most `REACH` from the centre), writes
 `drawable-nodpi/ic_launcher_foreground.png` and `ic_launcher_monochrome.png`, points
 `mipmap-anydpi/ic_launcher.xml` at them (background white), and removes the template vector.
 `new_app.py` runs it by itself when `assets/icons/<slug>/color.png` exists. Needs Pillow and numpy.

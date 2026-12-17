@@ -154,6 +154,19 @@ fun settingsTopics(): List<Topic> {
                 RowsDemo(28.dp, 4.dp, 2.dp, titles = listOf("Screen timeout" to "", "Language" to "", "Dark theme" to ""),
                     trailing = { Surface(shape = CircleShape, color = Surfaces.control) { Text(listOf("30 s", "English", "Auto")[it], Modifier.padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.labelLarge) } }) },
         )),
+        Topic("rows.disclosure", cat, "How do details open and close?", listOf(
+            Variant("One reversible motion") { _ ->
+                var open by remember { mutableStateOf(false) }
+                val disclosure = ua.olex.family.rememberDisclosure(open)
+                Column(verticalArrangement = Arrangement.spacedBy(ua.olex.family.UiTokens.rowGap)) {
+                    FamilyRow(RowPlace(true, !open), "Details", null,
+                        trailing = { disclosure.Chevron() }) { open = !open }
+                    disclosure.Content {
+                        FamilyRow(RowPlace(false, true), "Display size", "Default")
+                    }
+                }
+            },
+        )),
         Topic("rows.press", cat, "What happens to a row under the finger?", listOf(
             Variant("Rounds toward a pill (family)") { _ ->
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {

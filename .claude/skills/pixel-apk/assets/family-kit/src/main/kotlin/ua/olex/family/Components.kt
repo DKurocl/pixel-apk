@@ -4,6 +4,7 @@ package ua.olex.family
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.selection.toggleable
@@ -306,21 +307,10 @@ fun FamilyGroup(title: String?, rows: List<@Composable (RowPlace) -> Unit>, modi
  */
 @Composable
 fun FamilyTopBar(title: String, onBack: (() -> Unit)?, modifier: Modifier = Modifier, actions: @Composable RowScope.() -> Unit = {}, overflow: (() -> Unit)? = null, subtitle: String? = null) {
-    Row(modifier.fillMaxWidth().padding(start = if (onBack == null) 24.dp else 20.dp, end = UiTokens.pageGutter)
+    Row(modifier.fillMaxWidth().padding(start = if (onBack == null) 24.dp else 20.dp, end = UiTokens.pageGutter - 4.dp)
         .heightIn(min = if (onBack == null) 64.dp else 56.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (onBack != null) {
-            val haptics = rememberHaptics()
-            // The 40 dp disc Settings draws, inside a plain 48 dp round touch target whose size does not depend on Material's
-            // IconButton defaults.
-            Box(Modifier.size(48.dp).clip(CircleShape)
-                .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = "Go back") { haptics.tick(); onBack() }
-                .semantics { contentDescription = "Back" }, contentAlignment = Alignment.Center) {
-                Box(Modifier.size(40.dp).background(Surfaces.control, CircleShape), contentAlignment = Alignment.Center) {
-                    Symbol(Glyph.ARROW_BACK, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        }
+        if (onBack != null) HeaderAction(Glyph.ARROW_BACK, "Back", onBack)
         Column(Modifier.weight(1f)) {
             Text(title, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Normal),
                 maxLines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1f) 2 else 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
@@ -328,8 +318,11 @@ fun FamilyTopBar(title: String, onBack: (() -> Unit)?, modifier: Modifier = Modi
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, fontFeatureSettings = "tnum"), color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, content = actions)
-        if (overflow != null) androidx.compose.material3.IconButton(onClick = overflow, modifier = Modifier.size(48.dp).semantics { contentDescription = "More options" }) { Symbol(Glyph.MORE_VERT) }
+        // The 4 dp inset inside each 48 dp target makes an 8 dp gap between 40 dp discs.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            actions()
+            if (overflow != null) HeaderAction(Glyph.MORE_VERT, "More options", overflow)
+        }
     }
 }
 
@@ -443,12 +436,24 @@ val LocalBackHost = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 val LocalPageEnter = androidx.compose.runtime.staticCompositionLocalOf<PageEnter?> { null }
 
-/** A top bar action: its own tonal circle, 48 dp, that rounds toward a square while pressed. */
+/** A fixed 48 dp target around a 40 dp disc. Press only changes the disc, never the hit area. */
 @Composable
 fun HeaderAction(glyph: Glyph, description: String, onClick: () -> Unit, filled: Boolean = false) {
     val haptics = rememberHaptics()
-    FilledTonalIconButton(onClick = { haptics.tick(); onClick() }, shapes = IconButtonDefaults.shapes(),
-        modifier = Modifier.size(48.dp).semantics { contentDescription = description }) { Symbol(glyph, filled = filled) }
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val corner by animateDpAsState(if (pressed) 12.dp else 20.dp,
+        if (decorationOff) snap() else MaterialTheme.motionScheme.fastEffectsSpec(), label = "Header press")
+    Box(Modifier.size(48.dp)
+        .clickable(interactionSource = source, indication = null, role = Role.Button,
+            onClickLabel = if (glyph == Glyph.ARROW_BACK) "Go back" else null) { haptics.tick(); onClick() }
+        .semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
+        Box(Modifier.size(40.dp).clip(RoundedCornerShape(corner)).background(Surfaces.control)
+            .indication(source, androidx.compose.material3.ripple(color = MaterialTheme.colorScheme.onSurface)),
+            contentAlignment = Alignment.Center) {
+            Symbol(glyph, filled = filled, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
 }
 
 /** A number whose digits roll when they change, each on its own, on the fast spatial spring. */

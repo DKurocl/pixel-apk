@@ -25,11 +25,19 @@ module; never write a second version of a row, a switch, a bar or an icon.
 
 ## 2. Every page: one top bar
 
-`FamilyTopBar` / `PageScaffold`. Left-aligned title; a round tonal back button on every page that is
-not a root page (none on roots); actions in the same tonal circles, 8 dp apart; the overflow menu
-may be a bare icon. Same height, sizes, type and tones on every screen; the bar never changes size
-while the page scrolls. PageHost handles predictive Back. Set `android:enableOnBackInvokedCallback="true"` on the application so Android 13 to 15 deliver gesture progress and cancellation.
+`FamilyTopBar` / `PageScaffold`. Keep the title on the left and show Back on child pages.
+Use `HeaderAction` for Back, actions and overflow. Each symbol is 24 dp on a 40 dp tonal disc.
+Adjacent 48 dp touch targets give the discs an 8 dp gap. Press feedback stays inside the disc.
+Use the same height, type and tones on each page and keep the bar still during scroll.
+PageHost handles predictive Back. Set `android:enableOnBackInvokedCallback="true"` on the application so Android 13 to 15 deliver gesture progress and cancellation.
 Not used: large titles under the bar, centred titles, bare back arrows, different title sizes.
+
+### Inline details
+
+Use `val disclosure = rememberDisclosure(open)` with `disclosure.Chevron()` and
+`disclosure.Content { ... }`. Let the content stay composed during closing. Expose the state on
+the toggle. If the viewport has to move, follow `disclosure.progress` until the user scrolls.
+Do not start an independent scroll animation. Verify a second tap midway and reduced motion.
 
 ## 3. Settings: the hierarchy decides the icon
 

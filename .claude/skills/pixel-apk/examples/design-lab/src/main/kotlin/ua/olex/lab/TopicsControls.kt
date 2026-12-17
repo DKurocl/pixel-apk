@@ -54,10 +54,10 @@ import ua.olex.family.Symbol
 fun controlTopics(): List<Topic> {
     return listOf(
         Topic("top.bar", "Navigation", "The top of a page", listOf(
-            Variant("Tonal back circle, 28 sp title, tonal actions") { _ ->
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    HeaderAction(Glyph.ARROW_BACK, "Back", {}); Text("Settings", style = MaterialTheme.typography.headlineSmall.copy(fontSize = androidx.compose.ui.unit.TextUnit(28f, androidx.compose.ui.unit.TextUnitType.Sp)), modifier = Modifier.weight(1f))
-                    HeaderAction(Glyph.SEARCH, "Search", {}); HeaderAction(Glyph.MORE_VERT, "More", {}) }
+            Variant("Family bar with 40 dp actions") { _ ->
+                ua.olex.family.FamilyTopBar("Settings", onBack = {}, actions = {
+                    HeaderAction(Glyph.SEARCH, "Search", {})
+                }, overflow = {})
             },
             Variant("Plain back arrow, medium title") { _ ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

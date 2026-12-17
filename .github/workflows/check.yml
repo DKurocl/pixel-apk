@@ -6,11 +6,19 @@ permissions:
   contents: read
 jobs:
   check:
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - name: Verify the paired performance gate
         run: python3 tests/test_paired_gate.py
+      - name: Verify shared icon geometry and optional Nano integration
+        run: |
+          python3 tests/test_design.py
+          python3 -m venv "$RUNNER_TEMP/icons"
+          "$RUNNER_TEMP/icons/bin/pip" install cairosvg pillow
+          "$RUNNER_TEMP/icons/bin/python" .agents/skills/pixel-apk/scripts/preview_icons.py "$RUNNER_TEMP/icons.png"
       - name: Inspect tracked publication inputs
         run: python3 tests/check_public_files.py
       - name: Both copies of the skill are the same

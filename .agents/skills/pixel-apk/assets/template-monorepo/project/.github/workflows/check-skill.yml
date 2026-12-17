@@ -7,6 +7,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
+      - run: python3 .agents/skills/pixel-apk/scripts/check_family.py .
+      - run: python3 .agents/skills/pixel-apk/scripts/check_design.py .
       - uses: actions/setup-java@v5
         with:
           distribution: temurin

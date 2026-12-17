@@ -9,7 +9,7 @@ Pixel APK допомагає Codex і Claude створювати Android-зас
 Щоб створити перший проєкт із кореня клону, виконай:
 
 ```sh
-python .agents/skills/pixel-apk/scripts/new_app.py --root ../my-tools --name timer --title Timer --package org.example.timer
+python .agents/skills/pixel-apk/scripts/new_app.py --root ../my-tools --name counter --title Counter --package org.example.counter
 ```
 
 Генератор створить застосунок у `../my-tools/apps/timer`, додасть спільний модуль Family та Gradle wrapper. Підписування релізу потребує власного Android keystore.
@@ -18,10 +18,15 @@ python .agents/skills/pixel-apk/scripts/new_app.py --root ../my-tools --name tim
 
 ```sh
 python .agents/skills/pixel-apk/scripts/check_family.py .
-./gradlew :apps:timer:assembleDebug
+python .agents/skills/pixel-apk/scripts/check_design.py . --release
+./gradlew :apps:counter:assembleDebug
 ```
 
 У Windows заміни `./gradlew` на `.\gradlew.bat`. Потрібні JDK і Android SDK з версіями, вказаними у [посібнику зі збірки](.agents/skills/pixel-apk/references/build.md). APK з’явиться в `apps/timer/build/outputs/apk/debug/`.
+
+## Спільні значки й Gemini Nano
+
+[Каталог контурів](.agents/skills/pixel-apk/references/icons.md) задає однаковий градієнт і силует для звичайної й тематичної версій кожного значка. Параметр `--mark` обирає контур. Для застосунків зі зведенням є [спільні компоненти](.agents/skills/pixel-apk/references/nano.md). Параметр `--nano` додає клієнт ML Kit. Власник окремо вмикає його в налаштуваннях. Застосунок сам обчислює факти й визначає допустимі теми.
 
 ## Що подивитися
 
